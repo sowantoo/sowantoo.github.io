@@ -7,7 +7,7 @@ const SOURCES = [
   { key: "brunch-request", name: "BRUNCH", home: "https://brunch.co.kr/@request", rss: "https://brunch.co.kr/rss/@@hXg9" },
 ];
 
-type Post = { source: string; name: string; title: string; link: string; date: string | null; summary: string };
+type Post = { source: string; name: string; title: string; link: string; date: string | null; summary: string; body: string };
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +42,8 @@ async function fromRss(src: typeof SOURCES[number]): Promise<Post[]> {
     const guid = tag(it, "guid");
     let link = decode(tag(it, "link"));
     if (src.key === "naver" && /^https?:\/\//.test(guid)) link = guid;
-    return { source: src.key, name: src.name, title: text(tag(it, "title")), link, date: iso(tag(it, "pubDate")), summary: clip(text(tag(it, "description"))) };
+    const full = text(tag(it, "description"));
+    return { source: src.key, name: src.name, title: text(tag(it, "title")), link, date: iso(tag(it, "pubDate")), summary: clip(full), body: clip(full, 700) };
   }).filter((p) => p.title && p.link);
 }
 
@@ -54,10 +55,11 @@ async function fromTistoryTag(src: typeof SOURCES[number]): Promise<Post[]> {
     for (const m of html.matchAll(/<a href="(\/entry\/[^"]+)" class="post_link">([\s\S]*?)<li class="post_date">([^<]*)<\/li>/g)) {
       const [, path, body, rawDate] = m;
       const title = text((body.match(/<h2 class="post_title">([\s\S]*?)<\/h2>/) || [, ""])[1]);
-      const summary = clip(text((body.match(/<p class="post_text">([\s\S]*?)<\/p>/) || [, ""])[1]));
+      const full = text((body.match(/<p class="post_text">([\s\S]*?)<\/p>/) || [, ""])[1]);
+      const summary = clip(full);
       const d = decode(rawDate).match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/);
       const date = d ? new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], 3)).toISOString() : null;
-      if (title) out.push({ source: src.key, name: src.name, title, link: "https://yatta.tistory.com" + path, date, summary });
+      if (title) out.push({ source: src.key, name: src.name, title, link: "https://yatta.tistory.com" + path, date, summary, body: clip(full, 700) });
     }
   }
   return out;
@@ -72,7 +74,7 @@ async function tistory(src: typeof SOURCES[number]): Promise<Post[]> {
   const xml = await get("https://yatta.tistory.com/rss");
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
     .filter(([, it]) => [...it.matchAll(/<category>([\s\S]*?)<\/category>/g)].some(([, c]) => cdata(c).trim().toLowerCase() === "good"))
-    .map(([, it]) => ({ source: src.key, name: src.name, title: text(tag(it, "title")), link: decode(tag(it, "link")), date: iso(tag(it, "pubDate")), summary: clip(text(tag(it, "description"))) }))
+    .map(([, it]) => { const full = text(tag(it, "description")); return { source: src.key, name: src.name, title: text(tag(it, "title")), link: decode(tag(it, "link")), date: iso(tag(it, "pubDate")), summary: clip(full), body: clip(full, 700) }; })
     .filter((p) => p.title && p.link);
 }
 
@@ -84,7 +86,13 @@ async function collect() {
   const seen = new Set<string>();
   const uniq = posts.filter((p) => (seen.has(p.link) ? false : (seen.add(p.link), true)));
   uniq.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  return { updated_at: new Date().toISOString(), sources: SOURCES.map(({ key, name, home }) => ({ key, name, home })), failed, posts: uniq };
+  const quotes: { t: string; link: string }[] = [];
+  for (const p of uniq.filter((x) => x.source === "naver")) {
+    // only whole sentences: the feed cuts the text off mid-sentence, so anything without an ending is dropped
+    for (const t of p.body.split(/(?<=[.!?。])\s+/).map((x) => x.trim()))
+      if (/[.!?。]$/.test(t) && t.length >= 8 && t.length <= 90) quotes.push({ t, link: p.link });
+  }
+  return { updated_at: new Date().toISOString(), sources: SOURCES.map(({ key, name, home }) => ({ key, name, home })), failed, posts: uniq, quotes };
 }
 
 Deno.serve(async (req) => {

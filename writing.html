@@ -18,20 +18,32 @@
 .src button:hover{color:var(--ink-soft)}
 .src button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
 .list{list-style:none;margin:0;padding:0}
-.list a{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:6px 18px;align-items:baseline;padding:18px 2px;border-bottom:1px solid #12153a;text-decoration:none;transition:background .2s}
-.list li:first-child a{border-top:1px solid #12153a}
-.list a:hover{background:#05061a}
-.list a:hover .t{text-decoration:underline;text-decoration-color:#4b5190;text-underline-offset:5px}
-.list time{font-family:var(--font-mono);font-size:12px;color:#4b5190}
-.list .t{font-family:var(--font-text);font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
-.list .s{grid-column:2;font-family:var(--font-text);font-size:13px;line-height:1.7;color:#6a70b0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.list .by{grid-column:3;grid-row:1;font-family:var(--font-pixel);font-size:10px;color:var(--ink-soft);text-align:right}
+.list li{border-bottom:1px solid #12153a}
+.list li:first-child{border-top:1px solid #12153a}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:6px 18px;align-items:baseline;padding:18px 2px;cursor:pointer;transition:background .2s}
+.row:hover,li.open .row{background:#05061a}
+.row time{font-family:var(--font-mono);font-size:12px;color:#4b5190}
+.row .t{font-family:var(--font-text);font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere;text-decoration:none;justify-self:start}
+.row .t:hover{text-decoration:underline;text-decoration-color:var(--ink-soft);text-underline-offset:5px}
+.row .s{grid-column:2;font-family:var(--font-text);font-size:13px;line-height:1.7;color:#6a70b0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .2s}
+li.open .row .s{display:none}
+.row .by{grid-column:3;grid-row:1;font-family:var(--font-pixel);font-size:10px;color:var(--ink-soft);text-align:right}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1)}
+li.open .more{grid-template-rows:1fr}
+.more > div{overflow:hidden;min-height:0}
+.more .inner{padding:2px 2px 24px calc(110px + 18px);display:grid;gap:16px;opacity:0;transform:translateY(-6px);transition:opacity .35s .1s,transform .35s .1s}
+li.open .more .inner{opacity:1;transform:none}
+.more p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.95;color:#cfd0ea;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}
+.more a{justify-self:start;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:var(--ink-soft);text-decoration:none}
+.more a:hover{color:var(--paper)}
 @media (max-width:560px){
-  .list a{grid-template-columns:minmax(0,1fr) auto}
-  .list time{grid-column:1;grid-row:1}
-  .list .by{grid-column:2;grid-row:1}
-  .list .t,.list .s{grid-column:1 / -1}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row time{grid-column:1;grid-row:1}
+  .row .by{grid-column:2;grid-row:1}
+  .row .t,.row .s{grid-column:1 / -1}
+  .more .inner{padding-left:2px}
 }
+@media (prefers-reduced-motion:reduce){.more,.more .inner{transition:none}}
 .homes{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
 .homes a{color:#4b5190;text-decoration:none}
 .homes a:hover{color:var(--paper)}
@@ -69,11 +81,33 @@ const safe = u => /^https:\/\//.test(u || '') ? u : '#';
 function render(){
   const shown = only ? posts.filter(p => p.source.startsWith(only)) : posts;
   $('#state').textContent = shown.length ? '' : '아직 글이 없어요.';
-  $('#list').innerHTML = shown.map(p => `
-    <li><a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">
-      <time>${date(p.date)}</time><span class="t">${esc(p.title)}</span><span class="by">${esc(p.name)}</span>
-      ${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ''}
-    </a></li>`).join('');
+  $('#list').innerHTML = shown.map((p, i) => `
+    <li>
+      <div class="row" data-i="${i}" role="button" tabindex="0" aria-expanded="false">
+        <time>${date(p.date)}</time>
+        <a class="t" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
+        <span class="by">${esc(p.name)}</span>
+        ${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ''}
+      </div>
+      <div class="more"><div><div class="inner">
+        ${p.body || p.summary ? `<p>${esc(preview(p.body || p.summary))}</p>` : ''}
+        <a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">더보기 ↗</a>
+      </div></div></div>
+    </li>`).join('');
+  $$('#list .row').forEach(r => {
+    const toggle = () => { const li = r.parentElement, on = !li.classList.contains('open');
+      li.classList.toggle('open', on); r.setAttribute('aria-expanded', on); };
+    r.addEventListener('click', e => { if (!e.target.closest('a')) toggle(); });
+    r.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); toggle(); } });
+  });
+}
+/* show about three quarters of what we have, cut at a word, then "더보기" */
+function preview(t){
+  t = t.replace(/…$/, '');
+  const n = Math.max(80, Math.round(t.length * .75));
+  if (t.length <= n) return t + ' …';
+  const cut = t.slice(0, n), sp = cut.lastIndexOf(' ');
+  return (sp > n * .6 ? cut.slice(0, sp) : cut) + ' …';
 }
 $$('#src button').forEach(b => b.onclick = () => {
   only = b.dataset.k; $$('#src button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();

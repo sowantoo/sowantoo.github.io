@@ -69,7 +69,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .rings{position:absolute;z-index:8;left:max(8px,env(safe-area-inset-left,0px));top:8px;width:160px;height:160px}
 .rings svg{width:100%;height:100%;overflow:visible}
 .ring-node{cursor:pointer}
-.core{cursor:pointer}
+.core{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.core.wiggle{animation:wiggle 1.1s ease-in-out}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-14deg) scale(1.08)}35%{transform:rotate(11deg) scale(1.08)}55%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.core.wiggle{animation:none}}
 .core path{transition:transform .25s;transform-origin:0 0}
 .core:hover path,.core:focus-visible path,.core[aria-expanded="true"] path{transform:rotate(45deg) scale(1.1)}
 .core:focus,.core:focus-visible{outline:none}
@@ -264,7 +267,6 @@ input::placeholder,textarea::placeholder{color:#4b5190}
     <div class="rings-label">YEAR ◉ 2026</div>
   </nav>
 
-  <header class="mast"><h1>SOWON<br>.UNIVERSE</h1></header>
 
   <div class="frag mono wide" style="left:12%;top:24%">37.566535, 126.977969</div>
   <div class="frag mono v wide" style="right:7%;top:36%">46.031296113456, 12.770405477883</div>
@@ -333,7 +335,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <footer class="end">
   <a class="up btn" href="#surface" style="display:inline-block" aria-label="맨 위로">▲</a>
   <div class="marquee" aria-hidden="true"><div>
-    <span>✦ WELCOME TO SOWON.UNIVERSE ✦</span><span>✦ UNDER CONSTRUCTION SINCE 2026 ✦</span><span>✦ BEST VIEWED WITH OPEN EYES ✦</span>
+    <span>✦ WELCOME ✦</span><span>✦ UNDER CONSTRUCTION SINCE 2026 ✦</span><span>✦ BEST VIEWED WITH OPEN EYES ✦</span>
   </div></div>
 </footer>
 
@@ -537,10 +539,19 @@ setInterval(() => { frame++; drawEgg(); }, 180); drawEgg();
 
 /* ---------- egg talk + water ---------- */
 const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
+let QUOTES = [];
+if (location.protocol.startsWith('http')) fetch('https://pauevgilcdmjiksygqlp.supabase.co/functions/v1/feeds').then(r => r.json())
+  .then(d => { QUOTES = (d.quotes || []).map(q => q.t).filter(t => !/\.{4,}$/.test(t)); }).catch(() => {});
+let lastQuote = -1;
+function quote(){
+  if (!QUOTES.length) return POKES[Math.floor(Math.random()*POKES.length)];
+  let i = Math.floor(Math.random()*QUOTES.length); if (QUOTES.length > 1 && i === lastQuote) i = (i + 1) % QUOTES.length;
+  lastQuote = i; return QUOTES[i];
+}
 const POKES = ['…(알이 아주 조금 움직였다)','톡. 대답이 없어요.','목이 마른 것 같아요.','아래 어딘가에서 물 냄새가 나요.','껍질이 조금 차가워요.'];
 const bubble = $('#bubble'), meter = $('#meter'), bar = $('#waterbar'), drop = $('#dropCursor');
 let holding = false;
-function say(t){ bubble.textContent = t; bubble.classList.remove('quiet'); clearTimeout(say.t); say.t = setTimeout(() => bubble.classList.add('quiet'), 4500); }
+function say(t){ bubble.textContent = t; bubble.classList.remove('quiet'); clearTimeout(say.t); say.t = setTimeout(() => bubble.classList.add('quiet'), Math.max(4500, t.length * 120)); }
 function renderMeter(){ if (!meter) return;
   meter.innerHTML = water >= MAX ? `HATCHED ✦ <button id="reset">새 알 받기</button>`
     : `부화 ${Array.from({length:MAX},(_,i)=>`<i class="${i<water?'full':''}"></i>`).join('')} ${water}/${MAX}`;
@@ -552,7 +563,7 @@ $('#eggBtn').addEventListener('click', () => {
   if (holding){
     water++; store.set('water', water); setHolding(false); renderMeter(); wob = 6; say(LINES[water]);
     if (water >= MAX) toast('부화했어요! 이 별은 2026년의 우주에 남아요.');
-  } else { wob = 6; say(water === 0 ? POKES[Math.floor(Math.random()*POKES.length)] : LINES[water]); }
+  } else { wob = 6; say(quote()); }
 });
 $('#goEgg').onclick = () => $('#surface').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
 $('#spill').onclick = () => { setHolding(false); toast('물을 쏟았어요. 우주에 작은 비가 내렸어요.'); };
@@ -1055,8 +1066,20 @@ function setCats(on){
   $$('#cats a, #cats button').forEach(el => el.tabIndex = on ? 0 : -1);
 }
 setCats(false);
-core.addEventListener('click', e => { e.stopPropagation(); setCats(!cats.classList.contains('on')); });
-core.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setCats(!cats.classList.contains('on')); } });
+core.addEventListener('click', e => { e.stopPropagation(); coreSeen(); setCats(!cats.classList.contains('on')); });
+/* until the star has been clicked once, it wiggles every few seconds to say "press me" */
+function coreSeen(){ if (!store.get('coreSeen', false)){ store.set('coreSeen', true); clearTimeout(wiggleT); core.classList.remove('wiggle'); } }
+let wiggleT;
+(function wiggle(){
+  if (reduce || store.get('coreSeen', false)) return;
+  wiggleT = setTimeout(() => {
+    if (store.get('coreSeen', false)) return;
+    core.classList.remove('wiggle'); void core.getBoundingClientRect(); core.classList.add('wiggle');
+    wiggle();
+  }, 3500 + Math.random() * 3500);
+})();
+core.addEventListener('animationend', () => core.classList.remove('wiggle'));
+core.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); coreSeen(); setCats(!cats.classList.contains('on')); } });
 addEventListener('pointerdown', e => { if (cats.classList.contains('on') && !e.target.closest('#cats, #coreStar')) setCats(false); });
 $$('[data-cat]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.cat; setCats(false);
