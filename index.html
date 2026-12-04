@@ -299,7 +299,6 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 </section>
 
 <footer class="end">
-  <h2>TO THE END</h2>
   <a class="up btn" href="#surface" style="display:inline-block" aria-label="맨 위로">▲</a>
   <div class="marquee" aria-hidden="true"><div>
     <span>✦ WELCOME TO SOWON.UNIVERSE ✦</span><span>✦ UNDER CONSTRUCTION SINCE 2026 ✦</span><span>✦ BEST VIEWED WITH OPEN EYES ✦</span>
@@ -307,7 +306,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 </footer>
 
 <button class="hud" id="hud" aria-label="발견 기록 보기">✦ 0/6</button>
-<button class="acct" id="acct">LOG IN</button>
+<button class="acct" id="acct" hidden>LOG IN</button>
 <button class="music" id="music" aria-pressed="false" aria-label="배경 음악 켜기/끄기">♪ PLAY</button>
 <div id="ytHost" aria-hidden="true"><div id="yt"></div></div>
 <div class="waterbar" id="waterbar" hidden><span>물을 들고 있어요. 알은 맨 위에 있어요</span><button id="goEgg">▲ 알에게</button><button id="spill">쏟기</button></div>
@@ -806,13 +805,25 @@ function stamp(x, y, ang){
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
 const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast');
+/* a plain click does nothing: stamping starts only after dragging a bit, or after holding for 1s */
+let pending = null;
+function beginStamp(x, y, ang){
+  pending && clearTimeout(pending.timer); pending = null;
+  dragging = true; document.body.classList.add('stamping');
+  px = x; py = y; carry = stamp(px, py, ang);
+}
 addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target)) return;
-  e.preventDefault(); dragging = true; document.body.classList.add('stamping');
-  px = e.pageX; py = e.pageY;
-  carry = stamp(px, py, 0);
+  e.preventDefault();
+  const sx = e.pageX, sy = e.pageY;
+  pending = { sx, sy, timer: setTimeout(() => pending && beginStamp(sx, sy, 0), 1000) };
 });
 addEventListener('pointermove', e => {
+  if (pending){
+    const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
+    if (Math.hypot(dx, dy) < 14) return;
+    beginStamp(pending.sx, pending.sy, Math.atan2(dy, dx));
+  }
   if (!dragging) return;
   let dx = e.pageX - px, dy = e.pageY - py, dist = Math.hypot(dx, dy);
   if (!dist) return;
@@ -823,7 +834,7 @@ addEventListener('pointermove', e => {
   }
   carry -= dist; px = e.pageX; py = e.pageY;
 });
-const endDrag = () => { if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
+const endDrag = () => { if (pending){ clearTimeout(pending.timer); pending = null; } if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
 
 /* ---------- depth notice (bottom-right, brief) ---------- */
