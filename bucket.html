@@ -12,28 +12,46 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
-.wrap{max-width:1000px}
+.wrap{max-width:1000px;position:relative;z-index:4}
 .count{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
-.sky{position:relative;border-top:1px solid #1c2050;border-bottom:1px solid #1c2050;margin:8px 0 36px}
-.sky svg{display:block;width:100%;height:auto}
-.sky .st{cursor:pointer}
-.sky .st:focus{outline:none}
-.sky .st:hover .core,.sky .st:focus-visible .core{transform:scale(1.35)}
-.sky .core{transition:transform .2s;transform-box:fill-box;transform-origin:center}
-.sky text{font-family:var(--font-text);font-size:13px;fill:var(--paper);pointer-events:none}
-.add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:28px}
+/* the board: open space where the list is written by hand (drag) */
+.board{height:max(110vh,820px);background:radial-gradient(1px 1px at 12% 18%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 68% 9%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 83% 41%,#8E97F2 50%,transparent 51%),radial-gradient(1px 1px at 34% 57%,#2a2f66 50%,transparent 51%),radial-gradient(1px 1px at 57% 78%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 21% 88%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 92% 92%,#4b5190 50%,transparent 51%);background-size:420px 380px}
+#ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none;overflow:hidden}
+#ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper);pointer-events:auto;cursor:pointer;transition:color .25s}
+#ink span.new{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;scale:1.6}}
+#ink span.done{color:#8d8d8d;text-decoration:line-through;text-decoration-color:#cfcfcf;text-decoration-thickness:1.5px}
+#ink span.hot{color:#fff;text-shadow:0 0 8px rgba(142,151,242,.9)}
+#ink span.done.hot{color:#bdbdbd}
+body.admin #ink span{cursor:grab}
+body.moving,body.moving *{cursor:grabbing!important}
+/* done items twinkle behind their letters */
+#ink i.tw{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;pointer-events:none;opacity:0;
+  box-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff;animation:tw 2.4s ease-in-out infinite}
+#ink i.tw.s{width:2px;height:2px;box-shadow:none;background:#d9d9d9}
+@keyframes tw{0%,100%{opacity:0;scale:.4}45%{opacity:.95;scale:1}60%{opacity:.6}}
+body.stamping{user-select:none;-webkit-user-select:none}
+.inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;align-items:baseline;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
+.inkbar b{font-family:var(--font-text);font-weight:400;font-size:13px;color:var(--paper)}
+.inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
+@media (prefers-reduced-motion:reduce){#ink span.new{animation:none}#ink i.tw{animation:none;opacity:.6}}
+
+/* the list: only for me */
+.mine{margin-top:8px;padding-top:24px;border-top:1px solid #1c2050}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:22px}
 @media (max-width:640px){.add{grid-template-columns:1fr}}
-.add input{background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:8px 2px}
-.list{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:40px}
-.list li{break-inside:avoid;border-top:1px solid #1c2050}
-.list button{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;width:100%;text-align:left;padding:12px 2px}
-.list .g{font-size:13px;color:#4b5190}
-.list .done .g{color:var(--paper)}
-.list .t{font-family:var(--font-text);font-size:16px}
-.list .done .t{color:var(--paper)}
-.list li:not(.done) .t{color:#b9bde6}
-.list small{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft)}
-.list button:hover .t{text-decoration:underline;text-underline-offset:4px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;border-top:1px solid #12153a;padding:4px 0}
+.list .ck{font-size:14px;color:#4b5190;width:26px;height:30px}
+.list .ck:hover{color:var(--paper)}
+.list li.done .ck{color:var(--paper)}
+.list input.t{border-bottom-color:transparent;font-size:16px;padding:6px 2px;width:100%}
+.list input.t:hover{border-bottom-color:#1c2050}.list input.t:focus{border-bottom-color:var(--ink-soft)}
+.list li.done input.t{color:#8d8d8d;text-decoration:line-through}
+.list .acts{display:flex;gap:14px;align-items:center;font-family:var(--font-mono);font-size:11px;color:#4b5190;white-space:nowrap}
+.list .acts button{color:var(--ink-soft)}.list .acts button:hover{color:var(--paper)}
+.list .acts button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.list .acts .x:hover{color:#ff6b7a}
 
 /* detail: a full-height sheet so it reads like its own page */
 .sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;justify-content:flex-end}
@@ -63,16 +81,6 @@
 .pform textarea{background:transparent;border:0;border-bottom:1px solid #2a2f66;min-height:90px}
 .pform .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}
-/* bucket ink: drag on the page and the list writes itself along the path, once, and stays */
-#ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:3;pointer-events:none;overflow:hidden}
-#ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper)}
-#ink span.todo{color:#8E97F2}
-#ink span.new{animation:pop .35s ease-out}
-@keyframes pop{from{opacity:0;scale:1.6}}
-body.stamping{user-select:none;-webkit-user-select:none}
-.inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
-.inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
-@media (prefers-reduced-motion:reduce){#ink span.new{animation:none}}
 .thumbs span{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);border:1px solid #2a2f66;padding:2px 6px}
 </style>
 </head>
@@ -83,21 +91,21 @@ body.stamping{user-select:none;-webkit-user-select:none}
     <span id="acct"></span>
   </header>
   <header class="top"><h1>BUCKET LIST</h1><span class="count" id="count"></span></header>
-
-  <div class="sky"><svg id="sky" viewBox="0 0 1000 380" role="img" aria-label="버킷리스트 별자리"></svg></div>
-
-  <form class="add" id="add" hidden>
-    <label class="hint">하고 싶은 것<input id="aTitle" maxlength="80" required></label>
-    <label class="hint">메모<input id="aNote" maxlength="500"></label>
-    <button class="btn">ADD ✦</button>
-  </form>
-
   <p class="hint" id="state">불러오는 중…</p>
-  <ul class="list" id="list"></ul>
+  <div class="board" id="board"></div>
+
+  <section class="mine" id="mine" hidden>
+    <form class="add" id="add">
+      <label class="hint">하고 싶은 것<input id="aTitle" maxlength="80" required></label>
+      <label class="hint">메모<input id="aNote" maxlength="500"></label>
+      <button class="btn">ADD ✦</button>
+    </form>
+    <ul class="list" id="list"></ul>
+  </section>
 </div>
 
 <div id="ink" aria-hidden="true"></div>
-<div class="inkbar" id="inkbar" hidden><span id="inkLeft"></span><button type="button" id="inkUndo" hidden>↶ UNDO</button></div>
+<div class="inkbar" id="inkbar" hidden><span>✎ <b id="inkPen"></b></span><button type="button" id="inkUndo" hidden>↶ UNDO</button></div>
 
 <div class="sheet" id="sheet" hidden>
   <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="dTitle"></article>
@@ -117,32 +125,56 @@ async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
   const { data, error } = await sb.from('bucket_items').select('*').order('created_at');
   if (error){ $('#state').textContent = '불러오지 못했어요.'; return; }
-  items = data; items.forEach(i => { if (!Array.isArray(i.ink)) i.ink = []; }); render(); drawInk(); route();
+  items = data; items.forEach(i => { if (!Array.isArray(i.ink)) i.ink = []; i.ink = i.ink.slice(0, [...i.title].length); });
+  render(); route();
 }
 
-/* ---------- constellation ---------- */
-function pos(it){ const r = rand(it.id * 7919 + 3); return [60 + r() * 880, 40 + r() * 300]; }
-function star(x, y, s){ return `M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z`; }
+/* ---------- my list: tick, rename, write, open, delete right in the row ---------- */
 function render(){
-  const lit = items.filter(i => i.done).sort((a, b) => new Date(a.done_at) - new Date(b.done_at));
-  $('#count').textContent = items.length ? `${lit.length} / ${items.length} LIT` : '';
-  $('#add').hidden = !admin();
+  const a = admin();
+  document.body.classList.toggle('admin', a);
+  const lit = items.filter(i => i.done).length;
+  $('#count').textContent = items.length ? `${lit} / ${items.length} LIT` : '';
   $('#state').textContent = items.length ? '' : '아직 버킷리스트가 없어요.';
-  // background dust
-  const r = rand(11); let dust = '';
-  for (let i = 0; i < 140; i++) dust += `<rect x="${(r()*1000).toFixed(1)}" y="${(r()*380).toFixed(1)}" width="1.5" height="1.5" fill="${r() < .2 ? '#8E97F2' : '#2a2f66'}"/>`;
-  const lines = lit.slice(1).map((it, k) => { const [x1, y1] = pos(lit[k]), [x2, y2] = pos(it); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8E97F2" stroke-width="1" opacity=".7"/>`; }).join('');
-  const stars = items.map(it => { const [x, y] = pos(it);
-    return `<g class="st" tabindex="0" role="button" data-id="${it.id}" aria-label="${esc(it.title)}${it.done ? ' (완료)' : ''}">
-      <circle cx="${x}" cy="${y}" r="18" fill="transparent"/>
-      ${it.done
-        ? `<path class="core" d="${star(x, y, 9)}" fill="#F2EBD3"/><text x="${x + 14}" y="${y + 4}">${esc(it.title)}</text>`
-        : `<circle class="core" cx="${x}" cy="${y}" r="5" fill="none" stroke="#8E97F2" stroke-width="1.2" opacity=".75" stroke-dasharray="2 2"/>`}
-      <title>${esc(it.title)}</title></g>`; }).join('');
-  $('#sky').innerHTML = dust + lines + stars;
-  $$('#sky .st').forEach(g => { const go = () => openItem(+g.dataset.id); g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
-  $('#list').innerHTML = items.map(it => `<li class="${it.done ? 'done' : ''}"><button data-id="${it.id}"><span class="g">${it.done ? '✦' : '○'}</span><span class="t">${esc(it.title)}</span><small>${it.done ? day(it.done_at).slice(0, 10) : ''}</small></button></li>`).join('');
-  $$('#list button').forEach(b => b.onclick = () => openItem(+b.dataset.id));
+  $('#mine').hidden = !a;
+  if (a){
+    $('#list').innerHTML = items.map(it => { const n = [...it.title].length, w = it.ink.length;
+      return `<li class="${it.done ? 'done' : ''}" data-id="${it.id}">
+        <button class="ck" type="button" data-a="done" aria-label="${it.done ? '완료 취소' : '완료로 표시'}">${it.done ? '✦' : '○'}</button>
+        <input class="t" value="${esc(it.title)}" maxlength="80" aria-label="이름">
+        <span class="acts"><span>${w ? (w < n ? `${w}/${n}` : '') : '—'}</span>
+          <button type="button" data-a="pen" aria-pressed="${pen === it.id}">✎ ${w ? '다시 쓰기' : '쓰기'}</button>
+          <button type="button" data-a="open">열기</button>
+          <button type="button" class="x" data-a="del" aria-label="삭제">×</button></span></li>`; }).join('');
+    $$('#list li').forEach(li => {
+      const it = items.find(i => i.id === +li.dataset.id), t = li.querySelector('input.t');
+      li.querySelector('[data-a=done]').onclick = () => setDone(it, !it.done);
+      li.querySelector('[data-a=pen]').onclick = () => { pen = pen === it.id ? null : it.id; render(); };
+      li.querySelector('[data-a=open]').onclick = () => openItem(it.id);
+      li.querySelector('[data-a=del]').onclick = () => delItem(it);
+      t.onkeydown = e => { if (e.key === 'Enter') t.blur(); if (e.key === 'Escape'){ t.value = it.title; t.blur(); } };
+      t.onchange = () => rename(it, t.value.trim(), t);
+    });
+  }
+  drawInk();
+}
+async function rename(it, title, input){
+  if (!title || title === it.title){ input.value = it.title; return; }
+  const ink = it.ink.slice(0, [...title].length);
+  const { error } = await sb.from('bucket_items').update({ title, ink }).eq('id', it.id);
+  if (error){ toast('바꾸지 못했어요.'); input.value = it.title; return; }
+  it.title = title; it.ink = ink; toast('바꿨어요.'); render();
+}
+async function delItem(it){
+  if (!confirm(`"${it.title}"을(를) 인증까지 모두 삭제할까요?`)) return;
+  const { data } = await sb.from('bucket_proofs').select('media').eq('item_id', it.id);
+  const paths = (data || []).flatMap(p => (p.media || []).map(m => m.path));
+  const { error } = await sb.from('bucket_items').delete().eq('id', it.id);
+  if (error){ toast('삭제하지 못했어요.'); return; }
+  if (paths.length) await sb.storage.from('bucket').remove(paths);
+  if (pen === it.id) pen = null;
+  if (location.hash === '#item-' + it.id) closeSheet();
+  load();
 }
 
 /* ---------- detail sheet (hash: #item-<id>) ---------- */
@@ -200,12 +232,7 @@ function drawItem(it, ps){
   $('#dToggle').onclick = () => setDone(it, !it.done);
   if ($('#dInk')) $('#dInk').onclick = async () => { const prev = it.ink; it.ink = [];
     if (!(await saveInk([it]))){ it.ink = prev; return; } drawInk(); drawItem(it, ps); toast('글자를 지웠어요.'); };
-  $('#dDel').onclick = async () => { if (!confirm('이 항목과 인증을 모두 삭제할까요?')) return;
-    const paths = (proofs[it.id] || []).flatMap(p => p.media.map(m => m.path));
-    const { error } = await sb.from('bucket_items').delete().eq('id', it.id);
-    if (error){ toast('삭제하지 못했어요.'); return; }
-    if (paths.length) await sb.storage.from('bucket').remove(paths);
-    closeSheet(); load(); };
+  $('#dDel').onclick = () => delItem(it);
   $$('[data-delp]').forEach(b => b.onclick = async () => { if (!confirm('이 인증을 삭제할까요?')) return;
     const p = ps.find(x => x.id === +b.dataset.delp);
     const { error } = await sb.from('bucket_proofs').delete().eq('id', p.id);
@@ -255,50 +282,59 @@ async function addProof(e, it){
 
 $('#add').onsubmit = async e => { e.preventDefault();
   const title = $('#aTitle').value.trim(); if (!title) return;
-  const { error } = await sb.from('bucket_items').insert({ title, note: $('#aNote').value.trim() });
+  const { data, error } = await sb.from('bucket_items').insert({ title, note: $('#aNote').value.trim() }).select('id').single();
   if (error){ toast('추가하지 못했어요.'); return; }
-  e.target.reset(); load(); };
+  e.target.reset(); if (data) pen = data.id; await load(); toast('보드 위를 드래그하면 적혀요.'); };
 
-/* ---------- ink: drag anywhere on the page to write the list along the path ----------
-   each item is written once (no repeats), in the order it was added; letters stay where they landed.
-   positions are saved as [x from the page centre, y from the page top, angle] per letter. */
+/* ---------- the board: drag anywhere to write an item along your path ----------
+   ✎ picks which item the next drag writes (by default the next one not yet written);
+   writing an item that is already on the board starts it over in the new spot.
+   grab a written item to move it; click it to open it.
+   positions are saved per letter as [x from the page centre, y from the page top, angle]. */
+let pen = null;
 const ink = $('#ink');
-const TEXT = it => it.title + '  ';
-const nextItem = () => items.find(it => it.ink.length < TEXT(it).length);
+const chars = it => [...it.title];
+const target = () => items.find(i => i.id === pen) || items.find(i => i.ink.length < chars(i).length) || null;
 const ctxM = document.createElement('canvas').getContext('2d'); ctxM.font = '18px "Gowun Batang", serif';
 const wid = ch => Math.max(ctxM.measureText(ch).width, 6) + 1;
 const mid = () => document.documentElement.clientWidth / 2;
 function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
 function letter(it, k, fresh){
   const [x, y, a] = it.ink[k], sp = document.createElement('span');
-  sp.textContent = TEXT(it)[k]; sp.className = (it.done ? '' : 'todo') + (fresh ? ' new' : '');
+  sp.textContent = chars(it)[k]; sp.dataset.id = it.id;
+  sp.className = (it.done ? 'done' : '') + (fresh ? ' new' : '');
   sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`;
-  ink.appendChild(sp);
+  ink.appendChild(sp); return sp;
+}
+function sparkles(it){
+  const r = rand(it.id * 131 + 7);
+  it.ink.forEach(([x, y], k) => { if (k % 2) return;
+    for (let j = 0; j < 2; j++){ const t = document.createElement('i'); t.className = 'tw' + (r() < .55 ? ' s' : '');
+      const off = (12 + r() * 14) * (r() < .5 ? -1 : 1);
+      t.style.transform = `translate(${(mid() + x + (r() - .3) * 22).toFixed(1)}px,${(y + off).toFixed(1)}px)`;
+      t.style.animationDelay = (-r() * 2.4).toFixed(2) + 's'; t.style.animationDuration = (1.8 + r() * 1.6).toFixed(2) + 's';
+      ink.appendChild(t); } });
 }
 function drawInk(){
   ink.innerHTML = ''; sizeInk();
+  items.filter(it => it.done).forEach(sparkles);            // sparkles first so they sit behind the letters
   items.forEach(it => it.ink.forEach((_, k) => letter(it, k, false)));
   inkBar();
 }
 function inkBar(){
-  const a = admin(); $('#inkbar').hidden = !a; if (!a) return;
-  const left = items.filter(it => it.ink.length < TEXT(it).length).length;
-  $('#inkLeft').textContent = items.length ? (left ? `✎ ${left} LEFT` : '✦ ALL WRITTEN') : '';
-  $('#inkUndo').hidden = !strokes.length;
+  const a = admin(); $('#inkbar').hidden = !a || !items.length; if (!a) return;
+  const t = target();
+  $('#inkPen').textContent = t ? t.title + (t.ink.length >= chars(t).length ? ' (다시)' : '') : '모두 적었어요';
+  $('#inkUndo').hidden = !history_.length;
 }
 addEventListener('resize', drawInk); addEventListener('load', sizeInk);
 new ResizeObserver(sizeInk).observe(document.body);
+// hovering a written item lights up all of its letters
+ink.addEventListener('pointerover', e => { const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  $$(`#ink span[data-id="${id}"]`).forEach(s => s.classList.add('hot')); });
+ink.addEventListener('pointerout', e => { const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  $$(`#ink span[data-id="${id}"]`).forEach(s => s.classList.remove('hot')); });
 
-let dragging = false, px = 0, py = 0, carry = 0, stroke = null, pending = null, full = false;
-const strokes = [];                       // for undo: which items got letters in each drag
-function stamp(x, y, ang){
-  const it = nextItem();
-  if (!it){ if (!full){ full = true; toast('버킷리스트를 다 적었어요.'); } return null; }
-  it.ink.push([+(x - mid()).toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
-  stroke.set(it.id, (stroke.get(it.id) || 0) + 1);
-  letter(it, it.ink.length - 1, true);
-  return wid(TEXT(it)[it.ink.length - 1]);
-}
 async function saveInk(list){
   for (const it of list){
     const { error } = await sb.from('bucket_items').update({ ink: it.ink }).eq('id', it.id);
@@ -306,49 +342,84 @@ async function saveInk(list){
   }
   return true;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,form,.st,.sheet,.inkbar,.toast,#acct');
-function begin(x, y, ang){
-  pending && clearTimeout(pending.timer); pending = null;
-  dragging = true; full = false; stroke = new Map(); document.body.classList.add('stamping');
-  px = x; py = y; carry = stamp(px, py, ang); if (carry == null) dragging = false;
+const history_ = [];                       // undo: the ink each touched item had before the gesture
+let mode = null, cur = null, px = 0, py = 0, carry = 0, before = null, pending = null;
+function snap(it){ if (!before.has(it.id)) before.set(it.id, it.ink.map(p => p.slice())); }
+function stamp(x, y, ang){
+  if (!cur || cur.ink.length >= chars(cur).length) return null;
+  cur.ink.push([+(x - mid()).toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
+  letter(cur, cur.ink.length - 1, true);
+  return wid(chars(cur)[cur.ink.length - 1]);
 }
+function beginWrite(x, y, ang){
+  pending && clearTimeout(pending.timer); pending = null;
+  cur = target(); if (!cur){ toast(items.length ? '모두 적었어요. 다시 쓰려면 목록에서 ✎를 눌러요.' : '먼저 아래에서 버킷리스트를 추가해 주세요.'); return; }
+  before = new Map(); snap(cur);
+  if (cur.ink.length >= chars(cur).length){ cur.ink = []; drawInk(); }      // write it again somewhere else
+  mode = 'write'; document.body.classList.add('stamping');
+  px = x; py = y; carry = stamp(px, py, ang); if (carry == null) mode = null;
+}
+const blocked = t => t.closest('button,a,input,textarea,label,form,.sheet,.inkbar,.toast,#acct,.mine');
 addEventListener('pointerdown', e => {
-  if (!admin() || e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target) || !$('#sheet').hidden) return;
+  if (e.button !== 0 || !$('#sheet').hidden) return;
+  const id = e.target.dataset && e.target.dataset.id && e.target.closest('#ink') ? +e.target.dataset.id : null;
+  if (id){                                       // pressed on a written item: click opens, drag moves (me only)
+    e.preventDefault();
+    pending = { sx: e.pageX, sy: e.pageY, id, move: true };
+    return;
+  }
+  if (!admin() || e.pointerType !== 'mouse' || blocked(e.target)) return;
   e.preventDefault();
   const sx = e.pageX, sy = e.pageY;
-  pending = { sx, sy, timer: setTimeout(() => pending && begin(sx, sy, 0), 500) };
+  pending = { sx, sy, timer: setTimeout(() => pending && beginWrite(sx, sy, 0), 450) };
 });
 addEventListener('pointermove', e => {
   if (pending){
     const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
-    if (Math.hypot(dx, dy) < 10) return;
-    begin(pending.sx, pending.sy, Math.atan2(dy, dx));
+    if (Math.hypot(dx, dy) < 6) return;
+    if (pending.move){
+      if (!admin()) return;
+      cur = items.find(i => i.id === pending.id); before = new Map(); snap(cur);
+      mode = 'move'; px = pending.sx; py = pending.sy; pending = null; document.body.classList.add('moving', 'stamping');
+    } else beginWrite(pending.sx, pending.sy, Math.atan2(dy, dx));
   }
-  if (!dragging) return;
+  if (mode === 'move'){
+    const dx = e.pageX - px, dy = e.pageY - py; px = e.pageX; py = e.pageY;
+    cur.ink.forEach(p => { p[0] = +(p[0] + dx).toFixed(1); p[1] = +(p[1] + dy).toFixed(1); });
+    $$(`#ink span[data-id="${cur.id}"]`).forEach((sp, k) => { const [x, y, a] = cur.ink[k]; sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`; });
+    return;
+  }
+  if (mode !== 'write') return;
   let dx = e.pageX - px, dy = e.pageY - py, dist = Math.hypot(dx, dy);
   if (!dist) return;
   const ang = Math.atan2(dy, dx), ux = dx / dist, uy = dy / dist;
   while (dist >= carry){
     px += ux * carry; py += uy * carry; dist -= carry;
-    carry = stamp(px, py, ang); if (carry == null){ dragging = false; return; }
+    carry = stamp(px, py, ang); if (carry == null){ mode = 'done'; return; }      // this item is fully written
   }
   carry -= dist; px = e.pageX; py = e.pageY;
 });
-const endDrag = () => {
-  if (pending){ clearTimeout(pending.timer); pending = null; }
-  document.body.classList.remove('stamping'); dragging = false;
-  if (!stroke || !stroke.size){ stroke = null; return; }
-  const done = stroke; stroke = null; strokes.push(done); inkBar();
-  saveInk(items.filter(it => done.has(it.id)));
+const endDrag = e => {
+  if (pending){ clearTimeout(pending.timer);
+    if (pending.move && e && e.type === 'pointerup') openItem(pending.id);
+    pending = null; }
+  document.body.classList.remove('stamping', 'moving');
+  const was = mode; mode = null;
+  if (!was || !before) return;
+  const touched = items.filter(it => before.has(it.id));
+  history_.push(before); before = null;
+  if (was !== 'move' && cur && pen === cur.id && cur.ink.length >= chars(cur).length) pen = null;   // done writing this one
+  if (was !== 'move') drawInk();
+  render(); saveInk(touched);
 };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
 $('#inkUndo').onclick = () => {
-  const last = strokes.pop(); if (!last) return;
-  last.forEach((n, id) => { const it = items.find(i => i.id === id); if (it) it.ink.splice(it.ink.length - n, n); });
-  drawInk(); saveInk(items.filter(it => last.has(it.id)));
+  const last = history_.pop(); if (!last) return;
+  last.forEach((ink, id) => { const it = items.find(i => i.id === id); if (it) it.ink = ink; });
+  render(); saveInk(items.filter(it => last.has(it.id)));
 };
 
-U.onMe(() => { render(); drawInk(); route(); });
+U.onMe(() => { render(); route(); });
 load();
 })();
 </script>
