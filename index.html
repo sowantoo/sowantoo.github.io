@@ -655,7 +655,7 @@ function renderFound(){
   $('#hud').textContent = `✦ ${found.length}/${HIDDEN.length}`;
   $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
 }
-$$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.dataset.decoy)));
+$$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing')) toast(b.dataset.decoy); }));
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
   if (PAGES[k]){ setTimeout(() => location.href = PAGES[k], 350); return; }
@@ -1114,6 +1114,10 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   const rl = $('.rings-label'); if (rl) texts.push(Object.assign(rl, { _tkey: 'surface:rings-label', _tel: rl }));
   $$('.marquee span[data-t]').forEach((sp, i) => texts.push(Object.assign(sp, { _tkey: `end:marquee:${i}`, _tel: sp })));
   texts.forEach(el => el.dataset.tk = el._tkey);
+  // icons that say something when clicked (the warning sign, the floppy disk…): double-click in EDIT to rewrite what they say
+  items.filter(el => el.dataset.decoy != null).forEach(el => texts.push(Object.assign(el, { _tkey: el._key + ':say', _tel: {
+    dataset: { get t(){ return el.dataset.decoy; }, set t(v){ el.dataset.decoy = v; } },
+    style: {}, getBoundingClientRect: () => el.getBoundingClientRect() } })));
   const setText = (el, t, c) => { if (t != null && t !== '') el._tel.dataset.t = t; if (c) el._tel.style.color = c; };
   // place an element by its centre, in % of the section it now lives in
   function place(el, sec, x, y){
