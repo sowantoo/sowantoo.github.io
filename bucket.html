@@ -18,11 +18,7 @@
 .board{height:max(110vh,820px);background:radial-gradient(1px 1px at 12% 18%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 68% 9%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 83% 41%,#8E97F2 50%,transparent 51%),radial-gradient(1px 1px at 34% 57%,#2a2f66 50%,transparent 51%),radial-gradient(1px 1px at 57% 78%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 21% 88%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 92% 92%,#4b5190 50%,transparent 51%);background-size:420px 380px}
 #ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none;overflow:hidden}
 #ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper);pointer-events:auto;cursor:pointer;transition:color .25s}
-#ink span.new{animation:pop .35s ease-out}
-@keyframes pop{from{opacity:0;scale:1.6}}
 #ink span.done{color:#8d8d8d;text-decoration:line-through;text-decoration-color:#cfcfcf;text-decoration-thickness:1.5px}
-#ink span.hot{color:#fff;text-shadow:0 0 8px rgba(142,151,242,.9)}
-#ink span.done.hot{color:#bdbdbd}
 body.admin #ink span{cursor:grab}
 body.moving,body.moving *{cursor:grabbing!important}
 /* done items twinkle behind their letters */
@@ -34,7 +30,7 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;align-items:baseline;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
 .inkbar b{font-family:var(--font-text);font-weight:400;font-size:13px;color:var(--paper)}
 .inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
-@media (prefers-reduced-motion:reduce){#ink span.new{animation:none}#ink i.tw{animation:none;opacity:.6}}
+@media (prefers-reduced-motion:reduce){#ink i.tw{animation:none;opacity:.6}}
 
 /* the list: only for me */
 .mine{margin-top:8px;padding-top:24px;border-top:1px solid #1c2050}
@@ -54,11 +50,11 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .list .acts .x:hover{color:#ff6b7a}
 
 /* detail: a full-height sheet so it reads like its own page */
-.sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;justify-content:flex-end}
-.paper{background:#000;border-left:1px solid #2a2f66;width:min(640px,100%);height:100%;overflow:auto;padding:28px max(22px,env(safe-area-inset-right,0px)) 60px 28px}
-.paper .close{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.paper{background:#000;border:1px solid #2a2f66;width:min(560px,100%);max-height:min(86vh,900px);overflow:auto;padding:24px 26px 32px}
+.paper .close{font-family:var(--font-mono);font-size:18px;line-height:1;color:var(--ink-soft)}
 .paper .close:hover{color:var(--paper)}
-.quote{margin:28px 0 8px;font-family:var(--font-text);font-size:clamp(24px,4.5vw,34px);font-weight:700;line-height:1.35}
+.quote{margin:6px 0 8px;font-family:var(--font-text);font-size:clamp(24px,4.5vw,34px);font-weight:700;line-height:1.35}
 .quote::before{content:"“";color:var(--ink-soft)}
 .quote::after{content:"”";color:var(--ink-soft)}
 .status{font-family:var(--font-pixel);font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
@@ -205,7 +201,7 @@ function mediaHTML(list){
 function drawItem(it, ps){
   const a = admin();
   $('#paper').innerHTML = `
-    <button class="close" id="dClose">← BACK</button>
+    <button class="close" id="dClose" aria-label="닫기" style="float:right">×</button>
     <h1 class="quote" id="dTitle">${esc(it.title)}</h1>
     <span class="status ${it.done ? 'on' : ''}">${it.done ? '✦ DONE · ' + esc(day(it.done_at)) : '○ NOT YET'}</span>
     ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
@@ -302,7 +298,7 @@ function sizeInk(){ ink.style.height = '0'; ink.style.height = document.document
 function letter(it, k, fresh){
   const [x, y, a] = it.ink[k], sp = document.createElement('span');
   sp.textContent = chars(it)[k]; sp.dataset.id = it.id;
-  sp.className = (it.done ? 'done' : '') + (fresh ? ' new' : '');
+  sp.className = it.done ? 'done' : '';
   sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`;
   ink.appendChild(sp); return sp;
 }
@@ -330,10 +326,6 @@ function inkBar(){
 addEventListener('resize', drawInk); addEventListener('load', sizeInk);
 new ResizeObserver(sizeInk).observe(document.body);
 // hovering a written item lights up all of its letters
-ink.addEventListener('pointerover', e => { const id = e.target.dataset && e.target.dataset.id; if (!id) return;
-  $$(`#ink span[data-id="${id}"]`).forEach(s => s.classList.add('hot')); });
-ink.addEventListener('pointerout', e => { const id = e.target.dataset && e.target.dataset.id; if (!id) return;
-  $$(`#ink span[data-id="${id}"]`).forEach(s => s.classList.remove('hot')); });
 
 async function saveInk(list){
   for (const it of list){
@@ -346,7 +338,14 @@ const history_ = [];                       // undo: the ink each touched item ha
 let mode = null, cur = null, px = 0, py = 0, carry = 0, before = null, pending = null;
 function snap(it){ if (!before.has(it.id)) before.set(it.id, it.ink.map(p => p.slice())); }
 function stamp(x, y, ang){
-  if (!cur || cur.ink.length >= chars(cur).length) return null;
+  if (!cur) return null;
+  if (cur.ink.length >= chars(cur).length){
+    if (pen === cur.id) pen = null;
+    const nxt = items.find(i => i.ink.length < chars(i).length);
+    if (!nxt) return null;                                   // everything is on the board: stop
+    cur = nxt; snap(cur);
+    return wid(' ') * 3;                                     // a little gap, then the next item
+  }
   cur.ink.push([+(x - mid()).toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
   letter(cur, cur.ink.length - 1, true);
   return wid(chars(cur)[cur.ink.length - 1]);
@@ -395,7 +394,7 @@ addEventListener('pointermove', e => {
   const ang = Math.atan2(dy, dx), ux = dx / dist, uy = dy / dist;
   while (dist >= carry){
     px += ux * carry; py += uy * carry; dist -= carry;
-    carry = stamp(px, py, ang); if (carry == null){ mode = 'done'; return; }      // this item is fully written
+    carry = stamp(px, py, ang); if (carry == null){ mode = 'done'; return; }      // nothing left to write
   }
   carry -= dist; px = e.pageX; py = e.pageY;
 });
