@@ -916,14 +916,20 @@ $('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#
 
 /* ---------- guestbook ink: drag on background to stamp entries letter by letter ---------- */
 const ink = $('#inkLayer');
-const gbPool = () => GB.length ? GB.map(e => ({ n: e.name, m: e.message })) : GB_SAMPLE;
-let sentence = '', idx = 0, lastPick = -1;
+const gbPool = () => (GB.length ? GB.map(e => e.message) : GB_SAMPLE.map(e => e.m)).filter(Boolean);
+/* every guestbook message takes a turn before any repeats (shuffled deck), and never the same one twice in a row */
+let sentence = '', idx = 0, gbDeck = [], lastMsg = '';
 function nextSentence(){
-  const pool = gbPool(); let i = Math.floor(Math.random()*pool.length);
-  if (pool.length > 1 && i === lastPick) i = (i+1) % pool.length;
-  lastPick = i; const e = pool[i]; sentence = `${e.m}   `; idx = 0;
+  const pool = gbPool();
+  gbDeck = gbDeck.filter(m => pool.includes(m));          // drop deleted ones
+  if (!gbDeck.length){
+    gbDeck = pool.slice().sort(() => Math.random() - .5);
+    if (gbDeck.length > 1 && gbDeck[gbDeck.length - 1] === lastMsg) gbDeck.unshift(gbDeck.pop());
+  }
+  const m = gbDeck.pop() || ''; lastMsg = m; sentence = `${m}   `; idx = 0;
 }
-window.__stampNext = (e) => { sentence = `${e.m}   `; idx = 0; };
+// a message just written is stamped first, then the others take their turns
+window.__stampNext = (e) => { lastMsg = e.m; gbDeck = gbDeck.filter(m => m !== e.m); sentence = `${e.m}   `; idx = 0; };
 const ctxM = document.createElement('canvas').getContext('2d');
 ctxM.font = '18px "Gowun Batang", serif';
 let dragging = false, px = 0, py = 0, carry = 0;
