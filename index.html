@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>welcome</title><meta name="description" content="a small universe ✦"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="welcome"><meta property="og:description" content="a small universe ✦"><meta property="og:url" content="https://sowantoo.github.io/"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000"><link rel="icon" href="favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>welcome</title><meta name="description" content="a small universe ✦"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="welcome"><meta property="og:description" content="a small universe ✦"><meta property="og:url" content="https://sowantoo.github.io/"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000"><link rel="icon" href="favicon.svg" type="image/svg+xml"><script src="theme.js"></script><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
@@ -138,6 +138,17 @@ body.editing .mov *{pointer-events:none}
 .placed{right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)}
 .songsbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 124px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
 .songsbtn:hover{color:var(--paper)}
+.colorsbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 210px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.colorsbtn:hover{color:var(--paper)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:22px}
+.presets button{display:grid;gap:6px;justify-items:start;font-family:var(--font-pixel);font-size:10px;letter-spacing:.06em;color:var(--ink-soft);padding:8px;border:1px solid #1c2050}
+.presets button[aria-pressed="true"]{border-color:var(--paper);color:var(--paper)}
+.presets i{display:flex;gap:3px}
+.presets i b{width:14px;height:14px;display:block}
+.sliders{display:grid;gap:14px}
+.sliders label{display:grid;grid-template-columns:52px 1fr 44px;gap:12px;align-items:center;font-size:12px;color:var(--ink-soft)}
+.sliders input[type=range]{width:100%;accent-color:var(--ink-soft)}
+.sliders output{font-family:var(--font-mono);font-size:11px;text-align:right}
 body.editing [data-tk]{cursor:text}
 body.editing .mov[data-tk]{cursor:grab}
 body.editing .rings-label,body.editing .marquee{outline:1px dashed #4b5190;outline-offset:3px}
@@ -1087,7 +1098,10 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   const sbtn = document.createElement('button'); sbtn.className = 'songsbtn'; sbtn.hidden = true; sbtn.textContent = '♪ SONGS';
   document.body.appendChild(sbtn);
   sbtn.addEventListener('click', () => { opener = sbtn; draft = null; open('songs'); });
-  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; if (!v) closeT();
+  const cbtn = document.createElement('button'); cbtn.className = 'colorsbtn'; cbtn.hidden = true; cbtn.textContent = '◐ COLORS';
+  document.body.appendChild(cbtn);
+  cbtn.addEventListener('click', () => { opener = cbtn; tdraft = null; open('colors'); });
+  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; cbtn.hidden = !v; if (!v) closeT();
     if (v) toast('끌면 옮겨지고, 글자는 더블클릭하면 고칠 수 있어요.'); }
   window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
   window.__setEdit = setEdit;
@@ -1103,8 +1117,6 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     let pick = curC;
     panel = document.createElement('div'); panel.className = 'tedit'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '글자 고치기');
     panel.innerHTML = `<input type="text" maxlength="200" value="${esc(cur)}" aria-label="글자">
-      <div class="sw">${SW.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${pick === c.toLowerCase()}"></button>`).join('')}
-        <input type="color" value="${pick || '#f2ebd3'}" aria-label="다른 색"><button type="button" data-c="" style="background:transparent" aria-label="기본 색">×</button></div>
       <div class="acts"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div>`;
     document.body.appendChild(panel);
     const r = el._tel.getBoundingClientRect(), pr = panel.getBoundingClientRect();
@@ -1113,8 +1125,6 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     const inp = panel.querySelector('input[type=text]'); inp.focus(); inp.select();
     const preview = () => { el._tel.dataset.t = inp.value || cur; el._tel.style.color = pick || ''; };
     inp.oninput = preview;
-    panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { pick = b.dataset.c; panel.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); preview(); });
-    panel.querySelector('input[type=color]').oninput = e => { pick = e.target.value; panel.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', false)); preview(); };
     const cancel = () => { el._tel.dataset.t = cur; el._tel.style.color = curC; closeT(); };
     panel.querySelector('[data-a=x]').onclick = cancel;
     panel.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } if (e.key === 'Enter' && e.target === inp) save(); });
@@ -1122,7 +1132,7 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
       const t = inp.value.trim() || cur; el._tel.dataset.t = t; el._tel.style.color = pick || '';
       closeT();
       if (!sb) return;
-      const { error } = await sb.from('layout').upsert({ key: el._tkey, text: t, color: pick || null, updated_at: new Date().toISOString() });
+      const { error } = await sb.from('layout').upsert({ key: el._tkey, text: t, updated_at: new Date().toISOString() });
       error ? toast('글자를 저장하지 못했어요.') : toast('저장했어요.');
     };
     panel.querySelector('[data-a=ok]').onclick = save;
@@ -1155,6 +1165,52 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
           SONGS = draft.slice(); toast('노래 목록을 저장했어요. 다음 방문부터 적용돼요.'); };
       } };
   };
+
+  /* ---- whole-site colour ---- */
+  const PRESETS = [
+    { n: 'BLUE', h: 0, s: 1, b: 1 }, { n: 'VIOLET', h: 45, s: 1, b: 1 }, { n: 'PINK', h: 95, s: 1.1, b: 1 },
+    { n: 'SUNSET', h: 150, s: 1.2, b: 1 }, { n: 'MOSS', h: 235, s: .9, b: .95 }, { n: 'TEAL', h: 300, s: 1, b: 1 },
+    { n: 'MONO', h: 0, s: 0, b: 1 }, { n: 'DIM', h: 0, s: .7, b: .75 }
+  ];
+  const BASE = ['#2130E6', '#8E97F2', '#F2EBD3'];
+  let tsaved = null, tdraft = null;
+  try { tsaved = JSON.parse(localStorage.getItem('sowon:theme') || 'null'); } catch (e) {}
+  if (sb) sb.from('site_config').select('value').eq('key', 'theme').maybeSingle().then(({ data }) => { if (data) tsaved = data.value; });
+  const cur = () => tsaved || { h: 0, s: 1, b: 1 };
+  const same = (a, b) => a.h === b.h && a.s === b.s && a.b === b.b;
+  views.colors = () => {
+    tdraft = tdraft || { ...cur() };
+    const sw = p => `<i>${BASE.map(c => `<b style="background:${c};filter:hue-rotate(${p.h}deg) saturate(${p.s}) brightness(${p.b})"></b>`).join('')}</i>`;
+    return { title: 'COLORS', html: `
+      <p class="eyebrow"><span>사이트 전체 색이 바뀌어요. 사진은 원래 색 그대로예요</span></p>
+      <div class="presets">${PRESETS.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${same(p, tdraft)}">${sw(p)}${p.n}</button>`).join('')}</div>
+      <div class="sliders">
+        <label>색조<input type="range" id="thH" min="0" max="359" step="1" value="${tdraft.h}"><output id="thHo">${tdraft.h}°</output></label>
+        <label>채도<input type="range" id="thS" min="0" max="2" step="0.05" value="${tdraft.s}"><output id="thSo">${Math.round(tdraft.s * 100)}%</output></label>
+        <label>밝기<input type="range" id="thB" min="0.5" max="1.4" step="0.05" value="${tdraft.b}"><output id="thBo">${Math.round(tdraft.b * 100)}%</output></label>
+      </div>
+      <div class="actions" style="margin-top:22px"><button class="btn" type="button" id="thSave">저장</button><button class="link" type="button" id="thUndo">되돌리기</button></div>
+      <p class="err" id="thErr" hidden></p>`,
+      bind(){
+        const live = () => { window.Theme && Theme.apply(tdraft); $('#thHo').textContent = tdraft.h + '°'; $('#thSo').textContent = Math.round(tdraft.s * 100) + '%'; $('#thBo').textContent = Math.round(tdraft.b * 100) + '%';
+          $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', same(PRESETS[+b.dataset.p], tdraft))); };
+        $$('[data-p]').forEach(b => b.onclick = () => { const p = PRESETS[+b.dataset.p]; tdraft = { h: p.h, s: p.s, b: p.b };
+          $('#thH').value = tdraft.h; $('#thS').value = tdraft.s; $('#thB').value = tdraft.b; live(); });
+        $('#thH').oninput = e => { tdraft.h = +e.target.value; live(); };
+        $('#thS').oninput = e => { tdraft.s = +e.target.value; live(); };
+        $('#thB').oninput = e => { tdraft.b = +e.target.value; live(); };
+        $('#thUndo').onclick = () => { tdraft = { ...cur() }; window.Theme && Theme.apply(tdraft); open('colors', true); };
+        $('#thSave').onclick = async () => {
+          const v = { h: tdraft.h, s: tdraft.s, b: tdraft.b };
+          const { error } = sb ? await sb.from('site_config').upsert({ key: 'theme', value: v, updated_at: new Date().toISOString() }) : { error: 1 };
+          if (error){ $('#thErr').textContent = '저장하지 못했어요.'; $('#thErr').hidden = false; return; }
+          tsaved = v; window.Theme && Theme.save(v); toast('색을 저장했어요. 모든 페이지에 적용돼요.');
+        };
+      } };
+  };
+  // closing the panel without saving puts the saved colours back
+  const _close = close;
+  close = function(){ if (current === 'colors' && window.Theme) Theme.apply(cur()); return _close.apply(this, arguments); };
 
   const secAt = y => layers.find(l => { const r = l.getBoundingClientRect(); return y >= r.top && y < r.bottom; })
     || (y < layers[0].getBoundingClientRect().top ? layers[0] : layers[layers.length - 1]);
