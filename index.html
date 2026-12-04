@@ -105,7 +105,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* ---------- LAYERS sizes ---------- */
 #orbit{min-height:1150px}
 #nebula{min-height:1150px}
-#abyss{min-height:860px}
+#abyss{min-height:1300px}
+/* the deep sea (sea.js) replaces the stars from just under SIGNAL NOISE downwards */
+.layer > canvas.sea{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;display:block}
+#abyss > .stars{display:none}
 .const-lines{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;pointer-events:none}
 .constellation:hover .const-lines,.constellation:focus-visible .const-lines,.constellation.found .const-lines{opacity:1}
 .constellation{width:min(320px,70vw);height:190px}
@@ -372,7 +375,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 </section>
 
 <!-- ===== LAYER 03 : ABYSS ===== -->
-<section class="layer dark" id="abyss" data-depth="DEPTH ??? KM" aria-label="심연">
+<section class="layer dark" id="abyss" data-depth="DEPTH -4,000 M" aria-label="심해">
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
   <div class="frag pix" style="left:10%;top:93%" data-t="YOU HAVE REACHED THE BOTTOM (ALMOST)" aria-hidden="true"></div>
   <div class="frag mono v wide" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
@@ -1427,4 +1430,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
+<script src="sea.js"></script>
 </body></html>
