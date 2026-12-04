@@ -262,7 +262,7 @@ function openMemo(id){
   }
   $('#pActs').innerHTML =
     (me ? `<button class="mark" id="pMark" aria-pressed="${marks.has(id)}">${marks.has(id) ? '★ 북마크됨' : '☆ 북마크'}</button>`
-        : `<a href="./?login&back=memo.html">☆ 로그인하고 북마크</a>`) +
+        : `<a href="./?login&back=memo.html" aria-label="로그인하고 북마크" style="font-size:15px">☆</a>`) +
     (me && me.is_admin ? `<button id="pDel">삭제</button>` : '');
   const mk = $('#pMark'); if (mk) mk.onclick = () => toggleMark(id);
   const dl = $('#pDel'); if (dl) dl.onclick = () => delMemo(id);
