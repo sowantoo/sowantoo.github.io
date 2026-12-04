@@ -207,6 +207,9 @@ body.editing .marquee{pointer-events:auto}
 .hud:hover{color:var(--paper)}
 .acct{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 64px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct:hover{color:var(--paper)}
+#pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:110;background:#000;color-scheme:dark}
+html.paged{overflow:hidden}
+html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
 .music:hover,.music[aria-pressed="true"]{color:var(--paper)}
 #ytHost{position:fixed;left:-9999px;top:0;width:200px;height:120px;pointer-events:none}
@@ -660,7 +663,7 @@ function renderFound(){
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing')) toast(b.dataset.decoy); }));
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
-  if (PAGES[k]){ setTimeout(() => location.href = PAGES[k], 350); return; }
+  if (PAGES[k]){ setTimeout(() => openPage(PAGES[k]), 350); return; }
   if (k === 'curve'){ toggleLife(); return; }
   opener = b; open(k); if (k === 'guestbook') loadGB(); }));
 $('[data-fountain]').addEventListener('click', e => {
@@ -853,7 +856,8 @@ const views = {
             const { error } = await sb.auth.signInWithPassword({ email: `${username}@id.sowon.invalid`, password });
             if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
             toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
-            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html', 'bucket.html', 'writing.html'].includes(back)) location.href = back;
+            const back = loginBack || new URLSearchParams(location.search).get('back'); loginBack = null;
+            if (['diary.html', 'memo.html', 'project.html', 'bucket.html', 'writing.html'].includes(back)) openPage(back);
           } catch (x) { err.textContent = x.message; err.hidden = false; }
           btn.disabled = false; };
       } }; }
@@ -879,7 +883,7 @@ function useSongs(list){
   if (!loadYT.done){ queue = SONGS.slice().sort(() => Math.random() - .5); VIDEO = queue.shift(); }
 }
 if (sb) sb.from('site_config').select('value').eq('key', 'songs').maybeSingle().then(({ data }) => data && useSongs(data.value));
-let yt = null, ytReady = false, wantPlay = false, playing = false;
+let yt = null, ytReady = false, wantPlay = false, playing = false, loginBack = null;
 function setMusicUI(on){ playing = on; mBtn.setAttribute('aria-pressed', on); mBtn.textContent = on ? '♪ STOP' : '♪ PLAY'; }
 function loadYT(){
   if (window.YT || loadYT.done) return; loadYT.done = true;
@@ -1366,6 +1370,58 @@ $$('[data-cat]').forEach(b => b.addEventListener('click', () => {
 }));
 
 if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); open('account'); }
+
+/* ---------- other pages open on top of this one, so the music never stops ----------
+   the page sits in a full-screen frame; the address shows ?p=memo.html so reload / back / sharing still work */
+const PAGE_RE = /^(diary|memo|bucket|writing|project)\.html$/;
+function pageOf(u){
+  try { const x = new URL(u, location.href); if (x.origin !== location.origin) return null;
+    const f = x.pathname.split('/').pop(); return PAGE_RE.test(f) ? f + x.search + x.hash : null; } catch { return null; }
+}
+const baseTitle = document.title;
+let pageFrame = null;
+function openPage(p, fromHistory){
+  p = pageOf(p); if (!p) return;
+  setCats(false); close();
+  if (pageFrame && !pageFrame.hidden && pageFrame.dataset.p === p) return;
+  if (pageFrame) pageFrame.remove();
+  pageFrame = document.createElement('iframe'); pageFrame.id = 'pageFrame'; pageFrame.title = 'page';
+  pageFrame.src = p; pageFrame.dataset.p = p; pageFrame.addEventListener('load', hookFrame);
+  document.body.appendChild(pageFrame); document.documentElement.classList.add('paged');
+  if (!fromHistory) history.pushState({ p }, '', '?p=' + encodeURIComponent(p));
+  pageFrame.focus();
+}
+function closePage(fromHistory){
+  if (!pageFrame || pageFrame.hidden) return;
+  pageFrame.remove(); pageFrame = null; document.documentElement.classList.remove('paged'); document.title = baseTitle;
+  if (!fromHistory) history.pushState({}, '', location.pathname);
+}
+addEventListener('popstate', e => { const p = e.state && e.state.p; p ? openPage(p, true) : closePage(true); });
+// links on this page to the other pages
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (pageOf(a.href)){ e.preventDefault(); openPage(a.href); }
+});
+// inside the frame: "← UNIVERSE" and log-in links come back here; page-to-page links stay in the frame
+function hookFrame(){
+  if (!pageFrame || pageFrame.hidden) return;
+  let w; try { w = pageFrame.contentWindow; if (!w.document) return; } catch { return; }
+  const sync = () => { const p = pageOf(w.location.href); if (p && pageFrame){ pageFrame.dataset.p = p; history.replaceState({ p }, '', '?p=' + encodeURIComponent(p)); document.title = w.document.title || baseTitle; } };
+  sync(); w.addEventListener('hashchange', sync);
+  w.addEventListener('pointerdown', firstTouch, true); w.addEventListener('keydown', firstTouch, true);
+  w.document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const url = new URL(a.getAttribute('href'), w.location.href); if (url.origin !== location.origin) return;
+    const f = url.pathname.split('/').pop();
+    if (f === '' || f === 'index.html'){
+      e.preventDefault(); closePage();
+      if (url.searchParams.has('login')){ loginBack = url.searchParams.get('back'); opener = $('#acct'); open('account'); }
+      return;
+    }
+    if (pageOf(url.href)){ e.preventDefault(); w.location.replace(url.href); }
+  });
+}
+{ const p0 = pageOf(new URLSearchParams(location.search).get('p') || ''); if (p0){ history.replaceState({ p: p0 }, '', location.href); openPage(p0, true); } }
 
 renderMeter(); renderFound();
 })();
