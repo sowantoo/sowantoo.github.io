@@ -62,6 +62,14 @@ li.open .more .inner{opacity:1;transform:none}
 .more .acts{display:flex;gap:18px;align-items:center}
 .more .acts button{font-family:var(--font-mono);font-size:11px;color:#4b5190}
 .more .acts button:hover{color:var(--paper)}.more .acts button.x:hover{color:#ff6b7a}
+.pop{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.pop .card{background:#000;border:1px solid #2a2f66;width:min(400px,100%);padding:22px;display:grid;gap:16px}
+.pop .card p{margin:0;font-family:var(--font-text);font-size:16px;line-height:1.7}
+.pop .row2{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.pop .acts{display:flex;gap:16px;align-items:center}
+.pop .acts button,.pop .x{color:var(--ink-soft);font-family:var(--font-mono);font-size:12px}
+.pop .x{font-size:16px}
+.pop button:hover{color:var(--paper)}
 .homes{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
 .homes a{color:#4b5190;text-decoration:none}
 .homes a:hover{color:var(--paper)}
@@ -99,6 +107,14 @@ li.open .more .inner{opacity:1;transform:none}
   <p class="hint" id="state">불러오는 중…</p>
   <ul class="list" id="list"></ul>
   <div class="homes" id="homes"></div>
+</div>
+
+<div class="pop" id="needLogin" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="nlTitle">
+    <div class="row2"><span>WRITING</span><button class="x" id="nlClose" aria-label="닫기">×</button></div>
+    <p id="nlTitle">글 전체는 로그인하면 볼 수 있어요.</p>
+    <div class="row2"><span></span><span class="acts"><button type="button" id="nlNo">닫기</button><a class="btn" id="nlGo" href="./?login&amp;back=writing.html" style="color:var(--paper);text-decoration:none">LOG IN</a></span></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -192,6 +208,18 @@ $('#pick').onsubmit = async e => { e.preventDefault();
 if (sb) sb.from('writing_picks').select('*').order('created_at', { ascending: false }).then(({ data }) => { picks = data || []; picksDone = true; merge(); });
 else picksDone = true;
 U.onMe(() => { if (!admin()) closePick(); render(); });
+
+/* going out to a post (title, 더보기, 원문) needs a log-in; the list itself stays open to everyone */
+let lastOpener = null;
+$('#list').addEventListener('click', e => {
+  const a = e.target.closest('a[target="_blank"]:not([href="#"])'); if (!a || U.me) return;
+  e.preventDefault(); e.stopPropagation(); lastOpener = a;
+  $('#needLogin').hidden = false; $('#nlClose').focus();
+}, true);
+const closeNL = () => { $('#needLogin').hidden = true; if (lastOpener) lastOpener.focus(); };
+$('#nlClose').onclick = $('#nlNo').onclick = closeNL;
+$('#needLogin').addEventListener('click', e => { if (e.target.id === 'needLogin') closeNL(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#needLogin').hidden) closeNL(); });
 
 fetch(`${SB_URL}/functions/v1/feeds`).then(r => r.json()).then(d => {
   if (!d.posts) throw new Error(d.error || 'no posts');
