@@ -140,6 +140,17 @@ body.editing .mov *{pointer-events:none}
 .songsbtn:hover{color:var(--paper)}
 .colorsbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 210px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
 .colorsbtn:hover{color:var(--paper)}
+.quotesbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 312px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.quotesbtn:hover{color:var(--paper)}
+.qlist{list-style:none;margin:0;padding:0;display:grid}
+.qlist li{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;padding:10px 0;border-top:1px solid #1c2050}
+.qlist li span{font-family:var(--font-text);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.qlist li.off span{color:#4b5190;text-decoration:line-through}
+.qlist button{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.qlist button:hover{color:var(--paper)}
+.qlist li:not(.off) button:hover{color:#ff6b7a}
+.qtabs{display:flex;gap:16px;margin:0 0 12px;font-family:var(--font-pixel);font-size:11px}
+.qtabs button{color:#4b5190}.qtabs button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:22px}
 .presets button{display:grid;gap:6px;justify-items:start;font-family:var(--font-pixel);font-size:10px;letter-spacing:.06em;color:var(--ink-soft);padding:8px;border:1px solid #1c2050}
 .presets button[aria-pressed="true"]{border-color:var(--paper);color:var(--paper)}
@@ -574,9 +585,16 @@ setInterval(() => { frame++; drawEgg(); }, 180); drawEgg();
 
 /* ---------- egg talk + water ---------- */
 const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
-let QUOTES = [];
+let QUOTES = [], ALLQ = [], FEEDQ = [], CUSTQ = [];
+const HIDQ = new Set();              // blog sentences the admin removed from the egg (site_config "hidden_quotes")
+                                     // CUSTQ: sentences the admin wrote in by hand (site_config "custom_quotes")
+function setQuotes(){
+  ALLQ = [...new Set([...CUSTQ, ...FEEDQ])];
+  QUOTES = ALLQ.filter(t => !HIDQ.has(t));
+  if (deck){ deck = deck.filter(t => QUOTES.includes(t)); CUSTQ.forEach(t => { if (!deck.includes(t) && !store.get('seenQuotes', []).includes(t)) deck.push(t); }); }
+}
 if (location.protocol.startsWith('http')) fetch('https://pauevgilcdmjiksygqlp.supabase.co/functions/v1/feeds').then(r => r.json())
-  .then(d => { QUOTES = [...new Set((d.quotes || []).map(q => q.t.trim()).filter(t => !/\.{4,}$/.test(t)))]; }).catch(() => {});
+  .then(d => { FEEDQ = (d.quotes || []).map(q => q.t.trim()).filter(t => !/\.{4,}$/.test(t)); setQuotes(); }).catch(() => {});
 /* deal the sentences like a shuffled deck: every one shows once before any repeats,
    and what was already shown is remembered across visits */
 let deck = null;
@@ -1114,7 +1132,10 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   const cbtn = document.createElement('button'); cbtn.className = 'colorsbtn'; cbtn.hidden = true; cbtn.textContent = '◐ COLORS';
   document.body.appendChild(cbtn);
   cbtn.addEventListener('click', () => { opener = cbtn; tdraft = null; open('colors'); });
-  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; cbtn.hidden = !v; if (!v) closeT();
+  const qbtn = document.createElement('button'); qbtn.className = 'quotesbtn'; qbtn.hidden = true; qbtn.textContent = '❝ EGG';
+  document.body.appendChild(qbtn);
+  qbtn.addEventListener('click', () => { opener = qbtn; open('quotes'); });
+  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; cbtn.hidden = !v; qbtn.hidden = !v; if (!v) closeT();
     if (v) toast('끌면 옮겨지고, 글자는 더블클릭하면 고칠 수 있어요.'); }
   window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
   window.__setEdit = setEdit;
@@ -1176,6 +1197,53 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
           const { error } = sb ? await sb.from('site_config').upsert({ key: 'songs', value: draft, updated_at: new Date().toISOString() }) : { error: 1 };
           if (error){ $('#songErr').textContent = '저장하지 못했어요.'; $('#songErr').hidden = false; return; }
           SONGS = draft.slice(); toast('노래 목록을 저장했어요. 다음 방문부터 적용돼요.'); };
+      } };
+  };
+
+  /* ---- egg sentences: hide the ones you don't want; new posts still come in by themselves ---- */
+  if (sb) sb.from('site_config').select('key,value').in('key', ['hidden_quotes', 'custom_quotes']).then(({ data }) => {
+    (data || []).forEach(r => { if (!Array.isArray(r.value)) return;
+      if (r.key === 'hidden_quotes') r.value.forEach(t => HIDQ.add(t)); else CUSTQ = r.value.filter(t => typeof t === 'string'); });
+    setQuotes(); });
+  const saveQ = (key, value) => sb ? sb.from('site_config').upsert({ key, value, updated_at: new Date().toISOString() }) : Promise.resolve({ error: 1 });
+  let qTab = 'on', qFind = '';
+  views.quotes = () => {
+    const on = ALLQ.filter(t => !HIDQ.has(t)), off = ALLQ.filter(t => HIDQ.has(t));
+    const list = (qTab === 'on' ? on : off).filter(t => !qFind || t.includes(qFind));
+    return { title: 'EGG', html: `
+      <p class="eyebrow"><span>알을 누르면 나오는 블로그 문장이에요. 새 글의 문장은 자동으로 들어와요</span></p>
+      <div class="qtabs"><button type="button" data-qt="on" aria-pressed="${qTab === 'on'}">SHOWN ${on.length}</button><button type="button" data-qt="off" aria-pressed="${qTab === 'off'}">REMOVED ${off.length}</button></div>
+      <form class="add" id="qAdd" style="margin:0 0 18px"><input id="qNew" maxlength="200" placeholder="알이 말할 문장 직접 쓰기" autocomplete="off"><button class="btn" type="submit">+ 추가</button></form>
+      <input id="qFind" placeholder="문장 찾기" value="${esc(qFind)}" autocomplete="off" style="margin-bottom:10px">
+      <ul class="qlist">${list.map(t => `<li class="${qTab === 'off' ? 'off' : ''}"><span>${esc(t)}${CUSTQ.includes(t) ? ' <em class="sample">· 직접 씀</em>' : ''}</span><button type="button" data-q="${esc(t)}">${qTab === 'on' ? (CUSTQ.includes(t) ? '지우기 ×' : '빼기 ×') : '되살리기'}</button></li>`).join('')
+        || `<li><span class="hint">${ALLQ.length ? '문장이 없어요.' : '문장을 불러오는 중이거나 불러오지 못했어요.'}</span></li>`}</ul>
+      <p class="err" id="qErr" hidden></p>`,
+      bind(){
+        $$('[data-qt]').forEach(b => b.onclick = () => { qTab = b.dataset.qt; open('quotes', true); });
+        const f = $('#qFind'); f.oninput = () => { qFind = f.value.trim(); open('quotes', true); const g = $('#qFind'); g.focus(); g.setSelectionRange(g.value.length, g.value.length); };
+        $('#qAdd').onsubmit = async e => { e.preventDefault();
+          const t = $('#qNew').value.trim(); if (!t) return;
+          if (ALLQ.includes(t) && !HIDQ.has(t)){ toast('이미 있는 문장이에요.'); return; }
+          const prev = CUSTQ; CUSTQ = [t, ...CUSTQ.filter(x => x !== t)]; HIDQ.delete(t); setQuotes();
+          const { error } = await saveQ('custom_quotes', CUSTQ);
+          if (error){ CUSTQ = prev; setQuotes(); toast('저장하지 못했어요.'); return; }
+          if (deck && !deck.includes(t)) deck.push(t);    // the new one comes up next
+          qTab = 'on'; open('quotes', true); toast('추가했어요.'); $('#qNew').focus();
+        };
+        $$('[data-q]').forEach(b => b.onclick = async () => {
+          const t = b.dataset.q;
+          if (CUSTQ.includes(t) && !HIDQ.has(t)){            // hand-written: delete for good
+            const prev = CUSTQ; CUSTQ = CUSTQ.filter(x => x !== t); setQuotes();
+            const { error } = await saveQ('custom_quotes', CUSTQ);
+            if (error){ CUSTQ = prev; setQuotes(); toast('저장하지 못했어요.'); }
+            open('quotes', true); return;
+          }
+          const wasOff = HIDQ.has(t);                          // from a blog: hide / bring back
+          wasOff ? HIDQ.delete(t) : HIDQ.add(t); setQuotes();
+          const { error } = await saveQ('hidden_quotes', [...HIDQ]);
+          if (error){ wasOff ? HIDQ.add(t) : HIDQ.delete(t); setQuotes(); toast('저장하지 못했어요.'); }
+          open('quotes', true);
+        });
       } };
   };
 
