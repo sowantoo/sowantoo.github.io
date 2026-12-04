@@ -133,65 +133,69 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .drop-cursor{position:fixed;z-index:95;left:0;top:0;width:26px;height:auto;pointer-events:none;transform:translate(-50%,-90%)}
 .toast{position:fixed;z-index:96;left:50%;top:max(60px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:4px 4px 0 var(--ink-soft)}
 
-/* ---------- PANELS ---------- */
-.veil{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--ink-deep) 40%,transparent);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-.win{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:min(760px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;min-width:0;color:var(--ink)}
-.win-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--paper);padding:6px 8px 6px 12px}
-.win-bar h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:14px;letter-spacing:.06em;display:flex;gap:10px;align-items:baseline}
-.win-bar h2 span{font-family:var(--font-ui);font-size:13px}
-.win-x{width:26px;height:26px;border:2px solid var(--paper);color:var(--paper);font-family:var(--font-pixel);font-size:12px;line-height:1}
-.win-x:hover{background:var(--paper);color:var(--ink)}
-.win-body{overflow:auto;padding:20px;min-width:0}
-.eyebrow{font-family:var(--font-pixel);font-size:10px;letter-spacing:.1em;color:var(--ink-deep);margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.eyebrow em{font-style:normal;background:var(--ink-pale);padding:1px 6px}
-.sample{font-family:var(--font-ui);font-size:11px;border:1.5px solid var(--ink);padding:1px 6px;letter-spacing:0}
-.log{display:grid;border-top:2px solid var(--ink)}
-.log article{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-bottom:1px dashed var(--ink-soft)}
-.log time{font-family:var(--font-mono);font-size:12px;line-height:1.5}
-.log time small{display:block;color:var(--ink-soft);font-size:10px}
-.log h3{margin:0 0 6px;font-family:var(--font-text);font-size:18px;font-weight:700;text-wrap:balance}
+/* ---------- PANELS: black, thin lines, one typeface per role ---------- */
+.veil{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.win{background:#000;border:1px solid #2a2f66;width:min(560px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;min-width:0;color:var(--paper)}
+.win-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 0 22px}
+.win-bar h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:.12em;color:var(--ink-soft)}
+.win-bar h2 span{display:none}
+.win-x{width:28px;height:28px;color:var(--ink-soft);font-size:18px;line-height:1}
+.win-x:hover{color:var(--paper)}
+.win-body{overflow:auto;padding:18px 22px 24px;min-width:0}
+.eyebrow{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);margin:0 0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.eyebrow em{font-style:normal}
+.sample{font-size:11px;color:var(--ink-soft)}
+.log{display:grid}
+.log article{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-top:1px solid #1c2050}
+.log time{font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--ink-soft)}
+.log time small{display:block;font-size:10px}
+.log h3{margin:0 0 6px;font-family:var(--font-text);font-size:18px;font-weight:700}
 .log p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.8;max-width:60ch}
 @media (max-width:560px){.log article{grid-template-columns:1fr;gap:6px}}
-.memos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:6px}
-.memo{background:var(--paper);border:2px solid var(--ink);padding:12px;font-family:var(--font-text);font-size:14px;line-height:1.6;min-height:96px;transform:rotate(var(--r));position:relative;box-shadow:3px 3px 0 var(--ink-soft);overflow-wrap:anywhere}
-.memo::before{content:"";position:absolute;top:-9px;left:50%;width:40px;height:14px;background:var(--ink-pale);border:1px solid var(--ink-soft);transform:translateX(-50%) rotate(-3deg)}
-.memo.alt{background:var(--ink);color:var(--paper)}
+.memos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.memo{border-top:1px solid #2a2f66;padding:10px 2px;font-family:var(--font-text);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .add{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-.add input{flex:1 1 220px;min-width:0;font:inherit;font-family:var(--font-text);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 10px}
-input::placeholder,textarea::placeholder{color:var(--ink-soft)}
-.btn{font-family:var(--font-pixel);font-size:12px;background:var(--ink);color:var(--paper);padding:9px 14px;border:2px solid var(--ink)}
-.btn:hover{background:var(--paper);color:var(--ink)}
+.win input:not([type=checkbox]):not([type=radio]),.win textarea{font:inherit;font-family:var(--font-text);font-size:15px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:8px 2px;min-width:0;width:100%;border-radius:0}
+.win input:focus,.win textarea:focus{outline:none;border-bottom-color:var(--ink-soft)}
+.win textarea{min-height:72px;resize:vertical;line-height:1.7}
+input::placeholder,textarea::placeholder{color:#4b5190}
+.btn{font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--paper);padding:9px 16px;border:1px solid var(--paper)}
+.btn:hover{background:var(--paper);color:#000}
+.btn:disabled{opacity:.5;cursor:default}
 .bucket{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:620px){.bucket{grid-template-columns:1fr}}
-.const{background:var(--ink);border:2px solid var(--ink)}
+.const{border:1px solid #2a2f66}
 .const svg{display:block;width:100%;height:auto}
-.blist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.blist label{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--ink-soft);cursor:pointer;font-size:14px}
-.blist input{appearance:none;width:18px;height:18px;border:2px solid var(--ink);flex:none;display:grid;place-content:center;margin:0}
-.blist input:checked{background:var(--ink)}
-.blist input:checked::after{content:"✦";color:var(--paper);font-size:11px;line-height:1}
-.blist input:checked + span{text-decoration:line-through;text-decoration-thickness:2px}
-.curve-wrap{overflow-x:auto;border:2px solid var(--ink)}
+.blist{list-style:none;margin:0;padding:0;display:grid}
+.blist label{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #1c2050;cursor:pointer;font-size:14px}
+.blist input{appearance:none;width:14px;height:14px;border:1px solid var(--ink-soft);flex:none;display:grid;place-content:center;margin:0}
+.blist input:checked{background:var(--ink-soft)}
+.blist input:checked + span{text-decoration:line-through;color:var(--ink-soft)}
+.curve-wrap{overflow-x:auto}
 .curve-wrap svg{display:block;min-width:620px;width:100%;height:auto}
-.curve-note{font-size:13px;line-height:1.7;margin:14px 0 0;max-width:62ch}
-.gb{display:grid;gap:14px}
-.gb-entry{border:2px solid var(--ink);padding:12px 14px;display:grid;gap:6px}
-.gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-pixel);font-size:11px}
+.curve-note{font-size:12px;line-height:1.7;margin:14px 0 0;color:var(--ink-soft)}
+.gb{display:grid;margin-top:28px}
+.gb-entry{border-top:1px solid #1c2050;padding:14px 0;display:grid;gap:6px}
+.gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 .gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
-.gb-form{display:grid;gap:8px;margin-bottom:6px}
-.gb-form input,.gb-form textarea{font:inherit;font-family:var(--font-text);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 10px;min-width:0}
-.gb-form textarea{min-height:70px;resize:vertical}
-.hint{font-size:12px;color:var(--ink-deep);margin:0}
-.gb-entry footer{display:flex;gap:10px;align-items:center;justify-content:flex-end}
-.like{font-family:var(--font-pixel);font-size:12px;border:2px solid var(--ink);padding:2px 8px}
-.like[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.del{font-family:var(--font-pixel);font-size:11px;text-decoration:underline;color:var(--ink-deep)}
-.tabs{display:flex;gap:14px;margin-bottom:12px;font-family:var(--font-pixel);font-size:12px}
-.tabs button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
-.err{color:#C0262D;font-size:13px;margin:0}
-.clues{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:2px solid var(--ink)}
-.clues li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;border-bottom:1px dashed var(--ink-soft);font-family:var(--font-text);font-size:15px}
-.clues li b{font-family:var(--font-pixel);font-weight:400;font-size:11px}
+.gb-entry footer{display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.gb-form,.form{display:grid;gap:14px}
+.form label,.gb-form label{display:grid;gap:2px;font-size:12px;color:var(--ink-soft)}
+.note{margin:-10px 0 0;font-size:11px;color:#4b5190;min-height:0}
+.note.bad{color:#ff6b7a}
+.actions{display:flex;gap:18px;align-items:center;margin-top:6px}
+.link{font-size:12px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--paper)}
+.who{margin:0 0 20px;font-family:var(--font-text);font-size:18px}
+.who em{font-style:normal;font-family:var(--font-pixel);font-size:10px;color:var(--ink-soft);margin-left:6px}
+.hint{font-size:12px;color:var(--ink-soft);margin:0}
+.like{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.like:hover,.like[aria-pressed="true"]{color:var(--paper)}
+.del{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);text-decoration:underline}
+.err{color:#ff6b7a;font-size:13px;margin:0}
+.clues{list-style:none;margin:0;padding:0;display:grid}
+.clues li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;border-top:1px solid #1c2050;font-family:var(--font-text);font-size:15px}
+.clues li b{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-soft)}
 .clues li.got span{text-decoration:line-through;color:var(--ink-soft)}
 
 @media (max-width:640px){
@@ -598,12 +602,12 @@ if (sb){
 }
 
 const views = {
-  clues: () => ({ title:'FIELD NOTES <span>발견 기록</span>', html: `
+  clues: () => ({ title:'FIELD NOTES', html: `
     <p class="eyebrow"><span>이 우주에는 여섯 개가 숨어 있어요</span><em>${found.length}/${HIDDEN.length} FOUND</em></p>
     <ul class="clues">${HIDDEN.map((h,i)=>{ const got = found.includes(h.k);
       return `<li class="${got?'got':''}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(h.clue)}</span><b>${got ? esc(h.name)+' ✦' : '???'}</b></li>`; }).join('')}</ul>
     <p class="hint" style="margin-top:14px">아래로 내려갈수록 깊어져요. 아무거나 눌러 보세요. 대부분은 그냥 우주 쓰레기예요.</p>`}),
-  diary: () => ({ title:'LOGBOOK <span>일기</span>', html: `
+  diary: () => ({ title:'LOGBOOK', html: `
     <p class="eyebrow"><span>병 속에 들어 있던 항해일지</span><em>${DIARY_ROWS.length} ENTRIES</em></p>
     ${me ? `<form class="gb-form" id="diaryForm">
         <label for="dTitle" class="hint">제목</label><input id="dTitle" maxlength="80" required>
@@ -625,7 +629,7 @@ const views = {
         if (error) toast('삭제하지 못했어요.'); else loadDiary(); });
     } }),
   memo: () => { const mine = store.get('memos', []); const all = [...mine, ...MEMO_SAMPLE];
-    return { title:'MEMO <span>메모 조각</span>', html: `
+    return { title:'MEMO', html: `
       <p class="eyebrow"><span>궤도를 떠도는 생각들</span><span class="sample">처음 다섯 장은 예시</span></p>
       <div class="memos">${all.map((t,i)=>`<div class="memo ${i%3===1?'alt':''}" style="--r:${((i*37)%9-4)}deg">${esc(t)}</div>`).join('')}</div>
       <form class="add" id="memoForm"><input id="memoIn" maxlength="80" placeholder="떠오른 조각을 적어 두기" aria-label="새 메모" required><button class="btn">PIN ✦</button></form>`,
@@ -634,7 +638,7 @@ const views = {
     const lines = lit.slice(1).map((p,k)=>`<line x1="${lit[k].x}" y1="${lit[k].y}" x2="${p.x}" y2="${p.y}" stroke="${PAPER}" stroke-width="1.5"/>`).join('');
     const stars = pts.map(p => p.done ? `<path d="M${p.x} ${p.y-11} L${p.x+3} ${p.y-3} L${p.x+11} ${p.y} L${p.x+3} ${p.y+3} L${p.x} ${p.y+11} L${p.x-3} ${p.y+3} L${p.x-11} ${p.y} L${p.x-3} ${p.y-3}Z" fill="${PAPER}"/>`
       : `<circle cx="${p.x}" cy="${p.y}" r="4" fill="none" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="2 2"/>`).join('');
-    return { title:'BUCKET <span>버킷리스트 별자리</span>', html: `
+    return { title:'BUCKET', html: `
       <p class="eyebrow"><span>이룬 것은 별이 되고, 별끼리 이어집니다</span><em>${lit.length}/${pts.length} LIT</em><span class="sample">예시 목록</span></p>
       <div class="bucket"><div class="const"><svg viewBox="0 0 460 220" role="img" aria-label="버킷리스트 별자리: ${lit.length}개 달성">${lines}${stars}
         <text x="12" y="210" fill="${SOFT}" font-family="Space Mono, monospace" font-size="10">CONSTELLATION / SOWON-${String(lit.length).padStart(2,'0')}</text></svg></div>
@@ -646,22 +650,22 @@ const views = {
     let d = `M${X(LIFE[0].y)} ${Y(LIFE[0].v)}`;
     for (let i=1;i<LIFE.length;i++){ const a=LIFE[i-1], b=LIFE[i], mx=(X(a.y)+X(b.y))/2; d += ` C${mx} ${Y(a.v)}, ${mx} ${Y(b.v)}, ${X(b.y)} ${Y(b.v)}`; }
     const area = d + ` L${X(x1)} ${Y(0)} L${X(x0)} ${Y(0)}Z`;
-    const yT = [-4,-2,0,2,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?INK:'#D3D3F0'}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="4 4"':''}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${INK}" font-family="Space Mono, monospace">${v>0?'+'+v:v}</text>`).join('');
-    const xT = LIFE.filter((p,i)=>i%2===0||i===LIFE.length-1).map(p=>`<text x="${X(p.y)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${INK}" font-family="Space Mono, monospace">${p.y}</text>`).join('');
+    const yT = [-4,-2,0,2,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?SOFT:'#1c2050'}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="4 4"':''}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${SOFT}" font-family="Space Mono, monospace">${v>0?'+'+v:v}</text>`).join('');
+    const xT = LIFE.filter((p,i)=>i%2===0||i===LIFE.length-1).map(p=>`<text x="${X(p.y)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${SOFT}" font-family="Space Mono, monospace">${p.y}</text>`).join('');
     const ev = LIFE.filter(p=>p.e).map(p=>{ const up=p.v>=0, ty=Y(p.v)+(up?-14:22);
-      return `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="5.5" fill="${up?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><text x="${X(p.y)}" y="${ty}" text-anchor="${p.y===x1?'end':'middle'}" font-size="12" fill="${DEEP}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
-    return { title:'LIFE.CURVE <span>인생 굴곡</span>', html: `
+      return `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="5.5" fill="${up?PAPER:'#000'}" stroke="${PAPER}" stroke-width="2.5"/><text x="${X(p.y)}" y="${ty}" text-anchor="${p.y===x1?'end':'middle'}" font-size="12" fill="${PAPER}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
+    return { title:'LIFE.CURVE', html: `
       <p class="eyebrow"><span>안테나가 받아 적은 오래된 신호</span><span class="sample">예시 데이터</span></p>
       <div class="curve-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 인생 굴곡 그래프 (예시)">
-        <defs><pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.3" fill="${INK}"/></pattern></defs>
-        <rect width="${W}" height="${H}" fill="${PAPER}"/>${yT}
+        <defs><pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.1" fill="${SOFT}"/></pattern></defs>
+        ${yT}
         <text x="${L+6}" y="${Y(4.6)}" font-size="10" fill="${SOFT}" font-family="Silkscreen, monospace">HIGH</text>
         <text x="${L+6}" y="${Y(-4.3)}" font-size="10" fill="${SOFT}" font-family="Silkscreen, monospace">DEEP</text>
-        <path d="${area}" fill="url(#hd)" opacity=".55"/><path d="${d}" fill="none" stroke="${DEEP}" stroke-width="3.5" stroke-linecap="round"/>${ev}${xT}
+        <path d="${area}" fill="url(#hd)" opacity=".55"/><path d="${d}" fill="none" stroke="${PAPER}" stroke-width="3" stroke-linecap="round"/>${ev}${xT}
       </svg></div>
       <p class="curve-note">점선이 평온(0)이에요. 칠해진 점은 오르막의 기억, 빈 점은 내리막의 기억이에요.</p>`}; },
-  guestbook: () => ({ title:'GUESTBOOK <span>방명록</span>', html: `
-      <p class="eyebrow"><span>위성이 받아 적은 말들</span><em>${GB.length} SIGNS</em></p>
+  guestbook: () => ({ title:'GUESTBOOK', html: `
+      <p class="eyebrow"><em>${GB.length} SIGNS</em></p>
       <form class="gb-form" id="gbForm">
         <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" value="${me ? esc(me.nickname) : ''}" required>
         <label for="gbMsg" class="hint">남길 말</label><textarea id="gbMsg" maxlength="300" placeholder="이 우주에 흔적 남기기" required></textarea>
@@ -687,31 +691,50 @@ const views = {
           if (error) toast('삭제하지 못했어요.'); else loadGB(); });
       } }),
   account: () => { const mode = views.account.mode || 'login';
-    if (me) return { title:'ACCOUNT <span>계정</span>', html: `
-      <p class="eyebrow"><span>${esc(me.nickname)}</span>${me.is_admin ? '<em>ADMIN</em>' : ''}</p>
-      <button class="btn" id="logout">LOG OUT ✦ 로그아웃</button>`,
+    if (me) return { title:'ACCOUNT', html: `
+      <p class="who">${esc(me.nickname)}${me.is_admin ? ' <em>ADMIN</em>' : ''}</p>
+      <button class="btn" id="logout">LOG OUT</button>`,
       bind(){ $('#logout').onclick = async () => { await sb.auth.signOut(); toast('로그아웃했어요.'); close(); }; } };
-    return { title:'ACCOUNT <span>계정</span>', html: `
-      <div class="tabs"><button data-mode="login" aria-pressed="${mode==='login'}">LOG IN 로그인</button><button data-mode="signup" aria-pressed="${mode==='signup'}">SIGN UP 가입</button></div>
-      <form class="gb-form" id="authForm">
-        ${mode==='signup' ? '<label for="aNick" class="hint">닉네임</label><input id="aNick" maxlength="24" required>' : ''}
-        <label for="aEmail" class="hint">이메일</label><input id="aEmail" type="email" autocomplete="email" required>
-        <label for="aPw" class="hint">비밀번호 (6자 이상)</label><input id="aPw" type="password" minlength="6" autocomplete="${mode==='signup'?'new-password':'current-password'}" required>
-        <div><button class="btn">${mode==='signup' ? 'SIGN UP ✦ 가입' : 'LOG IN ✦ 로그인'}</button></div>
+    return { title: mode === 'signup' ? 'SIGN UP' : 'LOG IN', html: `
+      <form class="form" id="authForm" autocomplete="on">
+        <label>아이디<input id="aId" autocomplete="username" autocapitalize="off" spellcheck="false" pattern="[a-z0-9_]{3,20}" maxlength="20" required></label>
+        ${mode === 'signup' ? '<p class="note" id="aIdNote">영어 소문자, 숫자, _ 3~20자</p>' : ''}
+        <label>비밀번호<input id="aPw" type="password" minlength="6" maxlength="72" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required></label>
+        ${mode === 'signup' ? '<label>닉네임<input id="aNick" maxlength="24" required></label><p class="note" id="aNickNote"></p>' : ''}
         <p class="err" id="aErr" hidden></p>
+        <div class="actions"><button class="btn">${mode === 'signup' ? 'SIGN UP' : 'LOG IN'}</button>
+          <button type="button" class="link" id="aSwitch">${mode === 'signup' ? '로그인' : '가입하기'}</button></div>
       </form>`,
       bind(){
-        $$('[data-mode]').forEach(b => b.onclick = () => { views.account.mode = b.dataset.mode; open('account', true); });
+        const FN = SB_URL + '/functions/v1/signup';
+        const call = body => fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(body) }).then(r => r.json());
+        const idOf = () => $('#aId').value.trim().toLowerCase();
+        $('#aSwitch').onclick = () => { views.account.mode = mode === 'signup' ? 'login' : 'signup'; open('account', true); $('#aId').focus(); };
+        if (mode === 'signup'){
+          const check = async () => {
+            const username = idOf(), nickname = $('#aNick').value.trim(); if (!username && !nickname) return;
+            const r = await call({ action: 'check', username, nickname }).catch(() => null); if (!r) return;
+            $('#aIdNote').textContent = r.username_taken ? '이미 있는 아이디예요.' : '영어 소문자, 숫자, _ 3~20자';
+            $('#aIdNote').classList.toggle('bad', !!r.username_taken);
+            $('#aNickNote').textContent = r.nickname_taken ? '이미 있는 닉네임이에요.' : '';
+            $('#aNickNote').classList.toggle('bad', !!r.nickname_taken);
+          };
+          $('#aId').addEventListener('blur', check); $('#aNick').addEventListener('blur', check);
+        }
         $('#authForm').onsubmit = async ev => { ev.preventDefault(); if (!sb) return;
-          const email = $('#aEmail').value.trim(), password = $('#aPw').value, err = $('#aErr'); err.hidden = true;
-          let res;
-          if (mode === 'signup'){
-            res = await sb.auth.signUp({ email, password, options: { data: { nickname: $('#aNick').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
-            if (!res.error && !res.data.session){ err.textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.'; err.hidden = false; return; }
-          } else res = await sb.auth.signInWithPassword({ email, password });
-          if (res.error){ err.textContent = res.error.message; err.hidden = false; return; }
-          toast('로그인했어요.'); close();
-          const back = new URLSearchParams(location.search).get('back'); if (back === 'diary.html' || back === 'memo.html') location.href = back; };
+          const username = idOf(), password = $('#aPw').value, err = $('#aErr'), btn = ev.target.querySelector('.btn');
+          err.hidden = true; btn.disabled = true;
+          try {
+            if (mode === 'signup'){
+              const r = await call({ action: 'signup', username, password, nickname: $('#aNick').value.trim() });
+              if (!r.ok) throw new Error(r.error || '가입하지 못했어요.');
+            }
+            const { error } = await sb.auth.signInWithPassword({ email: `${username}@id.sowon.invalid`, password });
+            if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
+            toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
+            const back = new URLSearchParams(location.search).get('back'); if (back === 'diary.html' || back === 'memo.html') location.href = back;
+          } catch (x) { err.textContent = x.message; err.hidden = false; }
+          btn.disabled = false; };
       } }; }
 };
 const veil = $('#veil'); let opener = null;
