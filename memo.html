@@ -37,6 +37,28 @@
 .card .mark[aria-pressed="true"]{color:var(--paper)}
 .card .x{font-size:16px}
 .saved{margin-top:36px}
+/* tags: chips + a type-ahead list that opens above the input */
+.tagin{position:relative;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid #2a2f66;padding:6px 0;min-height:36px}
+.tagin:focus-within{border-bottom-color:var(--ink-soft)}
+.tagin input{flex:1 1 120px;border:0;padding:4px 2px;font-family:var(--font-mono);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:12px;color:var(--paper);background:#141B8C;padding:2px 4px 2px 8px;line-height:1.5}
+.chip button{color:var(--ink-soft);font-size:13px;padding:0 3px}.chip button:hover{color:var(--paper)}
+.sug{position:absolute;left:0;bottom:calc(100% + 6px);z-index:20;min-width:220px;max-width:100%;max-height:220px;overflow:auto;background:#000;border:1px solid #2a2f66;
+  list-style:none;margin:0;padding:4px 0;box-shadow:0 -12px 30px rgba(0,0,0,.6)}
+.sug li{display:flex;justify-content:space-between;gap:14px;padding:6px 12px;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);cursor:pointer}
+.sug li small{color:#4b5190}
+.sug li.on{background:#0b0e2e;color:var(--paper)}
+.sug li.new b{font-weight:400;color:var(--paper)}
+.sug .cap{padding:4px 12px 6px;font-family:var(--font-pixel);font-size:10px;color:#4b5190;cursor:default}
+.ptags{display:flex;flex-wrap:wrap;gap:6px}
+.ptags button.chip{padding:2px 8px}
+.ptags button.chip:hover{background:#2130E6}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-2px 0 14px;font-family:var(--font-mono);font-size:12px}
+.tagrow button{color:#4b5190}.tagrow button small{font-size:10px;margin-left:3px}
+.tagrow button:hover{color:var(--ink-soft)}
+.tagrow button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.field.only-tag .obj:not(.tagged){opacity:.12;pointer-events:none}
+.card .tagin{border-bottom-color:#1c2050}
 .saved h2{margin:0 0 14px;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:.1em;color:var(--ink-soft)}
 .saved ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 28px}
 .saved li{border-top:1px solid #1c2050;padding:12px 0}
@@ -55,18 +77,21 @@
   <form class="add" id="add" hidden>
     <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
     <button class="btn">PIN ✦</button>
+    <div class="tagin" id="mTags"></div>
   </form>
 
-  <div class="bar" id="bar" hidden>
+  <div class="bar" id="bar">
     <button id="showAll" aria-pressed="true">ALL (<span id="allCount">0</span>)</button>
-    <button id="showMarked" aria-pressed="false">★ BOOKMARKS <span id="markCount">0</span></button>
+    <button id="showMarked" aria-pressed="false" hidden>★ BOOKMARKS <span id="markCount">0</span></button>
+    <button id="showTags" aria-pressed="false"># TAGS <span id="tagCount">0</span></button>
   </div>
+  <div class="tagrow" id="tagrow" hidden></div>
 
   <p class="hint" id="state">불러오는 중…</p>
   <div class="field" id="field"><canvas class="sky" id="sky"></canvas></div>
 
   <section class="saved" id="saved" hidden>
-    <h2>★ BOOKMARKS</h2>
+    <h2 id="savedTitle">★ BOOKMARKS</h2>
     <ul id="savedList"></ul>
   </section>
 </div>
@@ -75,6 +100,7 @@
   <div class="card" role="dialog" aria-modal="true" aria-label="메모">
     <div class="row"><span id="pDate"></span><button class="x" id="pClose" aria-label="닫기">×</button></div>
     <p id="pBody"></p>
+    <div class="ptags" id="pTags"></div>
     <div class="row"><span></span><span class="acts" id="pActs"></span></div>
   </div>
 </div>
@@ -98,12 +124,54 @@ function paint(cv, rows){
 }
 const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-let memos = [], marks = new Set(), onlyMarked = false, openId = null;
+let memos = [], marks = new Set(), view = 'all', curTag = null, openId = null;
+const allTags = () => { const n = new Map(); memos.forEach(m => (m.tags || []).forEach(t => n.set(t, (n.get(t) || 0) + 1)));
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+const cleanTag = t => t.replace(/^#+/, '').replace(/[,\s]+/g, ' ').trim().slice(0, 24);
+
+/* tag input: chips, plus a list of the tags you already use that opens above as you type
+   (↑↓ to move, Enter or , to pick, Backspace on empty removes the last chip) */
+function tagInput(box, start, onChange){
+  let tags = [...start], hi = 0, opts = [];
+  box.innerHTML = '<input aria-label="태그" placeholder="# 태그" autocomplete="off" maxlength="24"><ul class="sug" hidden></ul>';
+  const inp = box.querySelector('input'), sug = box.querySelector('.sug');
+  const chips = () => { box.querySelectorAll('.chip').forEach(c => c.remove());
+    tags.forEach((t, i) => { const c = document.createElement('span'); c.className = 'chip';
+      c.innerHTML = `#${esc(t)}<button type="button" aria-label="${esc(t)} 빼기">×</button>`;
+      c.querySelector('button').onclick = () => { tags.splice(i, 1); chips(); onChange && onChange(tags); inp.focus(); };
+      box.insertBefore(c, inp); }); };
+  const show = () => {
+    const q = cleanTag(inp.value).toLowerCase();
+    opts = allTags().filter(([t]) => !tags.includes(t) && t.toLowerCase().includes(q)).slice(0, 8).map(([t, n]) => ({ t, n }));
+    const exact = q && allTags().some(([t]) => t.toLowerCase() === q);
+    if (q && !exact && !tags.some(t => t.toLowerCase() === q)) opts.push({ t: cleanTag(inp.value), n: 0, isNew: true });
+    if (!opts.length){ sug.hidden = true; return; }
+    hi = Math.min(hi, opts.length - 1);
+    sug.innerHTML = '<li class="cap">TAGS</li>' + opts.map((o, i) => `<li data-i="${i}" class="${i === hi ? 'on' : ''}${o.isNew ? ' new' : ''}">${o.isNew ? `만들기 <b>#${esc(o.t)}</b>` : `<span>#${esc(o.t)}</span><small>${o.n}</small>`}</li>`).join('');
+    sug.hidden = false;
+    sug.querySelectorAll('[data-i]').forEach(li => { li.onmousedown = e => { e.preventDefault(); pick(+li.dataset.i); }; li.onmouseenter = () => { hi = +li.dataset.i; show(); }; });
+  };
+  const add = t => { t = cleanTag(t); if (!t || tags.includes(t) || tags.length >= 10) return; tags.push(t); chips(); onChange && onChange(tags); };
+  const pick = i => { const o = opts[i]; if (o) add(o.t); inp.value = ''; hi = 0; show(); };
+  inp.oninput = () => { if (/,/.test(inp.value)){ inp.value.split(',').slice(0, -1).forEach(add); inp.value = inp.value.split(',').pop(); } hi = 0; show(); };
+  inp.onfocus = show;
+  inp.onblur = () => { sug.hidden = true; };
+  inp.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ if (!opts.length) return; e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; show(); }
+    else if (e.key === 'Enter'){ if (sug.hidden && !inp.value.trim()) return; e.preventDefault(); if (!sug.hidden && opts.length) pick(hi); else { add(inp.value); inp.value = ''; show(); } }
+    else if (e.key === 'Escape' && !sug.hidden){ e.stopPropagation(); sug.hidden = true; }
+    else if (e.key === 'Backspace' && !inp.value && tags.length){ tags.pop(); chips(); onChange && onChange(tags); show(); }
+  };
+  box.onclick = e => { if (e.target === box) inp.focus(); };
+  chips();
+  return { get: () => tags, set(v){ tags = [...v]; chips(); }, input: inp };
+}
 
 /* ---------- data ---------- */
 async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
-  const { data, error } = await sb.from('memo').select('id,body,created_at').order('created_at', { ascending: true });
+  const { data, error } = await sb.from('memo').select('id,body,tags,created_at').order('created_at', { ascending: true });
   if (error){ $('#state').textContent = '메모를 불러오지 못했어요.'; return; }
   memos = data; await loadMarks(); render();
 }
@@ -125,19 +193,28 @@ function sky(){
 }
 function render(){
   const admin = U.me && U.me.is_admin, field = $('#field');
-  if (!U.me) onlyMarked = false;
+  if (!U.me && view === 'marked') view = 'all';
+  const tagsNow = allTags();
+  if (curTag && !tagsNow.some(([t]) => t === curTag)) curTag = null;
+  if (view === 'tag' && !tagsNow.length) view = 'all';
   $('#add').hidden = !admin;
-  $('#bar').hidden = !U.me;
-  $('#markCount').textContent = marks.size; $('#allCount').textContent = memos.length;
+  $('#showMarked').hidden = !U.me;
+  $('#showAll').setAttribute('aria-pressed', view === 'all'); $('#showMarked').setAttribute('aria-pressed', view === 'marked'); $('#showTags').setAttribute('aria-pressed', view === 'tag');
+  $('#markCount').textContent = marks.size; $('#allCount').textContent = memos.length; $('#tagCount').textContent = tagsNow.length;
+  $('#showTags').hidden = !tagsNow.length;
+  $('#tagrow').hidden = view !== 'tag';
+  $('#tagrow').innerHTML = tagsNow.map(([t, n]) => `<button type="button" data-tag="${esc(t)}" aria-pressed="${t === curTag}">#${esc(t)}<small>${n}</small></button>`).join('');
+  $$('#tagrow [data-tag]').forEach(b => b.onclick = () => { curTag = curTag === b.dataset.tag ? null : b.dataset.tag; render(); });
   $('#state').textContent = memos.length ? '' : '아직 메모가 없어요.';
   field.style.setProperty('--h', `max(70vh, ${Math.ceil(memos.length / 6) * 160}px)`);
-  field.classList.toggle('only-marked', onlyMarked);
+  field.classList.toggle('only-marked', view === 'marked');
+  field.classList.toggle('only-tag', view === 'tag' && !!curTag);
   $$('.obj').forEach(o => o.remove());
   memos.forEach(m => {
     const rnd = rand(m.id * 9973 + 17);
     const kind = m.body.length > 120 ? 4 : Math.floor(rnd() * 4);
     const b = document.createElement('button');
-    b.className = 'obj' + (marks.has(m.id) ? ' marked' : '');
+    b.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '');
     b.style.setProperty('--x', (6 + rnd() * 88).toFixed(2) + '%');
     b.style.setProperty('--y', (8 + rnd() * 84).toFixed(2) + '%');
     b.setAttribute('aria-label', '메모 ' + day(m.created_at));
@@ -147,8 +224,10 @@ function render(){
     field.appendChild(b);
   });
   sky();
-  const saved = memos.filter(m => marks.has(m.id)).reverse();
-  $('#saved').hidden = !(U.me && onlyMarked);
+  const byTag = view === 'tag' && curTag;
+  const saved = (byTag ? memos.filter(m => (m.tags || []).includes(curTag)) : memos.filter(m => marks.has(m.id))).slice().reverse();
+  $('#saved').hidden = !((U.me && view === 'marked') || byTag);
+  $('#savedTitle').textContent = byTag ? '#' + curTag : '★ BOOKMARKS';
   $('#savedList').innerHTML = saved.length
     ? saved.map(m => `<li><button data-open="${m.id}">${esc(m.body)}</button><small>${day(m.created_at)}</small></li>`).join('')
     : '<li class="hint">아직 북마크한 메모가 없어요.</li>';
@@ -162,6 +241,18 @@ function openMemo(id){
   $('#pDate').textContent = day(m.created_at);
   $('#pBody').textContent = m.body;
   const me = U.me;
+  if (me && me.is_admin){            // edit this memo's tags right here; saved as you change them
+    $('#pTags').innerHTML = '<div class="tagin"></div>';
+    tagInput($('#pTags .tagin'), m.tags || [], async tags => {
+      const prev = m.tags; m.tags = [...tags];
+      const { error } = await sb.from('memo').update({ tags: m.tags }).eq('id', m.id);
+      if (error){ m.tags = prev; toast('태그를 저장하지 못했어요.'); }
+      render();
+    });
+  } else {
+    $('#pTags').innerHTML = (m.tags || []).map(t => `<button type="button" class="chip" data-go="${esc(t)}">#${esc(t)}</button>`).join('');
+    $$('#pTags [data-go]').forEach(b => b.onclick = () => { view = 'tag'; curTag = b.dataset.go; closeMemo(); render(); $('#bar').scrollIntoView({ behavior: 'smooth' }); });
+  }
   $('#pActs').innerHTML =
     (me ? `<button class="mark" id="pMark" aria-pressed="${marks.has(id)}">${marks.has(id) ? '★ 북마크됨' : '☆ 북마크'}</button>`
         : `<a href="./?login&back=memo.html">☆ 로그인하고 북마크</a>`) +
@@ -192,13 +283,16 @@ async function delMemo(id){
 }
 
 /* ---------- toolbar + admin form ---------- */
-function setOnly(v){ onlyMarked = v; $('#showAll').setAttribute('aria-pressed', !v); $('#showMarked').setAttribute('aria-pressed', v); render(); }
-$('#showAll').onclick = () => setOnly(false);
-$('#showMarked').onclick = () => setOnly(true);
+const setView = v => { view = v; if (v !== 'tag') curTag = null; render(); };
+$('#showAll').onclick = () => setView('all');
+$('#showMarked').onclick = () => setView('marked');
+$('#showTags').onclick = () => setView('tag');
+const newTags = tagInput($('#mTags'), []);
 $('#add').onsubmit = async e => { e.preventDefault(); const v = $('#mBody').value.trim(); if (!v) return;
-  const { error } = await sb.from('memo').insert({ body: v });
+  const pending = cleanTag(newTags.input.value); if (pending && !newTags.get().includes(pending)) newTags.set([...newTags.get(), pending]);
+  const { error } = await sb.from('memo').insert({ body: v, tags: newTags.get().slice(0, 10) });
   if (error){ toast('저장하지 못했어요.'); return; }
-  $('#mBody').value = ''; load(); };
+  $('#mBody').value = ''; newTags.set([]); newTags.input.value = ''; load(); };
 
 U.onMe(async () => { await loadMarks(); render(); });
 load();
