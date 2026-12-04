@@ -124,7 +124,12 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .depth.on{opacity:1}
 /* shooting star: falls once per new depth; clicking it opens log in / sign up */
 /* life curve drawn behind everything as a constellation (antenna) */
-.life{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.editbtn{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.editbtn:hover,.editbtn[aria-pressed="true"]{color:var(--paper)}
+body.editing .thing{cursor:grab;outline:1px dashed #4b5190;outline-offset:4px;touch-action:none}
+body.editing .thing:hover{outline-color:var(--paper)}
+body.editing .thing.moving{cursor:grabbing;outline-color:var(--paper);z-index:9}
+.life{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .life.on{opacity:1}
 .life svg{width:100%;height:100%;display:block;overflow:visible}
 .life .trace{fill:none;stroke:#8E97F2;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -628,6 +633,7 @@ async function loadMe(session){
   }
   $('#acct').textContent = me ? me.nickname : 'LOG IN';
   ['guestbook','diary','account'].forEach(rerender);
+  window.__syncEdit && __syncEdit();
 }
 if (sb){
   sb.auth.getSession().then(({ data }) => loadMe(data.session));
@@ -840,7 +846,7 @@ function stamp(x, y, ang){
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
 const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast');
-/* an instant click does nothing (or picks a star as the cursor); a press of 0.1s or more, or a drag, stamps */
+/* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
   pending && clearTimeout(pending.timer); pending = null;
@@ -851,12 +857,12 @@ addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target)) return;
   e.preventDefault();
   const sx = e.pageX, sy = e.pageY;
-  pending = { sx, sy, cx: e.clientX, cy: e.clientY, timer: setTimeout(() => pending && beginStamp(sx, sy, 0), 100) };
+  pending = { sx, sy, cx: e.clientX, cy: e.clientY, timer: setTimeout(() => pending && beginStamp(sx, sy, 0), 500) };
 });
 addEventListener('pointermove', e => {
   if (pending){
     const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
-    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.hypot(dx, dy) < 10) return;
     beginStamp(pending.sx, pending.sy, Math.atan2(dy, dx));
   }
   if (!dragging) return;
@@ -908,7 +914,7 @@ function pickStar(x, y){
   for (const f of fields){
     const r = f.cv.getBoundingClientRect();
     if (y < r.top || y > r.bottom) continue;
-    let best = null, bd = 14;
+    let best = null, bd = 22;
     for (const s of f.stars){ const d = Math.hypot(r.left + s.x + 1 - x, r.top + s.y + 1 - y); if (d < bd){ bd = d; best = s; } }
     if (best) starCursor(best.c, best.c);
     return;
@@ -958,6 +964,7 @@ function easeTime(frac){            // time (0..1) at which the eased trace reac
   return bz((lo + hi) / 2, EASE[0], EASE[2]);
 }
 function drawLife(){
+  lifeEl.style.height = innerHeight + 'px';
   const W = innerWidth, H = innerHeight, L = W * .08, R = W * .92, T = H * .2, B = H * .78;
   const y0 = LIFE[0].y, y1 = LIFE[LIFE.length - 1].y;
   const X = y => L + (y - y0) / (y1 - y0) * (R - L), Y = v => T + (5 - v) / 10 * (B - T);
@@ -983,11 +990,56 @@ function drawLife(){
 }
 function toggleLife(force){
   const on = force !== undefined ? force : !lifeEl.classList.contains('on');
-  if (on){ drawLife(); lifeEl.classList.remove('on'); void lifeEl.offsetWidth; lifeEl.classList.add('on'); }
+  if (on){ lifeEl.style.top = scrollY + 'px'; lifeEl.style.height = innerHeight + 'px'; drawLife(); lifeEl.classList.remove('on'); void lifeEl.offsetWidth; lifeEl.classList.add('on'); }
   else lifeEl.classList.remove('on');
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && lifeEl.classList.contains('on') && veil.hidden) toggleLife(false); });
 addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLife(); } });
+
+/* ---------- admin editor: drag the floating objects, positions saved to the server ---------- */
+(function(){
+  const things = $$('.layer .thing');
+  const keyOf = t => { const sec = t.closest('.layer'); return `${sec.id}:${[...sec.querySelectorAll('.thing')].indexOf(t)}`; };
+  things.forEach(t => t.dataset.key = keyOf(t));
+  if (sb) sb.from('layout').select('key,x,y').then(({ data }) => (data || []).forEach(r => {
+    const t = things.find(x => x.dataset.key === r.key);
+    if (t){ t.style.setProperty('--x', r.x + '%'); t.style.setProperty('--y', r.y + '%'); }
+  }));
+  const btn = document.createElement('button'); btn.className = 'editbtn'; btn.hidden = true;
+  btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'EDIT'; document.body.appendChild(btn);
+  let editing = false, mv = null, moved = false;
+  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; if (v) toast('물체를 끌어서 옮겨요. 놓으면 저장돼요.'); }
+  window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
+  window.__setEdit = setEdit;
+  btn.addEventListener('click', () => setEdit(!editing));
+  things.forEach(t => {
+    t.addEventListener('click', e => { if (editing || moved){ e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+    t.addEventListener('pointerdown', e => {
+      if (!editing || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch {}
+      mv = { t, sec: t.closest('.layer').getBoundingClientRect(), r: t.getBoundingClientRect(), ox: e.clientX, oy: e.clientY };
+      t.classList.add('moving');
+    });
+    t.addEventListener('pointermove', e => {
+      if (!mv || mv.t !== t) return;
+      const cx = mv.r.left + mv.r.width / 2 + e.clientX - mv.ox, cy = mv.r.top + mv.r.height / 2 + e.clientY - mv.oy;
+      const x = Math.min(98, Math.max(2, (cx - mv.sec.left) / mv.sec.width * 100));
+      const y = Math.min(98, Math.max(2, (cy - mv.sec.top) / mv.sec.height * 100));
+      t.style.setProperty('--x', x.toFixed(2) + '%'); t.style.setProperty('--y', y.toFixed(2) + '%');
+      mv.x = x; mv.y = y;
+    });
+    const drop = async () => {
+      if (!mv || mv.t !== t) return;
+      const { x, y } = mv; mv = null; t.classList.remove('moving');
+      if (x === undefined) return;
+      moved = true;
+      if (!sb) return;
+      const { error } = await sb.from('layout').upsert({ key: t.dataset.key, x: +x.toFixed(2), y: +y.toFixed(2), updated_at: new Date().toISOString() });
+      if (error) toast('위치를 저장하지 못했어요.');
+    };
+    t.addEventListener('pointerup', drop); t.addEventListener('pointercancel', drop);
+  });
+})();
 
 /* ---------- categories: click the star in the middle of the rings ---------- */
 const cats = $('#cats'), core = $('#coreStar');
