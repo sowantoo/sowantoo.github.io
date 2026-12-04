@@ -1,0 +1,646 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>소원의 우주</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
+<style>
+/* Layout: 아래로 내려갈수록 깊어지는 우주. 표면(알) → 궤도 쓰레기대 → 성운 → 심연(분수). 기능은 이름표 없이 물체 속에 숨어 있음 */
+:root{
+  color-scheme: light;
+  --paper:#F2EBD3;
+  --ink:#2130E6;
+  --ink-deep:#141B8C;
+  --ink-soft:#8E97F2;
+  --ink-pale:#D3D3F0;
+  --font-pixel:"Silkscreen","Courier New",monospace;
+  --font-ui:"Orbit","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-text:"Gowun Batang","Nanum Myeongjo",serif;
+  --font-mono:"Space Mono",ui-monospace,monospace;
+}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-ui);overflow-x:hidden}
+body.holding{cursor:none}
+body.holding button,body.holding a{cursor:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+
+/* ---------- LAYERS ---------- */
+.layer{position:relative;overflow:hidden;isolation:isolate}
+.layer > .stars{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.layer-head{position:absolute;z-index:6;left:max(16px,env(safe-area-inset-left,0px));top:40px;display:flex;flex-direction:column;gap:6px}
+.layer-head b{font-family:var(--font-pixel);font-weight:400;font-size:clamp(20px,3vw,34px);line-height:1;letter-spacing:.02em;background:var(--ink);color:var(--paper);padding:6px 10px;width:max-content;max-width:calc(100vw - 32px)}
+.layer-head span{font-family:var(--font-mono);font-size:11px}
+.dark .layer-head b{background:var(--paper);color:var(--ink-deep)}
+
+.thing{position:absolute;z-index:5;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+.thing canvas{transition:transform .15s steps(2)}
+.thing:hover canvas,.thing:focus-visible canvas{animation:jig .4s steps(2) infinite}
+@keyframes jig{0%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}100%{transform:translate(0,0)}}
+.thing.found::after{content:"✦";position:absolute;right:-12px;top:-12px;font-size:14px;color:var(--ink)}
+.dark .thing.found::after{color:var(--paper)}
+
+.frag{position:absolute;z-index:4;font-size:12px;line-height:1.5;max-width:min(230px,70vw)}
+.frag.box{background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.frag.serif{font-family:var(--font-text);font-size:15px}
+.frag.mono{font-family:var(--font-mono);font-size:10px;white-space:nowrap;max-width:none}
+.frag.v{writing-mode:vertical-rl}
+.frag.pix{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
+.dark .frag{color:var(--paper)}
+.dark .frag.box{background:var(--ink-deep);border-color:var(--paper);box-shadow:3px 3px 0 var(--paper)}
+
+.tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
+.tile canvas{width:100%;height:100%}
+.tile span{position:absolute;left:0;top:100%;margin-top:3px;font-family:var(--font-mono);font-size:9px;white-space:nowrap}
+.dark .tile span{color:var(--paper)}
+
+.checker{position:absolute;z-index:2;
+  background:
+    linear-gradient(var(--ink-pale) 1px,transparent 1px) 0 0/16px 16px,
+    linear-gradient(90deg,var(--ink-pale) 1px,transparent 1px) 0 0/16px 16px,
+    conic-gradient(var(--ink-pale) 25%,transparent 0 50%,var(--ink-pale) 0 75%,transparent 0) 0 0/32px 32px}
+.path{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+
+/* ---------- HERO ---------- */
+#surface{min-height:max(100vh,720px)}
+.rays{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.rays g{animation:spin 260s linear infinite;transform-origin:50% 50%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rings{position:absolute;z-index:8;left:max(8px,env(safe-area-inset-left,0px));top:8px;width:160px;height:160px}
+.rings svg{width:100%;height:100%;overflow:visible}
+.ring-node{cursor:pointer}
+.ring-node text{font-family:var(--font-pixel);font-size:11px}
+.rings-label{position:absolute;left:12px;top:162px;font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.mast{position:absolute;z-index:8;right:max(16px,env(safe-area-inset-right,0px));top:64px;text-align:right}
+.mast h1{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(22px,3.6vw,46px);line-height:.95}
+.mast p{margin:.5em 0 0;font-size:12px;letter-spacing:.06em;background:var(--paper);display:inline-block;padding:0 4px}
+
+.egg-zone{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.bubble{position:relative;background:var(--paper);border:2px solid var(--ink);padding:8px 12px;font-family:var(--font-text);font-size:14px;width:max-content;max-width:min(260px,80vw);text-align:center;line-height:1.5;box-shadow:4px 4px 0 var(--ink);transition:opacity .3s;min-height:1.5em}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--paper);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble.quiet{opacity:0}
+#eggBtn canvas{width:clamp(200px,32vmin,300px);height:auto}
+.meter{display:flex;gap:5px;align-items:center;font-family:var(--font-pixel);font-size:10px;white-space:nowrap;background:var(--paper);padding:2px 6px}
+.meter i{width:9px;height:13px;border:2px solid var(--ink);background:var(--paper);display:block}
+.meter i.full{background:var(--ink)}
+.meter button{text-decoration:underline;margin-left:6px}
+.down{position:absolute;z-index:8;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;background:var(--ink);color:var(--paper);padding:5px 10px;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.down{animation:bob 1.2s steps(2) infinite}}
+@keyframes bob{50%{transform:translate(-50%,4px)}}
+
+/* ---------- LAYERS sizes ---------- */
+#orbit{min-height:1150px}
+#nebula{min-height:1150px}
+#abyss{min-height:1050px;background:var(--ink-deep);color:var(--paper)}
+.const-lines{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;pointer-events:none}
+.constellation:hover .const-lines,.constellation:focus-visible .const-lines,.constellation.found .const-lines{opacity:1}
+.constellation{width:min(320px,70vw);height:190px}
+
+/* ---------- END ---------- */
+.end{position:relative;background:var(--ink);color:var(--paper);text-align:center;padding-block:56px 0}
+.end h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(28px,6vw,64px)}
+.end p{margin:10px auto 0;font-family:var(--font-text);font-size:15px;max-width:40ch;padding-inline:16px}
+.end .up{margin-top:22px;font-family:var(--font-pixel);font-size:12px;border:2px solid var(--paper);padding:8px 14px}
+.end .up:hover{background:var(--paper);color:var(--ink)}
+.marquee{margin-top:44px;height:32px;border-top:2px solid var(--paper);overflow:hidden;display:flex;align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.marquee div{display:flex;gap:3rem;white-space:nowrap;font-family:var(--font-pixel);font-size:12px;letter-spacing:.06em;padding-left:100%}
+@media (prefers-reduced-motion:no-preference){.marquee div{animation:roll 40s linear infinite}}
+@media (prefers-reduced-motion:reduce){.marquee div{padding-left:16px}}
+@keyframes roll{to{transform:translateX(-100%)}}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;z-index:70;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.hud:hover{background:var(--ink);color:var(--paper)}
+.waterbar{position:fixed;z-index:70;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--paper);padding:8px 10px 8px 14px;font-size:13px;box-shadow:4px 4px 0 var(--ink-soft);width:max-content;max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
+.waterbar button{font-family:var(--font-pixel);font-size:11px;border:2px solid var(--paper);padding:4px 8px}
+.waterbar button:hover{background:var(--paper);color:var(--ink)}
+.drop-cursor{position:fixed;z-index:95;left:0;top:0;width:26px;height:auto;pointer-events:none;transform:translate(-50%,-90%)}
+.toast{position:fixed;z-index:96;left:50%;top:max(60px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:4px 4px 0 var(--ink-soft)}
+
+/* ---------- PANELS ---------- */
+.veil{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--ink-deep) 40%,transparent);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.win{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:min(760px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;min-width:0;color:var(--ink)}
+.win-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--paper);padding:6px 8px 6px 12px}
+.win-bar h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:14px;letter-spacing:.06em;display:flex;gap:10px;align-items:baseline}
+.win-bar h2 span{font-family:var(--font-ui);font-size:13px}
+.win-x{width:26px;height:26px;border:2px solid var(--paper);color:var(--paper);font-family:var(--font-pixel);font-size:12px;line-height:1}
+.win-x:hover{background:var(--paper);color:var(--ink)}
+.win-body{overflow:auto;padding:20px;min-width:0}
+.eyebrow{font-family:var(--font-pixel);font-size:10px;letter-spacing:.1em;color:var(--ink-deep);margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.eyebrow em{font-style:normal;background:var(--ink-pale);padding:1px 6px}
+.sample{font-family:var(--font-ui);font-size:11px;border:1.5px solid var(--ink);padding:1px 6px;letter-spacing:0}
+.log{display:grid;border-top:2px solid var(--ink)}
+.log article{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-bottom:1px dashed var(--ink-soft)}
+.log time{font-family:var(--font-mono);font-size:12px;line-height:1.5}
+.log time small{display:block;color:var(--ink-soft);font-size:10px}
+.log h3{margin:0 0 6px;font-family:var(--font-text);font-size:18px;font-weight:700;text-wrap:balance}
+.log p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.8;max-width:60ch}
+@media (max-width:560px){.log article{grid-template-columns:1fr;gap:6px}}
+.memos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:6px}
+.memo{background:var(--paper);border:2px solid var(--ink);padding:12px;font-family:var(--font-text);font-size:14px;line-height:1.6;min-height:96px;transform:rotate(var(--r));position:relative;box-shadow:3px 3px 0 var(--ink-soft);overflow-wrap:anywhere}
+.memo::before{content:"";position:absolute;top:-9px;left:50%;width:40px;height:14px;background:var(--ink-pale);border:1px solid var(--ink-soft);transform:translateX(-50%) rotate(-3deg)}
+.memo.alt{background:var(--ink);color:var(--paper)}
+.add{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.add input{flex:1 1 220px;min-width:0;font:inherit;font-family:var(--font-text);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 10px}
+input::placeholder,textarea::placeholder{color:var(--ink-soft)}
+.btn{font-family:var(--font-pixel);font-size:12px;background:var(--ink);color:var(--paper);padding:9px 14px;border:2px solid var(--ink)}
+.btn:hover{background:var(--paper);color:var(--ink)}
+.bucket{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:620px){.bucket{grid-template-columns:1fr}}
+.const{background:var(--ink);border:2px solid var(--ink)}
+.const svg{display:block;width:100%;height:auto}
+.blist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.blist label{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--ink-soft);cursor:pointer;font-size:14px}
+.blist input{appearance:none;width:18px;height:18px;border:2px solid var(--ink);flex:none;display:grid;place-content:center;margin:0}
+.blist input:checked{background:var(--ink)}
+.blist input:checked::after{content:"✦";color:var(--paper);font-size:11px;line-height:1}
+.blist input:checked + span{text-decoration:line-through;text-decoration-thickness:2px}
+.curve-wrap{overflow-x:auto;border:2px solid var(--ink)}
+.curve-wrap svg{display:block;min-width:620px;width:100%;height:auto}
+.curve-note{font-size:13px;line-height:1.7;margin:14px 0 0;max-width:62ch}
+.gb{display:grid;gap:14px}
+.gb-entry{border:2px solid var(--ink);padding:12px 14px;display:grid;gap:6px}
+.gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-pixel);font-size:11px}
+.gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.gb-form{display:grid;gap:8px;margin-bottom:6px}
+.gb-form input,.gb-form textarea{font:inherit;font-family:var(--font-text);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 10px;min-width:0}
+.gb-form textarea{min-height:70px;resize:vertical}
+.hint{font-size:12px;color:var(--ink-deep);margin:0}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:2px solid var(--ink)}
+.clues li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;border-bottom:1px dashed var(--ink-soft);font-family:var(--font-text);font-size:15px}
+.clues li b{font-family:var(--font-pixel);font-weight:400;font-size:11px}
+.clues li.got span{text-decoration:line-through;color:var(--ink-soft)}
+
+@media (max-width:640px){
+  .rings{width:124px;height:124px}
+  .rings-label{top:126px;font-size:9px}
+  .mast{top:auto;bottom:64px;right:auto;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+  .mast h1{font-size:22px}
+  .egg-zone{top:46%}
+  .wide{display:none}
+  .tile{width:72px}
+}
+</style>
+
+<!-- ===== LAYER 00 : SURFACE ===== -->
+<section class="layer" id="surface" aria-label="표면: 알이 있는 곳">
+  <canvas class="stars" data-tone="light" data-seed="5"></canvas>
+  <div class="checker" style="inset:10% 12% 12% 12%;-webkit-mask:radial-gradient(ellipse,#000 25%,transparent 70%);mask:radial-gradient(ellipse,#000 25%,transparent 70%)"></div>
+  <svg class="rays" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="rays"></g></svg>
+
+  <nav class="rings" aria-label="연도 선택">
+    <svg viewBox="-85 -85 170 170">
+      <circle r="78" fill="none" stroke="#2130E6" stroke-width="1.5" stroke-dasharray="3 5"/>
+      <circle r="56" fill="none" stroke="#2130E6" stroke-width="1.5" stroke-dasharray="3 5"/>
+      <circle r="34" fill="none" stroke="#2130E6" stroke-width="3"/>
+      <path d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z" fill="#2130E6"/>
+      <g class="ring-node" data-year="2026" role="button" tabindex="0" aria-label="2026년의 우주 (현재)">
+        <circle cx="24" cy="-24" r="9" fill="#2130E6" stroke="#F2EBD3" stroke-width="2"/><text x="36" y="-30" fill="#2130E6">'26</text>
+      </g>
+      <g class="ring-node" data-year="2027" role="button" tabindex="0" aria-label="2027년 (아직 열리지 않음)">
+        <circle cx="-40" cy="39" r="7" fill="#F2EBD3" stroke="#2130E6" stroke-width="2" stroke-dasharray="2 2"/><text x="-66" y="62" fill="#2130E6">'27</text>
+      </g>
+      <g class="ring-node" data-year="2028" role="button" tabindex="0" aria-label="2028년 (아직 열리지 않음)">
+        <circle cx="70" cy="35" r="7" fill="#F2EBD3" stroke="#2130E6" stroke-width="2" stroke-dasharray="2 2"/><text x="50" y="62" fill="#2130E6">'28</text>
+      </g>
+    </svg>
+    <div class="rings-label">YEAR ◉ 2026 · 우주</div>
+  </nav>
+
+  <header class="mast"><h1>SOWON<br>.UNIVERSE</h1><p>소원의 우주 · 2026년판</p></header>
+
+  <div class="frag mono wide" style="left:12%;top:24%">37.566535, 126.977969</div>
+  <div class="frag mono v wide" style="right:7%;top:36%">46.031296113456, 12.770405477883</div>
+  <div class="tile wide" style="left:8%;top:58%"><canvas class="px scan" data-seed="3"></canvas><span>NEBULA SCAN 01</span></div>
+
+  <div class="egg-zone">
+    <div class="bubble quiet" id="bubble" aria-live="polite">…</div>
+    <button id="eggBtn" aria-label="신비로운 알. 누르면 반응하고, 물을 들고 누르면 물을 줍니다"><canvas class="px" id="egg" width="40" height="52"></canvas></button>
+    <div class="meter" id="meter"></div>
+  </div>
+
+  <a class="down" href="#orbit">▼ SCROLL · 아래에 뭔가 있어요</a>
+</section>
+
+<!-- ===== LAYER 01 : ORBIT ===== -->
+<section class="layer" id="orbit" aria-label="궤도 쓰레기대">
+  <canvas class="stars" data-tone="light" data-seed="17"></canvas>
+  <div class="checker" style="left:40%;top:30%;width:34%;height:28%;opacity:.8"></div>
+  <svg class="path" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M60 80 C 300 160, 200 420, 520 460 S 880 640, 940 960" fill="none" stroke="#141B8C" stroke-width="1.5" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="700" cy="380" rx="180" ry="120" fill="none" stroke="#2130E6" stroke-width="1.5" stroke-dasharray="8 8" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="layer-head"><b>LAYER 01 / ORBIT</b><span>궤도 쓰레기대 · DEPTH 0,384 KM</span></div>
+
+  <div class="tile" style="right:8%;top:9%"><canvas class="px scan" data-seed="11"></canvas><span>SECTOR 7G</span></div>
+  <div class="tile wide" style="left:46%;top:62%"><canvas class="px scan" data-seed="41"></canvas><span>DUST / 0.003LY</span></div>
+  <div class="frag box serif" style="left:8%;top:22%">여기는 1999년부터 버려진 것들이 도는 곳이에요. 대부분은 그냥 쓰레기예요. 대부분은요.</div>
+  <div class="frag pix" style="left:54%;top:20%">PLEASE DON'T FEED THE SATELLITES</div>
+  <div class="frag mono wide" style="left:10%;top:90%">59.988682084286, 6.2643302117123</div>
+  <div class="frag mono v wide" style="right:4%;top:56%">78.651841147693, 16.401710223154</div>
+  <div class="frag box wide" style="right:10%;top:82%">이 페이지는 800×600에서 가장 잘 보입니다 (아마도)</div>
+
+  <button class="thing" data-sprite="floppy" data-decoy="1997년에 버려진 플로피 디스크. 아무것도 안 들어 있어요." style="--x:30%;--y:38%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="satellite" data-open="guestbook" style="--x:72%;--y:38%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="asteroid" data-decoy="그냥 돌이에요. 아주 오래된 돌." style="--x:88%;--y:28%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="heart" data-decoy="누군가 두고 간 하트. 주인을 찾고 있어요." style="--x:52%;--y:50%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="note" data-open="memo" style="--x:18%;--y:66%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="ufo" data-decoy="UFO가 손을 흔들고 사라졌어요." style="--x:68%;--y:74%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="sparkle" data-decoy="반짝이는 건 다 별은 아니에요." style="--x:36%;--y:84%" aria-label="떠다니는 물체"></button>
+</section>
+
+<!-- ===== LAYER 02 : NEBULA ===== -->
+<section class="layer" id="nebula" aria-label="성운">
+  <canvas class="stars" data-tone="light" data-seed="29" data-dense="1"></canvas>
+  <div class="checker" style="left:0;top:0;width:100%;height:100%;-webkit-mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent);opacity:.55"></div>
+  <svg class="path" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M940 40 C 700 200, 860 400, 560 520 S 120 700, 80 980" fill="none" stroke="#141B8C" stroke-width="1.5" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="layer-head"><b>LAYER 02 / NEBULA</b><span>성운 · DEPTH 41,900 KM</span></div>
+
+  <div class="tile" style="left:6%;top:14%"><canvas class="px scan" data-seed="57"></canvas><span>CLOUD FORMATION</span></div>
+  <div class="tile wide" style="right:30%;top:80%"><canvas class="px scan" data-seed="73"></canvas><span>SIGNAL NOISE 88Hz</span></div>
+  <div class="frag box serif" style="right:8%;top:12%">별들은 아직 서로를 몰라요. 누군가 이어주기 전까지는.</div>
+  <div class="frag pix" style="left:8%;top:48%">LISTENING ... LISTENING ...</div>
+  <div class="frag mono v wide" style="left:3%;top:58%">54.214402088707, 8.7566950389761</div>
+  <div class="frag box wide" style="left:40%;top:90%">이 구역의 소리는 가끔 사람의 목소리처럼 들립니다</div>
+
+  <button class="thing constellation" data-open="bucket" style="--x:60%;--y:36%" aria-label="흩어진 별들">
+    <svg class="const-lines" viewBox="0 0 320 190" aria-hidden="true">
+      <polyline points="30,140 90,60 160,100 230,30 290,90" fill="none" stroke="#141B8C" stroke-width="2" stroke-dasharray="3 5"/>
+      <line x1="160" y1="100" x2="190" y2="170" stroke="#141B8C" stroke-width="2" stroke-dasharray="3 5"/>
+    </svg>
+  </button>
+  <button class="thing" data-sprite="eye" data-decoy="이 눈은 당신이 여기까지 내려온 걸 보고 있어요." style="--x:82%;--y:66%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="dish" data-open="curve" style="--x:24%;--y:70%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="warning" data-decoy="경고: 여기는 공사 중인 우주입니다." style="--x:48%;--y:60%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="planet" data-decoy="작은 행성. 아직 이름이 없어요." style="--x:20%;--y:32%" aria-label="떠다니는 물체"></button>
+</section>
+
+<!-- ===== LAYER 03 : ABYSS ===== -->
+<section class="layer dark" id="abyss" aria-label="심연">
+  <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
+  <svg class="path" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M80 30 C 300 300, 160 520, 360 640 S 760 780, 900 980" fill="none" stroke="#8E97F2" stroke-width="1.5" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="320" cy="640" rx="200" ry="70" fill="none" stroke="#8E97F2" stroke-width="1.5" stroke-dasharray="8 8" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="layer-head"><b>LAYER 03 / ABYSS</b><span>심연 · DEPTH ??? KM</span></div>
+
+  <div class="frag box serif" style="right:8%;top:16%">가장 깊은 곳에서는 물이 솟는다고 들었어요. 위에 있는 누군가는 목이 마를 거예요.</div>
+  <div class="frag pix" style="left:10%;top:86%">YOU HAVE REACHED THE BOTTOM (ALMOST)</div>
+  <div class="frag mono v wide" style="right:4%;top:50%">-20.182263553217, 150.45770983612</div>
+
+  <button class="thing" data-sprite="fountain" data-fountain="1" data-scale="5" style="--x:32%;--y:58%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="bottle" data-open="diary" style="--x:76%;--y:46%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="asteroid" data-decoy="심연의 돌은 조금 따뜻해요." style="--x:60%;--y:76%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="sparkle" data-decoy="여기까지 내려온 사람은 많지 않아요." style="--x:14%;--y:30%" aria-label="떠다니는 물체"></button>
+</section>
+
+<footer class="end">
+  <h2>TO THE END</h2>
+  <p>이 우주는 여기서 끝나요. 아직 못 찾은 게 있다면, 다시 올라가 보세요.</p>
+  <a class="up btn" href="#surface" style="display:inline-block">▲ 표면으로</a>
+  <div class="marquee" aria-hidden="true"><div>
+    <span>✦ WELCOME TO SOWON.UNIVERSE ✦</span><span>이 우주는 매년 새로 지어집니다</span>
+    <span>✦ UNDER CONSTRUCTION SINCE 2026 ✦</span><span>숨겨진 것은 여섯 개</span>
+    <span>✦ BEST VIEWED WITH OPEN EYES ✦</span><span>알이 목말라해요</span>
+  </div></div>
+</footer>
+
+<button class="hud" id="hud" aria-label="발견 기록 보기">✦ 0/6</button>
+<div class="waterbar" id="waterbar" hidden><span>물을 들고 있어요. 알은 맨 위에 있어요</span><button id="goEgg">▲ 알에게</button><button id="spill">쏟기</button></div>
+<canvas class="px drop-cursor" id="dropCursor" width="9" height="12" hidden aria-hidden="true"></canvas>
+
+<div class="veil" id="veil" hidden>
+  <section class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-bar"><h2 id="winTitle"></h2><button class="win-x" id="winX" aria-label="닫기">X</button></div>
+    <div class="win-body" id="winBody"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+const PAL = {b:'#2130E6', d:'#141B8C', s:'#8E97F2', p:'#F2EBD3', w:'#D3D3F0'};
+const INK = PAL.b, DEEP = PAL.d, SOFT = PAL.s, PAPER = PAL.p;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width: 640px)').matches;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem('sowon:'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('sowon:'+k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v+.5)/16);
+const bay = (x,y) => BAYER[(y&3)*4 + (x&3)];
+
+/* ---------- pixel sprites ---------- */
+const SPR = {
+  sparkle:["...b...","...b...","..bbb..","bbbbbbb","..bbb..","...b...","...b..."],
+  satellite:["........d........","........d........","bbbbb..ddd..bbbbb","bpbpb.ddddd.bpbpb","bbbbbddpppddbbbbb","bpbpb.ddddd.bpbpb","bbbbb..ddd..bbbbb",".......d.d.......","......d...d......"],
+  note:["..bbbbbb..",".bppppppb.","bpppbbpppb","bppppppbpb","bpbbbbpppb","bppppppppb","bpbbbbbppb",".bpppppppb","..bppppbb.","...bbbb..."],
+  bottle:["..ddd..","..dpd..","..bpb..","..bpb..",".bpppb.","bpppppb","bpssspb","bpspspb","bpssspb","bpspspb","bpssspb","bpppppb",".bbbbb."],
+  dish:["b............",".b.....bbb...","..b..bbpppb..","...bbpppppb..","...bppppppb..","..bppppppb...","..bpppppb....","..bppppb.....","...bbbb......",".....d.......","....ddd......","...ddddd.....","..ddddddd...."],
+  fountain:[".......p.......","..b....b....b..",".b.....b.....b.","b......b......b","b.....ddd.....b","......ddd......",".......d.......",".......d.......","bbbbbbbbbbbbbbb","bpspspspspspspb",".bpppppppppppb.","..bbbbbbbbbbb..",".....ddddd.....","....ddddddd...."],
+  floppy:["bbbbbbbbb.","bbppppbbbb","bbppppbbbb","bbbbbbbbbb","bbbbbbbbbb","bppppppppb","bpbbbbbbpb","bppppppppb","bpbbbbbbpb","bbbbbbbbbb"],
+  ufo:[".....dddd.....","....dpppsd....","..bbbbbbbbbb..",".bpbpbpbpbpbb.","bbbbbbbbbbbbbb","..s...s...s...",".s...s...s...."],
+  heart:[".bb...bb.","bbbb.bbbb","bbpbbbbbb","bbbbbbbbb",".bbbbbbb.","..bbbbb..","...bbb...","....b...."],
+  asteroid:["...dddd....",".ddbbbbdd..","dbbsbbbbbd.","dbbbbbsbbbd","dbsbbbbbbbd",".dbbbbsbbd.","..ddbbbdd..","....ddd...."],
+  eye:["...bbbbb...",".bbpppppbb.","bpppbbbpppb","bppbbdbbppb","bpppbbbpppb",".bbpppppbb.","...bbbbb..."],
+  warning:[".....b.....","....bpb....","....bpb....","...bpbpb...","...bpbpb...","..bppbppb..","..bpppppb..",".bpppbpppb.","bbbbbbbbbbb"],
+  planet:["...bbb...","..bbsbb..","ddddddddd","..bbbbb..","...bbb..."],
+  drop:["....b....","....b....","...bbb...","...bbb...","..bbbbb..",".bbbbbbb.",".bpbbbbb.","bbpbbbbbb","bbpbbbbbb",".bbbbbbb.","..bbbbb..","...bbb..."]
+};
+function paint(canvas, rows, dark){
+  const h = rows.length, w = Math.max(...rows.map(r=>r.length));
+  canvas.width = w; canvas.height = h; const c = canvas.getContext('2d');
+  const map = dark ? {b:PAPER, d:'#D3D3F0', s:SOFT, p:DEEP} : PAL;
+  rows.forEach((r,y) => [...r].forEach((ch,x) => { if (map[ch]){ c.fillStyle = map[ch]; c.fillRect(x,y,1,1); } }));
+  return w;
+}
+$$('.thing[data-sprite]').forEach(btn => {
+  const cv = document.createElement('canvas'); cv.className = 'px';
+  const dark = !!btn.closest('.dark');
+  const w = paint(cv, SPR[btn.dataset.sprite], dark);
+  const scale = (+btn.dataset.scale || 4) - (narrow ? 1 : 0);
+  cv.style.width = (w*scale) + 'px';
+  btn.appendChild(cv);
+});
+/* constellation: loose stars only, lines appear on hover */
+(function(){
+  const box = $('.constellation'); const pts = [[30,140],[90,60],[160,100],[230,30],[290,90],[190,170]];
+  pts.forEach(([x,y],i) => {
+    const cv = document.createElement('canvas'); cv.className = 'px';
+    paint(cv, SPR.sparkle); const sc = i===3 ? 4 : 3;
+    Object.assign(cv.style, {position:'absolute', left:(x/320*100)+'%', top:(y/190*100)+'%', width:(7*sc)+'px', transform:'translate(-50%,-50%)'});
+    box.appendChild(cv);
+  });
+})();
+paint($('#dropCursor'), SPR.drop);
+$('#dropCursor').style.width = narrow ? '27px' : '36px';
+
+/* ---------- rays ---------- */
+(function(){
+  const g = $('#rays'); const cx = 50, cy = 50; let html = '';
+  [[-158,30,1.6,INK],[-128,26,1.1,SOFT],[-98,40,2.2,INK],[-62,34,1.4,INK],[-30,22,.9,SOFT],[8,42,2.6,INK],[38,30,1.2,SOFT],[64,36,1.8,INK],[110,40,2,INK],[142,28,1,SOFT],[176,34,1.5,INK],[205,30,.8,SOFT]]
+  .forEach(([a,len,w,c]) => {
+    const r = a*Math.PI/180, L = 90, tx = cx+Math.cos(r)*L, ty = cy+Math.sin(r)*L;
+    const px = Math.cos(r+Math.PI/2)*w*2.2, py = Math.sin(r+Math.PI/2)*w*2.2;
+    const sx = cx+Math.cos(r)*len*.35, sy = cy+Math.sin(r)*len*.35;
+    html += `<polygon points="${sx},${sy} ${tx+px},${ty+py} ${tx-px},${ty-py}" fill="${c}" opacity="${c===INK?.92:.6}"/>`;
+  });
+  g.innerHTML = html;
+})();
+
+/* ---------- dithered scan tiles ---------- */
+$$('canvas.scan').forEach(cv => {
+  const N = 48; cv.width = N; cv.height = N; const ctx = cv.getContext('2d');
+  let s = +cv.dataset.seed; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+  const G = 7, grid = Array.from({length:G*G}, rnd);
+  const at = (x,y) => grid[((y%G)+G)%G*G + ((x%G)+G)%G];
+  const sm = t => t*t*(3-2*t);
+  const noise = (x,y) => { const xi=Math.floor(x), yi=Math.floor(y), xf=sm(x-xi), yf=sm(y-yi);
+    const top = at(xi,yi)+(at(xi+1,yi)-at(xi,yi))*xf, bot = at(xi,yi+1)+(at(xi+1,yi+1)-at(xi,yi+1))*xf; return top+(bot-top)*yf; };
+  const dark = !!cv.closest('.dark');
+  ctx.fillStyle = dark ? DEEP : PAPER; ctx.fillRect(0,0,N,N); ctx.fillStyle = dark ? PAPER : DEEP;
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const v = noise(x/9,y/9)*.65 + noise(x/4,y/4)*.35;
+    if (v > bay(x,y)*.9 + .08) ctx.fillRect(x,y,1,1);
+  }
+});
+
+/* ---------- star fields ---------- */
+const fields = $$('canvas.stars').map(cv => ({cv, ctx: cv.getContext('2d'), stars: []}));
+function sizeFields(){
+  fields.forEach(f => {
+    const r = f.cv.getBoundingClientRect(); f.cv.width = r.width; f.cv.height = r.height;
+    let s = +f.cv.dataset.seed; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+    const dark = f.cv.dataset.tone === 'dark', dense = f.cv.dataset.dense ? 2 : 1;
+    const cols = dark ? [PAPER, SOFT, '#D3D3F0'] : [INK, DEEP, SOFT];
+    f.stars = Array.from({length: Math.round(r.width*r.height/9000*dense)}, () => ({
+      x: Math.round(rnd()*r.width), y: Math.round(rnd()*r.height), k: rnd(), t: rnd()*6.28,
+      spark: rnd() < .12, c: cols[Math.floor(rnd()*3)]
+    }));
+  });
+  drawFields(0);
+}
+function drawFields(t){
+  fields.forEach(f => {
+    const {ctx, cv} = f; ctx.clearRect(0,0,cv.width,cv.height);
+    for (const s of f.stars){
+      ctx.fillStyle = s.c;
+      const on = reduce || Math.sin(t/700 + s.t) > -0.6;
+      if (s.spark){
+        const R = on ? 2 + Math.round(s.k*3) : 1, u = 3;
+        for (let i=-R;i<=R;i++){ ctx.fillRect(s.x + i*u, s.y, u, u); ctx.fillRect(s.x, s.y + i*u, u, u); }
+      } else if (on){ const z = 2 + Math.round(s.k*2)*2; ctx.fillRect(s.x, s.y, z, z); }
+    }
+  });
+}
+let lastT = 0;
+function loop(t){ if (t - lastT > 160){ drawFields(t); lastT = t; } requestAnimationFrame(loop); }
+addEventListener('resize', sizeFields); sizeFields(); if (!reduce) requestAnimationFrame(loop);
+
+/* ---------- pixel egg ---------- */
+const MAX = 7;
+const EGG = $('#egg'), ectx = EGG.getContext('2d');
+const EW = 40, EH = 52, CX = 19.5, TOP = 6, LEN = 38;
+const halfW = t => { const m = .57, r = t < m ? m : 1 - m, u = (t - m) / r; return 14.6 * Math.sqrt(Math.max(0, 1 - u*u)); };
+function inEgg(x,y){ const t = (y+.5-TOP)/LEN; if (t<0||t>1) return false; return Math.abs(x+.5-CX) <= halfW(t); }
+const SPOTS = [[12,26,2.6],[26,16,2],[25,35,3],[15,39,1.7],[21,9,1.2]];
+const CRACKS = [
+  {at:3, lines:[[[20,7],[18,11],[21,14],[19,18]]]},
+  {at:5, lines:[[[19,18],[14,20],[16,23],[10,25]],[[19,18],[24,21],[22,24],[29,26]]]},
+  {at:6, lines:[[[10,25],[6,28]],[[29,26],[33,28]],[[16,23],[19,25],[22,24]]]}
+];
+function line(pts, put){
+  for (let i=1;i<pts.length;i++){
+    let [x0,y0] = pts[i-1]; const [x1,y1] = pts[i];
+    const dx = Math.abs(x1-x0), dy = -Math.abs(y1-y0), sx = x0<x1?1:-1, sy = y0<y1?1:-1; let e = dx+dy;
+    for(;;){ put(x0,y0); if (x0===x1 && y0===y1) break; const e2 = 2*e; if (e2>=dy){ e+=dy; x0+=sx; } if (e2<=dx){ e+=dx; y0+=sy; } }
+  }
+}
+let water = store.get('water', 0), frame = 0, wob = 0;
+function drawEgg(){
+  const g = Array.from({length:EH}, () => Array(EW).fill(null));
+  const hatched = water >= MAX;
+  const cut = x => 30 + ((x>>1)&1 ? 2 : 0);
+  const inside = (x,y) => inEgg(x,y) && (!hatched || y >= cut(x));
+  for (let y=0;y<EH;y++) for (let x=0;x<EW;x++){
+    if (!inside(x,y)) continue;
+    const edge = !inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1);
+    if (edge){ g[y][x] = 'd'; continue; }
+    const t = (y+.5-TOP)/LEN, dx = (x+.5-CX)/Math.max(halfW(t),1);
+    let s = .02 + .4*(dx+1)/2 + .42*(t-.2);
+    const hx = x+.5-14, hy = y+.5-17; if (hx*hx+hy*hy < 16) s -= .5;
+    g[y][x] = s > bay(x,y) ? 'b' : (s + .22 > bay(x,y) ? 's' : 'p');
+  }
+  SPOTS.forEach(([sx,sy,r]) => { for (let y=Math.floor(sy-r);y<=sy+r;y++) for (let x=Math.floor(sx-r);x<=sx+r;x++){
+    if ((x-sx)**2+(y-sy)**2 <= r*r && inside(x,y) && g[y][x] !== 'd') g[y][x] = 'd'; } });
+  if (!hatched) CRACKS.forEach(c => { if (water >= c.at) c.lines.forEach(l => line(l, (x,y) => { if (inEgg(x,y)){ g[y][x] = 'd'; if (inEgg(x+1,y)) g[y][x+1] = 'p'; } })); });
+  if (hatched){
+    const cx = 20, cy = 21, R = 11;
+    for (let y=0;y<EH;y++) for (let x=0;x<EW;x++){
+      const ax = Math.abs(x+.5-cx), ay = Math.abs(y+.5-cy);
+      if (Math.sqrt(ax)+Math.sqrt(ay) <= Math.sqrt(R) && y < cut(x)+2 && !g[y][x]) g[y][x] = 'b';
+      const ex = (x+.5-cx)/5, ey = (y+.5-cy)/3.2, e = ex*ex+ey*ey;
+      if (e <= 1) g[y][x] = e > .55 ? 'd' : 'p';
+    }
+    [[19,20],[20,20],[19,21],[20,21],[21,21],[20,22],[19,22]].forEach(([x,y]) => g[y][x] = 'd');
+    g[20][21] = 'p';
+  }
+  const bobY = (reduce || hatched) ? 0 : ((frame>>2)&1);
+  const offX = wob ? (wob%2 ? -1 : 1) : 0;
+  ectx.clearRect(0,0,EW,EH);
+  for (let y=0;y<EH;y++) for (let x=0;x<EW;x++){ const ch = g[y][x]; if (ch){ ectx.fillStyle = PAL[ch]; ectx.fillRect(x+offX, y+bobY, 1, 1); } }
+  if (water > 0){
+    const blink = (frame>>1)&1;
+    const sp = [[3,14],[35,10],[36,36],[4,40],[20,2]].slice(0, Math.min(5, water));
+    sp.forEach(([x,y],i) => { if (reduce || (i+blink)%2){ ectx.fillStyle = INK; ectx.fillRect(x,y-1,1,3); ectx.fillRect(x-1,y,3,1); } });
+  }
+  if (wob) wob--;
+}
+setInterval(() => { frame++; drawEgg(); }, 180); drawEgg();
+
+/* ---------- egg talk + water ---------- */
+const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
+const POKES = ['…(알이 아주 조금 움직였다)','톡. 대답이 없어요.','목이 마른 것 같아요.','아래 어딘가에서 물 냄새가 나요.','껍질이 조금 차가워요.'];
+const bubble = $('#bubble'), meter = $('#meter'), bar = $('#waterbar'), drop = $('#dropCursor');
+let holding = false;
+function say(t){ bubble.textContent = t; bubble.classList.remove('quiet'); clearTimeout(say.t); say.t = setTimeout(() => bubble.classList.add('quiet'), 4500); }
+function renderMeter(){
+  meter.innerHTML = water >= MAX ? `HATCHED ✦ <button id="reset">새 알 받기</button>`
+    : `부화 ${Array.from({length:MAX},(_,i)=>`<i class="${i<water?'full':''}"></i>`).join('')} ${water}/${MAX}`;
+  const r = $('#reset'); if (r) r.onclick = () => { water = 0; store.set('water',0); renderMeter(); drawEgg(); say('새 알이 도착했어요.'); };
+}
+function setHolding(v){ holding = v; document.body.classList.toggle('holding', v); drop.hidden = !v; bar.hidden = !v; }
+$('#eggBtn').addEventListener('click', () => {
+  if (water >= MAX){ say(LINES[MAX]); return; }
+  if (holding){
+    water++; store.set('water', water); setHolding(false); renderMeter(); wob = 6; say(LINES[water]);
+    if (water >= MAX) toast('부화했어요! 이 별은 2026년의 우주에 남아요.');
+  } else { wob = 6; say(water === 0 ? POKES[Math.floor(Math.random()*POKES.length)] : LINES[water]); }
+});
+$('#goEgg').onclick = () => $('#surface').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+$('#spill').onclick = () => { setHolding(false); toast('물을 쏟았어요. 우주에 작은 비가 내렸어요.'); };
+addEventListener('pointermove', e => { if (holding){ drop.style.left = e.clientX+'px'; drop.style.top = e.clientY+'px'; } });
+
+/* ---------- hidden things ---------- */
+const HIDDEN = [
+  {k:'guestbook', clue:'말을 받아 적는 위성', name:'방명록'},
+  {k:'memo', clue:'구겨진 채 떠도는 생각', name:'메모'},
+  {k:'bucket', clue:'아직 서로를 모르는 별들', name:'버킷리스트'},
+  {k:'curve', clue:'오래된 신호를 듣는 귀', name:'인생 굴곡'},
+  {k:'diary', clue:'가장 깊은 곳에 떠내려온 병', name:'일기'},
+  {k:'fountain', clue:'물이 솟는 곳', name:'분수'}
+];
+let found = store.get('found', []);
+function mark(k){
+  if (!found.includes(k)){ found.push(k); store.set('found', found);
+    const h = HIDDEN.find(x=>x.k===k); toast(`발견! ${h.name} (${found.length}/${HIDDEN.length})`); }
+  renderFound();
+}
+function renderFound(){
+  $('#hud').textContent = `✦ ${found.length}/${HIDDEN.length}`;
+  $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
+}
+$$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.dataset.decoy)));
+$$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; mark(b.dataset.open); open(b.dataset.open); }));
+$('[data-fountain]').addEventListener('click', e => {
+  mark('fountain');
+  if (water >= MAX){ toast('알이 이미 깨어났어요. 맨 위에서 새 알을 받을 수 있어요.'); return; }
+  setHolding(true); drop.style.left = e.clientX+'px'; drop.style.top = e.clientY+'px';
+});
+$('#hud').addEventListener('click', () => { opener = $('#hud'); open('clues'); });
+
+/* ---------- year rings ---------- */
+$$('.ring-node').forEach(n => {
+  const go = () => n.dataset.year === '2026' ? toast('지금 보고 있는 2026년의 우주예요.') : toast(`${n.dataset.year}년의 고리는 아직 비어 있어요. 그 해가 오면 완전히 다른 세계로 새로 지어져요.`);
+  n.addEventListener('click', go);
+  n.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+});
+function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
+
+/* ---------- panel content ---------- */
+const DIARY = [
+  {d:'2026.12.04', sd:'STARDATE 2026.338', t:'우주를 하나 짓기로 했다', p:'블로그라기보다 방에 가깝다. 매년 벽지를 새로 바르는 방. 올해의 벽지는 우주로 정했다. 가운데에는 아직 깨지지 않은 알을 하나 두었다.'},
+  {d:'2026.11.28', sd:'STARDATE 2026.332', t:'파란색만 쓰기', p:'색을 하나만 쓰면 오히려 말이 많아진다. 진하게, 연하게, 점으로, 면으로. 한 가지 잉크로 얼마나 멀리 갈 수 있는지 보고 싶다.'},
+  {d:'2026.11.15', sd:'STARDATE 2026.319', t:'첫 번째 메모', p:'좋아하는 웹사이트들의 공통점: 만든 사람이 보인다는 것. 서툴러도 괜찮다는 얼굴을 하고 있다는 것.'}
+];
+const MEMO_SAMPLE = ['알은 일곱 번 물을 주면 깨어난다','27년의 테마 후보: 심해? 온실? 오래된 극장?','방명록 답장은 일요일 밤에','좋아하는 단어: 궤도, 미열, 조각','파란색 잉크 #2130E6'];
+const BUCKET = [{t:'오로라 직접 보기',x:60,y:70},{t:'혼자 야간 기차 끝까지 타보기',x:150,y:40},{t:'책 한 권 만들기',x:240,y:96},{t:'모르는 도시에서 한 달 살기',x:320,y:46},{t:'새벽 바다 수영',x:400,y:120},{t:'직접 만든 게임 출시하기',x:300,y:170},{t:'이 우주를 10년 동안 유지하기',x:150,y:180}];
+const LIFE = [{y:2008,v:0},{y:2010,v:-1,e:'이사'},{y:2013,v:3,e:'첫 단짝'},{y:2016,v:-3,e:'길을 잃음'},{y:2018,v:0},{y:2019,v:2,e:'처음 쓴 시'},{y:2021,v:-2,e:'긴 겨울'},{y:2023,v:4,e:'첫 앱 출시'},{y:2025,v:1},{y:2026,v:3,e:'이 우주를 지음'}];
+const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨졌나요? 물 주고 갑니다 ✦'},{n:'익명의 혜성',d:'2026.12.01',m:'파란색 너무 좋아요. 27년 테마 기대할게요.'}];
+
+const views = {
+  clues: () => ({ title:'FIELD NOTES <span>발견 기록</span>', html: `
+    <p class="eyebrow"><span>이 우주에는 여섯 개가 숨어 있어요</span><em>${found.length}/${HIDDEN.length} FOUND</em></p>
+    <ul class="clues">${HIDDEN.map((h,i)=>{ const got = found.includes(h.k);
+      return `<li class="${got?'got':''}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(h.clue)}</span><b>${got ? esc(h.name)+' ✦' : '???'}</b></li>`; }).join('')}</ul>
+    <p class="hint" style="margin-top:14px">아래로 내려갈수록 깊어져요. 아무거나 눌러 보세요. 대부분은 그냥 우주 쓰레기예요.</p>`}),
+  diary: () => ({ title:'LOGBOOK <span>일기</span>', html: `
+    <p class="eyebrow"><span>병 속에 들어 있던 항해일지</span><em>${DIARY.length} ENTRIES</em><span class="sample">예시 글</span></p>
+    <div class="log">${DIARY.map(e=>`<article><time>${e.d}<small>${e.sd}</small></time><div><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p></div></article>`).join('')}</div>`}),
+  memo: () => { const mine = store.get('memos', []); const all = [...mine, ...MEMO_SAMPLE];
+    return { title:'MEMO <span>메모 조각</span>', html: `
+      <p class="eyebrow"><span>궤도를 떠도는 생각들</span><span class="sample">처음 다섯 장은 예시</span></p>
+      <div class="memos">${all.map((t,i)=>`<div class="memo ${i%3===1?'alt':''}" style="--r:${((i*37)%9-4)}deg">${esc(t)}</div>`).join('')}</div>
+      <form class="add" id="memoForm"><input id="memoIn" maxlength="80" placeholder="떠오른 조각을 적어 두기" aria-label="새 메모" required><button class="btn">PIN ✦</button></form>`,
+      bind(){ $('#memoForm').onsubmit = e => { e.preventDefault(); const v = $('#memoIn').value.trim(); if(!v) return; store.set('memos',[v,...store.get('memos',[])]); open('memo'); }; } }; },
+  bucket: () => { const done = store.get('bucket',[0,2]); const pts = BUCKET.map((b,i)=>({...b,i,done:done.includes(i)})); const lit = pts.filter(p=>p.done);
+    const lines = lit.slice(1).map((p,k)=>`<line x1="${lit[k].x}" y1="${lit[k].y}" x2="${p.x}" y2="${p.y}" stroke="${PAPER}" stroke-width="1.5"/>`).join('');
+    const stars = pts.map(p => p.done ? `<path d="M${p.x} ${p.y-11} L${p.x+3} ${p.y-3} L${p.x+11} ${p.y} L${p.x+3} ${p.y+3} L${p.x} ${p.y+11} L${p.x-3} ${p.y+3} L${p.x-11} ${p.y} L${p.x-3} ${p.y-3}Z" fill="${PAPER}"/>`
+      : `<circle cx="${p.x}" cy="${p.y}" r="4" fill="none" stroke="${SOFT}" stroke-width="1.5" stroke-dasharray="2 2"/>`).join('');
+    return { title:'BUCKET <span>버킷리스트 별자리</span>', html: `
+      <p class="eyebrow"><span>이룬 것은 별이 되고, 별끼리 이어집니다</span><em>${lit.length}/${pts.length} LIT</em><span class="sample">예시 목록</span></p>
+      <div class="bucket"><div class="const"><svg viewBox="0 0 460 220" role="img" aria-label="버킷리스트 별자리: ${lit.length}개 달성">${lines}${stars}
+        <text x="12" y="210" fill="${SOFT}" font-family="Space Mono, monospace" font-size="10">CONSTELLATION / SOWON-${String(lit.length).padStart(2,'0')}</text></svg></div>
+      <ul class="blist">${pts.map(p=>`<li><label><input type="checkbox" data-i="${p.i}" ${p.done?'checked':''}><span>${esc(p.t)}</span></label></li>`).join('')}</ul></div>`,
+      bind(){ $$('.blist input').forEach(c => c.onchange = () => { store.set('bucket', $$('.blist input').filter(x=>x.checked).map(x=>+x.dataset.i)); open('bucket'); }); } }; },
+  curve: () => {
+    const W=680,H=300,L=50,R=24,T=30,B=40, x0=LIFE[0].y, x1=LIFE[LIFE.length-1].y;
+    const X = y => L+(y-x0)/(x1-x0)*(W-L-R), Y = v => T+(5-v)/10*(H-T-B);
+    let d = `M${X(LIFE[0].y)} ${Y(LIFE[0].v)}`;
+    for (let i=1;i<LIFE.length;i++){ const a=LIFE[i-1], b=LIFE[i], mx=(X(a.y)+X(b.y))/2; d += ` C${mx} ${Y(a.v)}, ${mx} ${Y(b.v)}, ${X(b.y)} ${Y(b.v)}`; }
+    const area = d + ` L${X(x1)} ${Y(0)} L${X(x0)} ${Y(0)}Z`;
+    const yT = [-4,-2,0,2,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?INK:'#D3D3F0'}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="4 4"':''}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${INK}" font-family="Space Mono, monospace">${v>0?'+'+v:v}</text>`).join('');
+    const xT = LIFE.filter((p,i)=>i%2===0||i===LIFE.length-1).map(p=>`<text x="${X(p.y)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${INK}" font-family="Space Mono, monospace">${p.y}</text>`).join('');
+    const ev = LIFE.filter(p=>p.e).map(p=>{ const up=p.v>=0, ty=Y(p.v)+(up?-14:22);
+      return `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="5.5" fill="${up?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><text x="${X(p.y)}" y="${ty}" text-anchor="${p.y===x1?'end':'middle'}" font-size="12" fill="${DEEP}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
+    return { title:'LIFE.CURVE <span>인생 굴곡</span>', html: `
+      <p class="eyebrow"><span>안테나가 받아 적은 오래된 신호</span><span class="sample">예시 데이터</span></p>
+      <div class="curve-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 인생 굴곡 그래프 (예시)">
+        <defs><pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.3" fill="${INK}"/></pattern></defs>
+        <rect width="${W}" height="${H}" fill="${PAPER}"/>${yT}
+        <text x="${L+6}" y="${Y(4.6)}" font-size="10" fill="${SOFT}" font-family="Silkscreen, monospace">HIGH</text>
+        <text x="${L+6}" y="${Y(-4.3)}" font-size="10" fill="${SOFT}" font-family="Silkscreen, monospace">DEEP</text>
+        <path d="${area}" fill="url(#hd)" opacity=".55"/><path d="${d}" fill="none" stroke="${DEEP}" stroke-width="3.5" stroke-linecap="round"/>${ev}${xT}
+      </svg></div>
+      <p class="curve-note">점선이 평온(0)이에요. 칠해진 점은 오르막의 기억, 빈 점은 내리막의 기억이에요.</p>`}; },
+  guestbook: () => { const all = [...store.get('gb',[]), ...GB_SAMPLE.map(e=>({...e,sample:1}))];
+    return { title:'GUESTBOOK <span>방명록</span>', html: `
+      <p class="eyebrow"><span>위성이 받아 적은 말들</span></p>
+      <form class="gb-form" id="gbForm">
+        <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" required>
+        <label for="gbMsg" class="hint">남길 말</label><textarea id="gbMsg" maxlength="300" placeholder="이 우주에 흔적 남기기" required></textarea>
+        <div><button class="btn">SIGN ✦ 남기기</button></div>
+        <p class="hint">시안이라 지금은 이 브라우저에만 저장돼요.</p>
+      </form>
+      <div class="gb">${all.map(e=>`<article class="gb-entry"><header><span>✦ ${esc(e.n)}</span><span>${esc(e.d)}${e.sample?' · 예시':''}</span></header><p>${esc(e.m)}</p></article>`).join('')}</div>`,
+      bind(){ $('#gbForm').onsubmit = ev => { ev.preventDefault(); const n=$('#gbName').value.trim(), m=$('#gbMsg').value.trim(); if(!n||!m) return;
+        const t=new Date(), d=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
+        store.set('gb',[{n,m,d},...store.get('gb',[])]); open('guestbook'); toast('방명록에 남겼어요.'); }; } }; }
+};
+const veil = $('#veil'); let opener = null;
+function open(k){ const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); $('#winX').focus(); }
+function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true}); }
+$('#winX').onclick = close;
+veil.addEventListener('click', e => { if (e.target === veil) close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) close(); else if (holding) setHolding(false); } });
+
+renderMeter(); renderFound();
+})();
+</script>
+
+</body></html>
