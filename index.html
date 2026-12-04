@@ -27,7 +27,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 
 /* ---------- LAYERS ---------- */
-.layer{position:relative;overflow:hidden;isolation:isolate}
+.layer{position:relative;overflow-x:clip;overflow-y:visible;isolation:isolate;pointer-events:none}
+.layer > *{pointer-events:auto}
 .layer > .stars{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 
 .thing{position:absolute;z-index:5;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
@@ -128,11 +129,13 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .depth.on{opacity:1}
 /* shooting star: falls once per new depth; clicking it opens log in / sign up */
 /* life curve drawn behind everything as a constellation (antenna) */
-.editbtn{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.editbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 64px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
 .editbtn:hover,.editbtn[aria-pressed="true"]{color:var(--paper)}
-body.editing .thing{cursor:grab;outline:1px dashed #4b5190;outline-offset:4px;touch-action:none}
-body.editing .thing:hover{outline-color:var(--paper)}
-body.editing .thing.moving{cursor:grabbing;outline-color:var(--paper);z-index:9}
+body.editing .mov{cursor:grab;outline:1px dashed #4b5190;outline-offset:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.editing .mov:hover{outline-color:var(--paper)}
+body.editing .mov.moving{cursor:grabbing;outline-color:var(--paper);z-index:20}
+body.editing .mov *{pointer-events:none}
+.placed{right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)}
 .life{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .life.on{opacity:1}
 .life svg{width:100%;height:100%;display:block;overflow:visible}
@@ -1015,15 +1018,31 @@ function toggleLife(force){
 addEventListener('keydown', e => { if (e.key === 'Escape' && lifeEl.classList.contains('on') && veil.hidden) toggleLife(false); });
 addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLife(); } });
 
-/* ---------- admin editor: drag the floating objects, positions saved to the server ---------- */
+/* ---------- admin editor: drag any object anywhere, positions saved to the server ---------- */
 (function(){
-  const things = $$('.layer .thing');
-  const keyOf = t => { const sec = t.closest('.layer'); return `${sec.id}:${[...sec.querySelectorAll('.thing')].indexOf(t)}`; };
-  things.forEach(t => t.dataset.key = keyOf(t));
-  if (sb) sb.from('layout').select('key,x,y').then(({ data }) => (data || []).forEach(r => {
-    const t = things.find(x => x.dataset.key === r.key);
-    if (t){ t.style.setProperty('--x', r.x + '%'); t.style.setProperty('--y', r.y + '%'); }
+  const layers = $$('.layer');
+  const items = [];
+  layers.forEach(sec => {
+    // keys keep the old "section:index" form for things so earlier saved spots still apply
+    sec.querySelectorAll(':scope > .thing').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:${i}` })));
+    sec.querySelectorAll(':scope > .tile').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:tile:${i}` })));
+    sec.querySelectorAll(':scope > .frag').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:frag:${i}` })));
+    sec.querySelectorAll(':scope > .egg-zone').forEach(el => items.push(Object.assign(el, { _key: `${sec.id}:egg` })));
+  });
+  items.forEach(el => el.classList.add('mov'));
+  // place an element by its centre, in % of the section it now lives in
+  function place(el, sec, x, y){
+    if (el.parentElement !== sec) sec.appendChild(el);
+    el.classList.add('placed');
+    el.style.left = x + '%'; el.style.top = y + '%';
+    if (el.classList.contains('thing')){ el.style.setProperty('--x', x + '%'); el.style.setProperty('--y', y + '%'); }
+  }
+  if (sb) sb.from('layout').select('key,x,y,sec').then(({ data }) => (data || []).forEach(r => {
+    const el = items.find(x => x._key === r.key); if (!el) return;
+    const sec = (r.sec && document.getElementById(r.sec)) || el.closest('.layer');
+    place(el, sec, r.x, r.y);
   }));
+
   const btn = document.createElement('button'); btn.className = 'editbtn'; btn.hidden = true;
   btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'EDIT'; document.body.appendChild(btn);
   let editing = false, mv = null, moved = false;
@@ -1031,32 +1050,37 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
   window.__setEdit = setEdit;
   btn.addEventListener('click', () => setEdit(!editing));
-  things.forEach(t => {
-    t.addEventListener('click', e => { if (editing || moved){ e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
-    t.addEventListener('pointerdown', e => {
+
+  const secAt = y => layers.find(l => { const r = l.getBoundingClientRect(); return y >= r.top && y < r.bottom; })
+    || (y < layers[0].getBoundingClientRect().top ? layers[0] : layers[layers.length - 1]);
+  items.forEach(el => {
+    el.addEventListener('click', e => { if (editing || moved){ e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+    el.addEventListener('pointerdown', e => {
       if (!editing || e.button !== 0) return;
-      e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch {}
-      mv = { t, sec: t.closest('.layer').getBoundingClientRect(), r: t.getBoundingClientRect(), ox: e.clientX, oy: e.clientY };
-      t.classList.add('moving');
+      e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch {}
+      const r = el.getBoundingClientRect();
+      mv = { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, ox: e.clientX, oy: e.clientY, sy: scrollY };
+      el.classList.add('moving');
     });
-    t.addEventListener('pointermove', e => {
-      if (!mv || mv.t !== t) return;
-      const cx = mv.r.left + mv.r.width / 2 + e.clientX - mv.ox, cy = mv.r.top + mv.r.height / 2 + e.clientY - mv.oy;
-      const x = Math.min(98, Math.max(2, (cx - mv.sec.left) / mv.sec.width * 100));
-      const y = Math.min(98, Math.max(2, (cy - mv.sec.top) / mv.sec.height * 100));
-      t.style.setProperty('--x', x.toFixed(2) + '%'); t.style.setProperty('--y', y.toFixed(2) + '%');
-      mv.x = x; mv.y = y;
+    el.addEventListener('pointermove', e => {
+      if (!mv || mv.el !== el) return;
+      const cx = mv.cx + e.clientX - mv.ox, cy = mv.cy + e.clientY - mv.oy + (mv.sy - scrollY);
+      const sec = secAt(cy), sr = sec.getBoundingClientRect();
+      const x = Math.min(99, Math.max(1, (cx - sr.left) / sr.width * 100));
+      const y = Math.min(100, Math.max(0, (cy - sr.top) / sr.height * 100));
+      place(el, sec, +x.toFixed(2), +y.toFixed(2));
+      Object.assign(mv, { x: +x.toFixed(2), y: +y.toFixed(2), sec: sec.id });
     });
     const drop = async () => {
-      if (!mv || mv.t !== t) return;
-      const { x, y } = mv; mv = null; t.classList.remove('moving');
+      if (!mv || mv.el !== el) return;
+      const { x, y, sec } = mv; mv = null; el.classList.remove('moving');
       if (x === undefined) return;
-      moved = true;
+      moved = true; setTimeout(() => moved = false, 0);
       if (!sb) return;
-      const { error } = await sb.from('layout').upsert({ key: t.dataset.key, x: +x.toFixed(2), y: +y.toFixed(2), updated_at: new Date().toISOString() });
+      const { error } = await sb.from('layout').upsert({ key: el._key, x, y, sec, updated_at: new Date().toISOString() });
       if (error) toast('위치를 저장하지 못했어요.');
     };
-    t.addEventListener('pointerup', drop); t.addEventListener('pointercancel', drop);
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
   });
 })();
 
