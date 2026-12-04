@@ -37,6 +37,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .thing.found::after{content:"✦";position:absolute;right:-12px;top:-12px;font-size:14px;color:var(--ink)}
 .dark .thing.found::after{color:var(--paper)}
 
+[data-t]::before{content:attr(data-t)}
 .frag{position:absolute;z-index:4;font-size:12px;line-height:1.5;max-width:min(230px,70vw)}
 .frag.box{background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
 .frag.serif{font-family:var(--font-text);font-size:15px}
@@ -264,13 +265,13 @@ input::placeholder,textarea::placeholder{color:#4b5190}
         <circle cx="70" cy="35" r="7" fill="#000" stroke="#8E97F2" stroke-width="2" stroke-dasharray="2 2"/><text x="50" y="62" fill="#F2EBD3">'28</text>
       </g>
     </svg>
-    <div class="rings-label">YEAR ◉ 2026</div>
+    <div class="rings-label" data-t="YEAR ◉ 2026" aria-hidden="true"></div>
   </nav>
 
 
-  <div class="frag mono wide" style="left:12%;top:24%">37.566535, 126.977969</div>
-  <div class="frag mono v wide" style="right:7%;top:36%">46.031296113456, 12.770405477883</div>
-  <button class="tile" id="scanGb" style="left:8%;top:58%" aria-label="방명록 쓰기"><canvas class="px scan" data-seed="3"></canvas><span>NEBULA SCAN 01</span></button>
+  <div class="frag mono wide" style="left:12%;top:24%" data-t="37.566535, 126.977969" aria-hidden="true"></div>
+  <div class="frag mono v wide" style="right:7%;top:36%" data-t="46.031296113456, 12.770405477883" aria-hidden="true"></div>
+  <button class="tile" id="scanGb" style="left:8%;top:58%" aria-label="방명록 쓰기"><canvas class="px scan" data-seed="3"></canvas><span data-t="NEBULA SCAN 01" aria-hidden="true"></span></button>
 
   <div class="egg-zone">
     <div class="bubble quiet" id="bubble" aria-live="polite">…</div>
@@ -284,11 +285,11 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <section class="layer dark" id="orbit" data-depth="DEPTH 0,384 KM" aria-label="궤도 쓰레기대">
   <canvas class="stars" data-tone="dark" data-seed="17"></canvas>
 
-  <div class="tile" style="right:8%;top:9%"><canvas class="px scan" data-seed="11"></canvas><span>SECTOR 7G</span></div>
-  <div class="tile wide" style="left:46%;top:62%"><canvas class="px scan" data-seed="41"></canvas><span>DUST / 0.003LY</span></div>
-  <div class="frag pix" style="left:54%;top:20%">PLEASE DON'T FEED THE SATELLITES</div>
-  <div class="frag mono wide" style="left:10%;top:90%">59.988682084286, 6.2643302117123</div>
-  <div class="frag mono v wide" style="right:4%;top:56%">78.651841147693, 16.401710223154</div>
+  <div class="tile" style="right:8%;top:9%"><canvas class="px scan" data-seed="11"></canvas><span data-t="SECTOR 7G" aria-hidden="true"></span></div>
+  <div class="tile wide" style="left:46%;top:62%"><canvas class="px scan" data-seed="41"></canvas><span data-t="DUST / 0.003LY" aria-hidden="true"></span></div>
+  <div class="frag pix" style="left:54%;top:20%" data-t="PLEASE DON'T FEED THE SATELLITES" aria-hidden="true"></div>
+  <div class="frag mono wide" style="left:10%;top:90%" data-t="59.988682084286, 6.2643302117123" aria-hidden="true"></div>
+  <div class="frag mono v wide" style="right:4%;top:56%" data-t="78.651841147693, 16.401710223154" aria-hidden="true"></div>
 
   <button class="thing" data-sprite="floppy" data-decoy="1997년에 버려진 플로피 디스크. 아무것도 안 들어 있어요." style="--x:30%;--y:38%" aria-label="떠다니는 물체"></button>
   <button class="thing" data-sprite="satellite" data-open="guestbook" style="--x:72%;--y:38%" aria-label="떠다니는 물체"></button>
@@ -303,10 +304,10 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <section class="layer dark" id="nebula" data-depth="DEPTH 41,900 KM" aria-label="성운">
   <canvas class="stars" data-tone="dark" data-seed="29" data-dense="1"></canvas>
 
-  <div class="tile" style="left:6%;top:14%"><canvas class="px scan" data-seed="57"></canvas><span>CLOUD FORMATION</span></div>
-  <div class="tile wide" style="right:30%;top:80%"><canvas class="px scan" data-seed="73"></canvas><span>SIGNAL NOISE 88Hz</span></div>
-  <div class="frag pix" style="left:8%;top:48%">LISTENING ... LISTENING ...</div>
-  <div class="frag mono v wide" style="left:3%;top:58%">54.214402088707, 8.7566950389761</div>
+  <div class="tile" style="left:6%;top:14%"><canvas class="px scan" data-seed="57"></canvas><span data-t="CLOUD FORMATION" aria-hidden="true"></span></div>
+  <div class="tile wide" style="right:30%;top:80%"><canvas class="px scan" data-seed="73"></canvas><span data-t="SIGNAL NOISE 88Hz" aria-hidden="true"></span></div>
+  <div class="frag pix" style="left:8%;top:48%" data-t="LISTENING ... LISTENING ..." aria-hidden="true"></div>
+  <div class="frag mono v wide" style="left:3%;top:58%" data-t="54.214402088707, 8.7566950389761" aria-hidden="true"></div>
 
   <button class="thing constellation" data-open="bucket" style="--x:60%;--y:36%" aria-label="흩어진 별들">
     <svg class="const-lines" viewBox="0 0 320 190" aria-hidden="true">
@@ -323,8 +324,8 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <!-- ===== LAYER 03 : ABYSS ===== -->
 <section class="layer dark" id="abyss" data-depth="DEPTH ??? KM" aria-label="심연">
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
-  <div class="frag pix" style="left:10%;top:93%">YOU HAVE REACHED THE BOTTOM (ALMOST)</div>
-  <div class="frag mono v wide" style="right:4%;top:50%">-20.182263553217, 150.45770983612</div>
+  <div class="frag pix" style="left:10%;top:93%" data-t="YOU HAVE REACHED THE BOTTOM (ALMOST)" aria-hidden="true"></div>
+  <div class="frag mono v wide" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
 
   <button class="thing" data-sprite="fountain" data-fountain="1" data-scale="5" style="--x:32%;--y:58%" aria-label="떠다니는 물체"></button>
   <button class="thing" data-sprite="bottle" data-open="diary" style="--x:76%;--y:46%" aria-label="떠다니는 물체"></button>
@@ -335,7 +336,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <footer class="end">
   <a class="up btn" href="#surface" style="display:inline-block" aria-label="맨 위로">▲</a>
   <div class="marquee" aria-hidden="true"><div>
-    <span>✦ WELCOME ✦</span><span>✦ UNDER CONSTRUCTION SINCE 2026 ✦</span><span>✦ BEST VIEWED WITH OPEN EYES ✦</span>
+    <span data-t="✦ WELCOME ✦"></span><span data-t="✦ UNDER CONSTRUCTION SINCE 2026 ✦"></span><span data-t="✦ BEST VIEWED WITH OPEN EYES ✦"></span>
   </div></div>
 </footer>
 
