@@ -63,6 +63,16 @@
 .pform textarea{background:transparent;border:0;border-bottom:1px solid #2a2f66;min-height:90px}
 .pform .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}
+/* bucket ink: drag on the page and the list writes itself along the path, once, and stays */
+#ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:3;pointer-events:none;overflow:hidden}
+#ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper)}
+#ink span.todo{color:#8E97F2}
+#ink span.new{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;scale:1.6}}
+body.stamping{user-select:none;-webkit-user-select:none}
+.inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
+.inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
+@media (prefers-reduced-motion:reduce){#ink span.new{animation:none}}
 .thumbs span{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);border:1px solid #2a2f66;padding:2px 6px}
 </style>
 </head>
@@ -86,6 +96,9 @@
   <ul class="list" id="list"></ul>
 </div>
 
+<div id="ink" aria-hidden="true"></div>
+<div class="inkbar" id="inkbar" hidden><span id="inkLeft"></span><button type="button" id="inkUndo" hidden>↶ UNDO</button></div>
+
 <div class="sheet" id="sheet" hidden>
   <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="dTitle"></article>
 </div>
@@ -104,7 +117,7 @@ async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
   const { data, error } = await sb.from('bucket_items').select('*').order('created_at');
   if (error){ $('#state').textContent = '불러오지 못했어요.'; return; }
-  items = data; render(); route();
+  items = data; items.forEach(i => { if (!Array.isArray(i.ink)) i.ink = []; }); render(); drawInk(); route();
 }
 
 /* ---------- constellation ---------- */
@@ -164,7 +177,7 @@ function drawItem(it, ps){
     <h1 class="quote" id="dTitle">${esc(it.title)}</h1>
     <span class="status ${it.done ? 'on' : ''}">${it.done ? '✦ DONE · ' + esc(day(it.done_at)) : '○ NOT YET'}</span>
     ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
-    ${a ? `<div class="adm"><button id="dToggle">${it.done ? '완료 취소' : '완료로 표시'}</button><button id="dDel">항목 삭제</button></div>` : ''}
+    ${a ? `<div class="adm"><button id="dToggle">${it.done ? '완료 취소' : '완료로 표시'}</button>${(it.ink || []).length ? '<button id="dInk">글자 지우기</button>' : ''}<button id="dDel">항목 삭제</button></div>` : ''}
     <section class="proofs">
       <h2>PROOF ${ps ? '· ' + ps.length : ''}</h2>
       ${!ps ? '<p class="hint">불러오는 중…</p>' : ps.length ? ps.map(p => `
@@ -185,6 +198,8 @@ function drawItem(it, ps){
   $('#dClose').onclick = closeSheet; $('#dClose').focus({ preventScroll: true });
   if (!a) return;
   $('#dToggle').onclick = () => setDone(it, !it.done);
+  if ($('#dInk')) $('#dInk').onclick = async () => { const prev = it.ink; it.ink = [];
+    if (!(await saveInk([it]))){ it.ink = prev; return; } drawInk(); drawItem(it, ps); toast('글자를 지웠어요.'); };
   $('#dDel').onclick = async () => { if (!confirm('이 항목과 인증을 모두 삭제할까요?')) return;
     const paths = (proofs[it.id] || []).flatMap(p => p.media.map(m => m.path));
     const { error } = await sb.from('bucket_items').delete().eq('id', it.id);
@@ -244,7 +259,96 @@ $('#add').onsubmit = async e => { e.preventDefault();
   if (error){ toast('추가하지 못했어요.'); return; }
   e.target.reset(); load(); };
 
-U.onMe(() => { render(); route(); });
+/* ---------- ink: drag anywhere on the page to write the list along the path ----------
+   each item is written once (no repeats), in the order it was added; letters stay where they landed.
+   positions are saved as [x from the page centre, y from the page top, angle] per letter. */
+const ink = $('#ink');
+const TEXT = it => it.title + '  ';
+const nextItem = () => items.find(it => it.ink.length < TEXT(it).length);
+const ctxM = document.createElement('canvas').getContext('2d'); ctxM.font = '18px "Gowun Batang", serif';
+const wid = ch => Math.max(ctxM.measureText(ch).width, 6) + 1;
+const mid = () => document.documentElement.clientWidth / 2;
+function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
+function letter(it, k, fresh){
+  const [x, y, a] = it.ink[k], sp = document.createElement('span');
+  sp.textContent = TEXT(it)[k]; sp.className = (it.done ? '' : 'todo') + (fresh ? ' new' : '');
+  sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`;
+  ink.appendChild(sp);
+}
+function drawInk(){
+  ink.innerHTML = ''; sizeInk();
+  items.forEach(it => it.ink.forEach((_, k) => letter(it, k, false)));
+  inkBar();
+}
+function inkBar(){
+  const a = admin(); $('#inkbar').hidden = !a; if (!a) return;
+  const left = items.filter(it => it.ink.length < TEXT(it).length).length;
+  $('#inkLeft').textContent = items.length ? (left ? `✎ ${left} LEFT` : '✦ ALL WRITTEN') : '';
+  $('#inkUndo').hidden = !strokes.length;
+}
+addEventListener('resize', drawInk); addEventListener('load', sizeInk);
+new ResizeObserver(sizeInk).observe(document.body);
+
+let dragging = false, px = 0, py = 0, carry = 0, stroke = null, pending = null, full = false;
+const strokes = [];                       // for undo: which items got letters in each drag
+function stamp(x, y, ang){
+  const it = nextItem();
+  if (!it){ if (!full){ full = true; toast('버킷리스트를 다 적었어요.'); } return null; }
+  it.ink.push([+(x - mid()).toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
+  stroke.set(it.id, (stroke.get(it.id) || 0) + 1);
+  letter(it, it.ink.length - 1, true);
+  return wid(TEXT(it)[it.ink.length - 1]);
+}
+async function saveInk(list){
+  for (const it of list){
+    const { error } = await sb.from('bucket_items').update({ ink: it.ink }).eq('id', it.id);
+    if (error){ toast('글자 위치를 저장하지 못했어요.'); return false; }
+  }
+  return true;
+}
+const blocked = t => t.closest('button,a,input,textarea,label,form,.st,.sheet,.inkbar,.toast,#acct');
+function begin(x, y, ang){
+  pending && clearTimeout(pending.timer); pending = null;
+  dragging = true; full = false; stroke = new Map(); document.body.classList.add('stamping');
+  px = x; py = y; carry = stamp(px, py, ang); if (carry == null) dragging = false;
+}
+addEventListener('pointerdown', e => {
+  if (!admin() || e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target) || !$('#sheet').hidden) return;
+  e.preventDefault();
+  const sx = e.pageX, sy = e.pageY;
+  pending = { sx, sy, timer: setTimeout(() => pending && begin(sx, sy, 0), 500) };
+});
+addEventListener('pointermove', e => {
+  if (pending){
+    const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
+    if (Math.hypot(dx, dy) < 10) return;
+    begin(pending.sx, pending.sy, Math.atan2(dy, dx));
+  }
+  if (!dragging) return;
+  let dx = e.pageX - px, dy = e.pageY - py, dist = Math.hypot(dx, dy);
+  if (!dist) return;
+  const ang = Math.atan2(dy, dx), ux = dx / dist, uy = dy / dist;
+  while (dist >= carry){
+    px += ux * carry; py += uy * carry; dist -= carry;
+    carry = stamp(px, py, ang); if (carry == null){ dragging = false; return; }
+  }
+  carry -= dist; px = e.pageX; py = e.pageY;
+});
+const endDrag = () => {
+  if (pending){ clearTimeout(pending.timer); pending = null; }
+  document.body.classList.remove('stamping'); dragging = false;
+  if (!stroke || !stroke.size){ stroke = null; return; }
+  const done = stroke; stroke = null; strokes.push(done); inkBar();
+  saveInk(items.filter(it => done.has(it.id)));
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
+$('#inkUndo').onclick = () => {
+  const last = strokes.pop(); if (!last) return;
+  last.forEach((n, id) => { const it = items.find(i => i.id === id); if (it) it.ink.splice(it.ink.length - n, n); });
+  drawInk(); saveInk(items.filter(it => last.has(it.id)));
+};
+
+U.onMe(() => { render(); drawInk(); route(); });
 load();
 })();
 </script>
