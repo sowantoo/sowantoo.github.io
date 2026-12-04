@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>welcome</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="page.css">
+<style>
+.search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.search input{flex:1 1 140px}
+.search select{flex:0 0 auto}
+.write-open{margin-bottom:24px}
+.editor{border:1px solid var(--ink-soft);padding:16px;margin-bottom:32px;display:grid;gap:12px}
+.editor .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.editor label.radio{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.editor input[type=text]{width:100%}
+.preview{font-family:var(--font-text);font-size:15px;line-height:1.8;white-space:pre-wrap;border-left:2px solid var(--ink-soft);padding:4px 12px;min-height:1.8em}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ph{display:grid;gap:6px}
+.ph canvas{width:100%;height:auto;display:block;background:#05051a;touch-action:none}
+.ph.partial canvas{cursor:crosshair}
+.ph .tools{display:flex;gap:12px;font-family:var(--font-pixel);font-size:11px;color:var(--ink-soft)}
+.ph .tools button{text-decoration:underline}
+.feed{display:grid;gap:40px}
+.entry{border-top:1px solid var(--ink-soft);padding-top:16px}
+.entry .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.entry h2{margin:8px 0 10px;font-family:var(--font-text);font-size:22px;font-weight:700}
+.entry .body{font-family:var(--font-text);font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .imgs{display:grid;gap:10px;margin-top:14px}
+.entry .imgs img{max-width:100%;display:block}
+.entry .tag{font-family:var(--font-pixel);font-size:10px;border:1px solid var(--ink-soft);padding:0 5px;margin-left:6px}
+.reacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.reacts button{border:1px solid #2a2f66;padding:3px 8px;font-size:14px;display:flex;gap:4px;align-items:center}
+.reacts button b{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-soft)}
+.reacts button:hover{border-color:var(--ink-soft)}
+.del{font-family:var(--font-pixel);font-size:11px;color:var(--ink-soft);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="./">← UNIVERSE</a>
+    <span id="acct"></span>
+  </header>
+  <header class="top"><h1>LOGBOOK</h1></header>
+
+  <form class="search" id="search" role="search">
+    <input id="qAuthor" placeholder="사람" aria-label="사람으로 검색">
+    <select id="qDow" aria-label="요일로 검색">
+      <option value="">요일</option><option value="1">월</option><option value="2">화</option><option value="3">수</option>
+      <option value="4">목</option><option value="5">금</option><option value="6">토</option><option value="0">일</option>
+    </select>
+    <input id="qTitle" placeholder="제목" aria-label="제목으로 검색">
+    <button class="btn">SEARCH</button>
+  </form>
+
+  <div class="write-open">
+    <button class="btn" id="openWriter" hidden>✦ 일기 쓰기</button>
+    <p class="hint" id="needLogin" hidden><a id="loginLink" href="./?login&back=diary.html">로그인</a>하면 일기를 쓸 수 있어요.</p>
+  </div>
+
+  <form class="editor" id="editor" hidden>
+    <input type="text" id="eTitle" maxlength="80" placeholder="제목" aria-label="제목" required>
+    <div class="row">
+      <label class="radio"><input type="radio" name="vis" value="public" checked> 전체 공개</label>
+      <label class="radio"><input type="radio" name="vis" value="partial"> 부분 공개</label>
+      <span class="hint" id="partialHint" hidden>글은 드래그해서 선택하면 가려지고, 사진은 위를 드래그하면 가려져요.</span>
+    </div>
+    <textarea id="eBody" maxlength="4000" placeholder="오늘의 일기" aria-label="내용"></textarea>
+    <div id="previewBox" hidden>
+      <p class="hint" style="margin-bottom:6px">다른 사람에게 보이는 모습 · <button type="button" class="del" id="clearHidden">가림 모두 지우기</button></p>
+      <div class="preview" id="preview"></div>
+    </div>
+    <div class="row"><label class="btn ghost" style="cursor:pointer">+ 사진<input type="file" id="ePhotos" accept="image/*" multiple hidden></label></div>
+    <div class="photos" id="ePhotoList"></div>
+    <div class="row"><button class="btn" id="eSubmit">WRITE ✦ 남기기</button><button type="button" class="btn ghost" id="eCancel">취소</button></div>
+    <p class="err" id="eErr" hidden></p>
+  </form>
+
+  <p class="hint" id="feedState">불러오는 중…</p>
+  <div class="feed" id="feed"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shared.js"></script>
+<script>
+(() => {
+const { sb, SB_URL, $, $$, esc, day, toast } = U;
+const EMOJI = ['❤️','😂','😢','✨','👀','🔥','🌙','🙏'];
+const cp = s => Array.from(s);                 // code points (matches Postgres char offsets)
+const toCp = (text, i) => Array.from(text.slice(0, i)).length;
+
+/* ---------- auth-dependent UI ---------- */
+U.onMe(me => {
+  $('#openWriter').hidden = !me; $('#needLogin').hidden = !!me;
+  if (!me) $('#editor').hidden = true;
+  load();
+});
+
+/* ---------- feed ---------- */
+let rows = [];
+const q = { p_author: null, p_dow: null, p_title: null };
+$('#search').onsubmit = e => { e.preventDefault();
+  q.p_author = $('#qAuthor').value.trim() || null;
+  q.p_dow = $('#qDow').value === '' ? null : +$('#qDow').value;
+  q.p_title = $('#qTitle').value.trim() || null;
+  load(); };
+async function load(){
+  if (!sb){ $('#feedState').textContent = '서버에 연결하지 못했어요.'; return; }
+  const { data, error } = await sb.rpc('diary_feed', q);
+  if (error){ $('#feedState').textContent = '일기를 불러오지 못했어요.'; return; }
+  rows = data; render();
+}
+function bodyHTML(r){
+  const chars = cp(r.body);
+  if (r.is_mine && r.visibility === 'partial' && r.hidden.length){
+    const mark = new Array(chars.length).fill(false);
+    r.hidden.forEach(([s, e]) => { for (let i = s; i < e && i < chars.length; i++) mark[i] = true; });
+    let out = '', run = null;
+    chars.forEach((c, i) => { if (mark[i] !== run){ if (run) out += '</span>'; if (mark[i]) out += '<span class="mine-hidden">'; run = mark[i]; } out += esc(c); });
+    if (run) out += '</span>';
+    return out;
+  }
+  return esc(r.body).replace(/█+/g, m => `<span class="redact">${m}</span>`);
+}
+function render(){
+  const me = U.me;
+  $('#feedState').textContent = rows.length ? '' : '아직 일기가 없어요.';
+  $('#feed').innerHTML = rows.map(r => `
+    <article class="entry" data-id="${r.id}">
+      <div class="meta"><span>${day(r.created_at)}</span><span>${esc(r.nickname)}${r.visibility === 'partial' ? '<span class="tag">PARTIAL</span>' : ''}</span></div>
+      <h2>${esc(r.title)}</h2>
+      ${r.body ? `<div class="body">${bodyHTML(r)}</div>` : ''}
+      ${r.photos.length ? `<div class="imgs">${r.photos.map((p, i) => `<img alt="" loading="lazy" data-i="${i}" src="${SB_URL}/storage/v1/object/public/diary-public/${p.public_path.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>` : ''}
+      <div class="reacts">${EMOJI.map(e => `<button data-react="${e}" aria-label="${e} 남기기">${e}<b>${r.reactions[e] || ''}</b></button>`).join('')}</div>
+      ${me && (r.is_mine || me.is_admin) ? `<p style="margin-top:10px"><button class="del" data-del="${r.id}">삭제</button></p>` : ''}
+    </article>`).join('');
+  // the author sees their own unredacted originals
+  rows.forEach(r => { if (!r.is_mine) return;
+    r.photos.forEach(async (p, i) => { if (!p.private_path) return;
+      const { data } = await sb.storage.from('diary-private').createSignedUrl(p.private_path, 3600);
+      const img = $(`.entry[data-id="${r.id}"] img[data-i="${i}"]`); if (data && img) img.src = data.signedUrl; }); });
+  $$('[data-react]').forEach(b => b.onclick = async () => {
+    const id = +b.closest('.entry').dataset.id, e = b.dataset.react;
+    const { data, error } = await sb.rpc('react_diary', { p_diary: id, p_emoji: e });
+    if (error){ toast('남기지 못했어요.'); return; }
+    const r = rows.find(x => x.id === id); r.reactions[e] = data; b.querySelector('b').textContent = data; });
+  $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
+    const r = rows.find(x => x.id === +b.dataset.del);
+    const { data, error } = await sb.rpc('delete_diary', { p_id: +b.dataset.del });
+    if (error || !data){ toast('삭제하지 못했어요.'); return; }
+    if (r && r.is_mine && r.photos.length){   // remove the author's own image files too
+      await sb.storage.from('diary-public').remove(r.photos.map(p => p.public_path));
+      const priv = r.photos.map(p => p.private_path).filter(Boolean);
+      if (priv.length) await sb.storage.from('diary-private').remove(priv);
+    }
+    load(); });
+}
+
+/* ---------- editor ---------- */
+const ed = $('#editor'), body = $('#eBody');
+let hidden = [], photos = [], lastText = '';
+const vis = () => ed.querySelector('input[name=vis]:checked').value;
+$('#openWriter').onclick = () => { ed.hidden = false; $('#openWriter').hidden = true; $('#eTitle').focus(); };
+$('#eCancel').onclick = () => { resetEditor(); };
+function resetEditor(){ ed.reset(); hidden = []; photos = []; lastText = ''; $('#ePhotoList').innerHTML = ''; ed.hidden = true; $('#openWriter').hidden = !U.me; syncVis(); }
+$$('input[name=vis]').forEach(r => r.onchange = syncVis);
+function syncVis(){ const p = vis() === 'partial'; $('#partialHint').hidden = !p; $('#previewBox').hidden = !p; photos.forEach(ph => { ph.el.classList.toggle('partial', p); drawPhoto(ph); }); renderPreview(); }
+
+// text: drag-select in the textarea to hide that part
+function addRange(s, e){
+  hidden.push([s, e]); hidden.sort((a, b) => a[0] - b[0]);
+  const m = []; hidden.forEach(r => { const l = m[m.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else m.push([...r]); });
+  hidden = m; renderPreview();
+}
+function captureSel(){
+  if (vis() !== 'partial') return;
+  const a = body.selectionStart, b = body.selectionEnd; if (b <= a) return;
+  addRange(toCp(body.value, a), toCp(body.value, b));
+  body.setSelectionRange(b, b);
+}
+body.addEventListener('mouseup', captureSel);
+body.addEventListener('keyup', e => { if (e.shiftKey) captureSel(); });
+body.addEventListener('input', () => { if (hidden.length && body.value !== lastText){ hidden = []; toast('글이 바뀌어서 가린 부분을 초기화했어요.'); } lastText = body.value; renderPreview(); });
+$('#clearHidden').onclick = () => { hidden = []; renderPreview(); };
+function renderPreview(){
+  const chars = cp(body.value), mark = new Array(chars.length).fill(false);
+  hidden.forEach(([s, e]) => { for (let i = s; i < e && i < chars.length; i++) mark[i] = true; });
+  $('#preview').innerHTML = chars.map((c, i) => mark[i] && c !== '\n' ? '<span class="redact">█</span>' : esc(c)).join('');
+}
+
+// photos: drag a rectangle over a photo to hide that area
+$('#ePhotos').onchange = async e => {
+  for (const f of e.target.files){
+    if (photos.length >= 6){ toast('사진은 6장까지 넣을 수 있어요.'); break; }
+    const img = await loadImg(f); const ph = { img, rects: [] };
+    const el = document.createElement('div'); el.className = 'ph' + (vis() === 'partial' ? ' partial' : '');
+    el.innerHTML = '<canvas></canvas><div class="tools"><button type="button" data-a="clear">가림 지우기</button><button type="button" data-a="rm">빼기</button></div>';
+    ph.el = el; ph.cv = el.querySelector('canvas');
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    ph.cv.width = Math.round(img.naturalWidth * k); ph.cv.height = Math.round(img.naturalHeight * k);
+    el.querySelector('[data-a=clear]').onclick = () => { ph.rects = []; drawPhoto(ph); };
+    el.querySelector('[data-a=rm]').onclick = () => { photos = photos.filter(x => x !== ph); el.remove(); };
+    bindRect(ph); photos.push(ph); $('#ePhotoList').appendChild(el); drawPhoto(ph);
+  }
+  e.target.value = '';
+};
+const loadImg = f => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+function drawPhoto(ph, temp){
+  const c = ph.cv.getContext('2d'); c.drawImage(ph.img, 0, 0, ph.cv.width, ph.cv.height);
+  if (vis() !== 'partial') return;
+  [...ph.rects, ...(temp ? [temp] : [])].forEach(([x, y, w, h]) => { c.fillStyle = '#000'; c.fillRect(x, y, w, h); c.strokeStyle = '#8E97F2'; c.lineWidth = Math.max(2, ph.cv.width / 300); c.strokeRect(x, y, w, h); });
+}
+function bindRect(ph){
+  let start = null;
+  const pt = e => { const r = ph.cv.getBoundingClientRect(); return [(e.clientX - r.left) * ph.cv.width / r.width, (e.clientY - r.top) * ph.cv.height / r.height]; };
+  const box = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+  ph.cv.addEventListener('pointerdown', e => { if (vis() !== 'partial') return; e.preventDefault(); ph.cv.setPointerCapture(e.pointerId); start = pt(e); });
+  ph.cv.addEventListener('pointermove', e => { if (start) drawPhoto(ph, box(start, pt(e))); });
+  ph.cv.addEventListener('pointerup', e => { if (!start) return; const b = box(start, pt(e)); start = null; if (b[2] > 4 && b[3] > 4) ph.rects.push(b); drawPhoto(ph); });
+}
+const toBlob = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
+function render2(ph, redacted){
+  const cv = document.createElement('canvas'); cv.width = ph.cv.width; cv.height = ph.cv.height;
+  const c = cv.getContext('2d'); c.drawImage(ph.img, 0, 0, cv.width, cv.height);
+  if (redacted){ c.fillStyle = '#000'; ph.rects.forEach(([x, y, w, h]) => c.fillRect(x, y, w, h)); }
+  return toBlob(cv);
+}
+
+ed.onsubmit = async e => { e.preventDefault();
+  const me = U.me, err = $('#eErr'); err.hidden = true; if (!me) return;
+  const title = $('#eTitle').value.trim(), text = body.value.trim() ? body.value : '';
+  if (!title){ err.textContent = '제목을 적어 주세요.'; err.hidden = false; return; }
+  if (!text && !photos.length){ err.textContent = '글이나 사진 중 하나는 있어야 해요.'; err.hidden = false; return; }
+  const partial = vis() === 'partial', btn = $('#eSubmit'); btn.disabled = true; btn.textContent = '올리는 중…';
+  try {
+    const { data: d, error } = await sb.from('diary').insert({ title, body: text, visibility: partial ? 'partial' : 'public', hidden: partial && text ? hidden : [] }).select('id').single();
+    if (error) throw error;
+    const rowsP = [];
+    for (let i = 0; i < photos.length; i++){
+      const ph = photos[i], name = `${me.id}/${crypto.randomUUID()}.jpg`, hide = partial && ph.rects.length;
+      const pub = await sb.storage.from('diary-public').upload(name, await render2(ph, hide), { contentType: 'image/jpeg' });
+      if (pub.error) throw pub.error;
+      let priv = null;
+      if (hide){ const r = await sb.storage.from('diary-private').upload(name, await render2(ph, false), { contentType: 'image/jpeg' }); if (r.error) throw r.error; priv = name; }
+      rowsP.push({ diary_id: d.id, public_path: name, private_path: priv, position: i });
+    }
+    if (rowsP.length){ const { error: pe } = await sb.from('diary_photos').insert(rowsP); if (pe) throw pe; }
+    resetEditor(); toast('일기를 남겼어요.'); load();
+  } catch (x) { err.textContent = '올리지 못했어요: ' + (x.message || x); err.hidden = false; }
+  btn.disabled = false; btn.textContent = 'WRITE ✦ 남기기';
+};
+
+if (!sb) load();
+})();
+</script>
+</body>
+</html>

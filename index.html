@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>소원의 우주</title><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>welcome</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
@@ -530,7 +530,10 @@ function renderFound(){
   $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
 }
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.dataset.decoy)));
-$$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; mark(b.dataset.open); open(b.dataset.open); if (b.dataset.open === 'guestbook') loadGB(); if (b.dataset.open === 'diary') loadDiary(); }));
+const PAGES = { diary: 'diary.html', memo: 'memo.html' };
+$$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
+  if (PAGES[k]){ setTimeout(() => location.href = PAGES[k], 350); return; }
+  opener = b; open(k); if (k === 'guestbook') loadGB(); }));
 $('[data-fountain]').addEventListener('click', e => {
   mark('fountain');
   if (water >= MAX){ toast('알이 이미 깨어났어요. 맨 위에서 새 알을 받을 수 있어요.'); return; }
@@ -586,7 +589,7 @@ async function loadMe(session){
 if (sb){
   sb.auth.getSession().then(({ data }) => loadMe(data.session));
   sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => loadMe(session), 0); });
-  loadGB(); loadDiary();
+  loadGB();
 }
 
 const views = {
@@ -702,7 +705,8 @@ const views = {
             if (!res.error && !res.data.session){ err.textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.'; err.hidden = false; return; }
           } else res = await sb.auth.signInWithPassword({ email, password });
           if (res.error){ err.textContent = res.error.message; err.hidden = false; return; }
-          toast('로그인했어요.'); close(); };
+          toast('로그인했어요.'); close();
+          const back = new URLSearchParams(location.search).get('back'); if (back === 'diary.html' || back === 'memo.html') location.href = back; };
       } }; }
 };
 const veil = $('#veil'); let opener = null;
@@ -802,6 +806,8 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
   clearTimeout(io.t); io.t = setTimeout(() => depthEl.classList.remove('on'), 2200);
 }), { threshold: .35 });
 $$('section[data-depth]').forEach(sec => io.observe(sec));
+
+if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); open('account'); }
 
 renderMeter(); renderFound();
 })();

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>welcome</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="page.css">
+<style>
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.add textarea{flex:1 1 260px;min-height:70px}
+.memos{columns:3 200px;column-gap:20px}
+.memo{break-inside:avoid;margin:0 0 20px;padding:14px 4px 10px;border-top:1px solid var(--ink-soft);font-family:var(--font-text);font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.memo small{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);white-space:normal}
+.del{font-family:var(--font-pixel);font-size:11px;color:var(--ink-soft);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="./">← UNIVERSE</a>
+    <span id="acct"></span>
+  </header>
+  <header class="top"><h1>MEMO</h1></header>
+
+  <form class="add" id="add" hidden>
+    <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
+    <div><button class="btn">PIN ✦</button></div>
+  </form>
+
+  <p class="hint" id="state">불러오는 중…</p>
+  <div class="memos" id="memos"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shared.js"></script>
+<script>
+(() => {
+const { sb, $, $$, esc, day, toast } = U;
+let rows = [];
+async function load(){
+  if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
+  const { data, error } = await sb.from('memo').select('id,body,created_at').order('created_at', { ascending: false });
+  if (error){ $('#state').textContent = '메모를 불러오지 못했어요.'; return; }
+  rows = data; render();
+}
+function render(){
+  const admin = U.me && U.me.is_admin;
+  $('#add').hidden = !admin;
+  $('#state').textContent = rows.length ? '' : '아직 메모가 없어요.';
+  $('#memos').innerHTML = rows.map(r => `<div class="memo">${esc(r.body)}<small><span>${day(r.created_at)}</span>${admin ? `<button class="del" data-del="${r.id}">삭제</button>` : ''}</small></div>`).join('');
+  $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 메모를 삭제할까요?')) return;
+    const { error } = await sb.from('memo').delete().eq('id', +b.dataset.del);
+    if (error) toast('삭제하지 못했어요.'); else load(); });
+}
+$('#add').onsubmit = async e => { e.preventDefault(); const v = $('#mBody').value.trim(); if (!v) return;
+  const { error } = await sb.from('memo').insert({ body: v });
+  if (error){ toast('저장하지 못했어요.'); return; }
+  $('#mBody').value = ''; load(); };
+U.onMe(render);
+load();
+})();
+</script>
+</body>
+</html>
