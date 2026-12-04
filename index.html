@@ -98,25 +98,26 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* ---------- LAYERS sizes ---------- */
 #orbit{min-height:1150px}
 #nebula{min-height:1150px}
-#abyss{min-height:1050px}
+#abyss{min-height:860px}
 .const-lines{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;pointer-events:none}
 .constellation:hover .const-lines,.constellation:focus-visible .const-lines,.constellation.found .const-lines{opacity:1}
 .constellation{width:min(320px,70vw);height:190px}
 
 /* ---------- END ---------- */
-.end{position:relative;color:var(--paper);text-align:center;padding-block:56px 0}
+.end{position:relative;color:var(--paper);text-align:center;padding-block:20px 0}
 .end h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(28px,6vw,64px)}
 .end p{margin:10px auto 0;font-family:var(--font-text);font-size:15px;max-width:40ch;padding-inline:16px}
 .end .up{margin-top:22px;font-family:var(--font-pixel);font-size:14px;color:var(--ink-soft);text-decoration:none;background:none;border:0;padding:0}
 .end .up:hover{color:var(--paper)}
-.marquee{margin-top:44px;height:32px;color:var(--ink-soft);overflow:hidden;display:flex;align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.marquee{margin-top:20px;height:32px;color:var(--ink-soft);overflow:hidden;display:flex;align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
 .marquee div{display:flex;gap:3rem;white-space:nowrap;font-family:var(--font-pixel);font-size:12px;letter-spacing:.06em;padding-left:100%}
 @media (prefers-reduced-motion:no-preference){.marquee div{animation:roll 40s linear infinite}}
 @media (prefers-reduced-motion:reduce){.marquee div{padding-left:16px}}
 @keyframes roll{to{transform:translateX(-100%)}}
 
 /* ---------- GUESTBOOK INK (drag to stamp) ---------- */
-#inkLayer{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none;overflow:visible}
+#inkLayer{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none;overflow:hidden}
+.trail{position:absolute;left:0;top:0;z-index:5;pointer-events:none;width:3px;height:3px}
 #inkLayer span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;color:var(--paper);white-space:pre;transform-origin:0 50%}
 body.stamping{user-select:none;-webkit-user-select:none}
 .depth{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);opacity:0;transition:opacity .5s;pointer-events:none}
@@ -315,7 +316,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <!-- ===== LAYER 03 : ABYSS ===== -->
 <section class="layer dark" id="abyss" data-depth="DEPTH ??? KM" aria-label="심연">
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
-  <div class="frag pix" style="left:10%;top:86%">YOU HAVE REACHED THE BOTTOM (ALMOST)</div>
+  <div class="frag pix" style="left:10%;top:93%">YOU HAVE REACHED THE BOTTOM (ALMOST)</div>
   <div class="frag mono v wide" style="right:4%;top:50%">-20.182263553217, 150.45770983612</div>
 
   <button class="thing" data-sprite="fountain" data-fountain="1" data-scale="5" style="--x:32%;--y:58%" aria-label="떠다니는 물체"></button>
@@ -828,8 +829,8 @@ window.__stampNext = (e) => { sentence = `${e.m} — ${e.n}   `; idx = 0; };
 const ctxM = document.createElement('canvas').getContext('2d');
 ctxM.font = '18px "Gowun Batang", serif';
 let dragging = false, px = 0, py = 0, carry = 0;
-function sizeInk(){ ink.style.height = document.documentElement.scrollHeight + 'px'; }
-addEventListener('resize', sizeInk); sizeInk();
+function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
+addEventListener('resize', sizeInk); addEventListener('load', sizeInk); sizeInk();
 function stamp(x, y, ang){
   if (!sentence || idx >= sentence.length) nextSentence();
   const ch = sentence[idx++];
@@ -839,7 +840,7 @@ function stamp(x, y, ang){
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
 const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast');
-/* a plain click does nothing: stamping starts only after dragging a bit, or after holding for 1s */
+/* an instant click does nothing (or picks a star as the cursor); a press of 0.1s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
   pending && clearTimeout(pending.timer); pending = null;
@@ -850,12 +851,12 @@ addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target)) return;
   e.preventDefault();
   const sx = e.pageX, sy = e.pageY;
-  pending = { sx, sy, timer: setTimeout(() => pending && beginStamp(sx, sy, 0), 1000) };
+  pending = { sx, sy, cx: e.clientX, cy: e.clientY, timer: setTimeout(() => pending && beginStamp(sx, sy, 0), 100) };
 });
 addEventListener('pointermove', e => {
   if (pending){
     const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
-    if (Math.hypot(dx, dy) < 14) return;
+    if (Math.hypot(dx, dy) < 6) return;
     beginStamp(pending.sx, pending.sy, Math.atan2(dy, dx));
   }
   if (!dragging) return;
@@ -868,8 +869,52 @@ addEventListener('pointermove', e => {
   }
   carry -= dist; px = e.pageX; py = e.pageY;
 });
-const endDrag = () => { if (pending){ clearTimeout(pending.timer); pending = null; } if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
+const endDrag = e => { if (pending){ clearTimeout(pending.timer); if (e && e.type === 'pointerup') pickStar(pending.cx, pending.cy); pending = null; } if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
+
+/* moving without pressing leaves a faint trail of pixel dust */
+let tx = -99, ty = -99;
+addEventListener('pointermove', e => {
+  if (reduce || e.pointerType !== 'mouse' || e.buttons || holding) return;
+  if (Math.hypot(e.pageX - tx, e.pageY - ty) < 16) return;
+  tx = e.pageX; ty = e.pageY;
+  const d = document.createElement('i'); d.className = 'trail';
+  const big = Math.random() < .25;
+  d.style.background = Math.random() < .5 ? PAPER : SOFT;
+  if (big){ d.style.width = d.style.height = '4px'; }
+  const ox = (Math.random() - .5) * 10, oy = (Math.random() - .5) * 10;
+  document.body.appendChild(d);
+  d.animate([
+    { transform: `translate(${tx + ox}px,${ty + oy}px)`, opacity: .9 },
+    { transform: `translate(${tx + ox + (Math.random() - .5) * 14}px,${ty + oy + 10 + Math.random() * 12}px)`, opacity: 0 }
+  ], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.3,1)' }).onfinish = () => d.remove();
+});
+
+/* clicking a star turns the cursor into that star; clicking it again restores the arrow */
+const curStyle = document.createElement('style'); document.head.appendChild(curStyle);
+let curKey = '';
+function starCursor(color, key){
+  if (curKey === key){ curKey = ''; curStyle.textContent = ''; try { localStorage.removeItem('starCursor'); } catch {} return; }
+  const u = 3, R = 3, n = (2*R + 1) * u, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const c = cv.getContext('2d'); c.fillStyle = color;
+  for (let i = -R; i <= R; i++){ c.fillRect((R + i) * u, R * u, u, u); c.fillRect(R * u, (R + i) * u, u, u); }
+  c.fillRect((R - 1) * u, (R - 1) * u, 3 * u, 3 * u);
+  const url = cv.toDataURL(), h = Math.floor(n / 2);
+  curStyle.textContent = `html,body,body *{cursor:url(${url}) ${h} ${h},auto!important}`;
+  curKey = key; try { localStorage.setItem('starCursor', JSON.stringify([color, key])); } catch {}
+}
+try { const v = JSON.parse(localStorage.getItem('starCursor') || 'null'); if (v) starCursor(v[0], v[1]); } catch {}
+function pickStar(x, y){
+  for (const f of fields){
+    const r = f.cv.getBoundingClientRect();
+    if (y < r.top || y > r.bottom) continue;
+    let best = null, bd = 14;
+    for (const s of f.stars){ const d = Math.hypot(r.left + s.x + 1 - x, r.top + s.y + 1 - y); if (d < bd){ bd = d; best = s; } }
+    if (best) starCursor(best.c, best.c);
+    return;
+  }
+}
+document.querySelectorAll('[data-sprite="sparkle"]').forEach(b => b.addEventListener('click', () => starCursor(PAPER, PAPER)));
 
 /* ---------- depth notice (bottom-right, brief) ---------- */
 const depthEl = $('#depth');
