@@ -82,7 +82,7 @@
 
   <div class="bar" id="bar">
     <button id="showAll" aria-pressed="true">ALL (<span id="allCount">0</span>)</button>
-    <button id="showMarked" aria-pressed="false" hidden>★ BOOKMARKS <span id="markCount">0</span></button>
+    <button id="showMarked" aria-pressed="false">★ BOOKMARKS <span id="markCount">0</span></button>
     <button id="showTags" aria-pressed="false"># TAGS <span id="tagCount">0</span></button>
   </div>
   <div class="tagrow" id="tagrow" hidden></div>
@@ -94,6 +94,14 @@
     <h2 id="savedTitle">★ BOOKMARKS</h2>
     <ul id="savedList"></ul>
   </section>
+</div>
+
+<div class="pop" id="needLogin" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="nlTitle">
+    <div class="row"><span>★ BOOKMARKS</span><button class="x" id="nlClose" aria-label="닫기">×</button></div>
+    <p id="nlTitle">북마크는 로그인하면 쓸 수 있어요.</p>
+    <div class="row"><span></span><span class="acts"><button type="button" id="nlNo">닫기</button><a class="btn" href="./?login&amp;back=memo.html" style="color:var(--paper);text-decoration:none">LOG IN</a></span></div>
+  </div>
 </div>
 
 <div class="pop" id="pop" hidden>
@@ -198,7 +206,6 @@ function render(){
   if (curTag && !tagsNow.some(([t]) => t === curTag)) curTag = null;
   if (view === 'tag' && !tagsNow.length) view = 'all';
   $('#add').hidden = !admin;
-  $('#showMarked').hidden = !U.me;
   $('#showAll').setAttribute('aria-pressed', view === 'all'); $('#showMarked').setAttribute('aria-pressed', view === 'marked'); $('#showTags').setAttribute('aria-pressed', view === 'tag');
   $('#markCount').textContent = marks.size; $('#allCount').textContent = memos.length; $('#tagCount').textContent = tagsNow.length;
   $('#showTags').hidden = !tagsNow.length;
@@ -285,7 +292,12 @@ async function delMemo(id){
 /* ---------- toolbar + admin form ---------- */
 const setView = v => { view = v; if (v !== 'tag') curTag = null; render(); };
 $('#showAll').onclick = () => setView('all');
-$('#showMarked').onclick = () => setView('marked');
+$('#showMarked').onclick = () => { if (U.me) return setView('marked');
+  $('#needLogin').hidden = false; $('#nlClose').focus(); };
+const closeNL = () => { $('#needLogin').hidden = true; $('#showMarked').focus(); };
+$('#nlClose').onclick = $('#nlNo').onclick = closeNL;
+$('#needLogin').addEventListener('click', e => { if (e.target.id === 'needLogin') closeNL(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#needLogin').hidden) closeNL(); });
 $('#showTags').onclick = () => setView('tag');
 const newTags = tagInput($('#mTags'), []);
 $('#add').onsubmit = async e => { e.preventDefault(); const v = $('#mBody').value.trim(); if (!v) return;
