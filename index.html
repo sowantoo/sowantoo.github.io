@@ -136,6 +136,26 @@ body.editing .mov:hover{outline-color:var(--paper)}
 body.editing .mov.moving{cursor:grabbing;outline-color:var(--paper);z-index:20}
 body.editing .mov *{pointer-events:none}
 .placed{right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)}
+.songsbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 124px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.songsbtn:hover{color:var(--paper)}
+body.editing [data-tk]{cursor:text}
+body.editing .mov[data-tk]{cursor:grab}
+body.editing .rings-label,body.editing .marquee{outline:1px dashed #4b5190;outline-offset:3px}
+body.editing .marquee{pointer-events:auto}
+.tedit{position:fixed;z-index:96;background:#000;border:1px solid #2a2f66;padding:14px;display:grid;gap:12px;width:min(300px,calc(100vw - 24px))}
+.tedit input[type=text]{font:inherit;font-family:var(--font-ui);font-size:14px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:6px 2px;width:100%}
+.tedit input[type=text]:focus{outline:none;border-bottom-color:var(--ink-soft)}
+.tedit .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tedit .sw button{width:20px;height:20px;border:1px solid #2a2f66}
+.tedit .sw button[aria-pressed="true"]{outline:1px solid var(--paper);outline-offset:2px}
+.tedit .sw input[type=color]{width:24px;height:22px;padding:0;border:0;background:none;cursor:pointer}
+.tedit .acts{display:flex;gap:16px;justify-content:flex-end;font-family:var(--font-pixel);font-size:11px}
+.tedit .acts button{color:var(--ink-soft)}.tedit .acts button:hover{color:var(--paper)}
+.songs{list-style:none;margin:0 0 18px;padding:0;display:grid}
+.songs li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #1c2050}
+.songs img{width:64px;height:36px;object-fit:cover;display:block;background:#05051a}
+.songs a{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.songs button{font-family:var(--font-mono);font-size:14px;color:#4b5190}.songs button:hover{color:#ff6b7a}
 .life{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .life.on{opacity:1}
 .life svg{width:100%;height:100%;display:block;overflow:visible}
@@ -803,10 +823,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) cl
 
 /* ---------- music (YouTube, plays only after a click) ---------- */
 /* 방문(새로고침)할 때마다 한 곡을 무작위로 고르고, 그 곡을 계속 반복 */
-const SONGS = ['k1BneeJTDcU','DC-cqWO_GM0','zQvjjABEaPk','wLL_R33pyv8','oDQXFNWuZj8','0HrruXyo04g','Esu__LAsA68','9vSfqR3Hyxc'];
+let SONGS = ['k1BneeJTDcU','DC-cqWO_GM0','zQvjjABEaPk','wLL_R33pyv8','oDQXFNWuZj8','0HrruXyo04g','Esu__LAsA68','9vSfqR3Hyxc'];
 let queue = SONGS.slice().sort(() => Math.random() - .5);
 let VIDEO = queue.shift();
 const mBtn = $('#music');
+/* the admin can change the list in edit mode; use the saved one if it arrives before the first song loads */
+function useSongs(list){
+  if (!Array.isArray(list) || !list.length) return;
+  SONGS = list;
+  if (!loadYT.done){ queue = SONGS.slice().sort(() => Math.random() - .5); VIDEO = queue.shift(); }
+}
+if (sb) sb.from('site_config').select('value').eq('key', 'songs').maybeSingle().then(({ data }) => data && useSongs(data.value));
 let yt = null, ytReady = false, wantPlay = false, playing = false;
 function setMusicUI(on){ playing = on; mBtn.setAttribute('aria-pressed', on); mBtn.textContent = on ? '♪ STOP' : '♪ PLAY'; }
 function loadYT(){
@@ -1030,6 +1057,16 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     sec.querySelectorAll(':scope > .egg-zone').forEach(el => items.push(Object.assign(el, { _key: `${sec.id}:egg` })));
   });
   items.forEach(el => el.classList.add('mov'));
+  // text that can be rewritten / recoloured: the scattered labels, tile captions, the year label, the banner
+  const texts = [];
+  items.forEach(el => {
+    if (el.classList.contains('frag')) texts.push(Object.assign(el, { _tkey: el._key, _tel: el }));
+    if (el.classList.contains('tile')){ const sp = el.querySelector('span[data-t]'); if (sp) texts.push(Object.assign(el, { _tkey: el._key, _tel: sp })); }
+  });
+  const rl = $('.rings-label'); if (rl) texts.push(Object.assign(rl, { _tkey: 'surface:rings-label', _tel: rl }));
+  $$('.marquee span[data-t]').forEach((sp, i) => texts.push(Object.assign(sp, { _tkey: `end:marquee:${i}`, _tel: sp })));
+  texts.forEach(el => el.dataset.tk = el._tkey);
+  const setText = (el, t, c) => { if (t != null && t !== '') el._tel.dataset.t = t; if (c) el._tel.style.color = c; };
   // place an element by its centre, in % of the section it now lives in
   function place(el, sec, x, y){
     if (el.parentElement !== sec) sec.appendChild(el);
@@ -1037,19 +1074,87 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     el.style.left = x + '%'; el.style.top = y + '%';
     if (el.classList.contains('thing')){ el.style.setProperty('--x', x + '%'); el.style.setProperty('--y', y + '%'); }
   }
-  if (sb) sb.from('layout').select('key,x,y,sec').then(({ data }) => (data || []).forEach(r => {
-    const el = items.find(x => x._key === r.key); if (!el) return;
-    const sec = (r.sec && document.getElementById(r.sec)) || el.closest('.layer');
-    place(el, sec, r.x, r.y);
+  if (sb) sb.from('layout').select('key,x,y,sec,text,color').then(({ data }) => (data || []).forEach(r => {
+    const el = items.find(x => x._key === r.key);
+    if (el && r.x != null && r.y != null) place(el, (r.sec && document.getElementById(r.sec)) || el.closest('.layer'), r.x, r.y);
+    const te = texts.find(x => x._tkey === r.key);
+    if (te) setText(te, r.text, r.color);
   }));
 
   const btn = document.createElement('button'); btn.className = 'editbtn'; btn.hidden = true;
   btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'EDIT'; document.body.appendChild(btn);
   let editing = false, mv = null, moved = false;
-  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; if (v) toast('물체를 끌어서 옮겨요. 놓으면 저장돼요.'); }
+  const sbtn = document.createElement('button'); sbtn.className = 'songsbtn'; sbtn.hidden = true; sbtn.textContent = '♪ SONGS';
+  document.body.appendChild(sbtn);
+  sbtn.addEventListener('click', () => { opener = sbtn; draft = null; open('songs'); });
+  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; if (!v) closeT();
+    if (v) toast('끌면 옮겨지고, 글자는 더블클릭하면 고칠 수 있어요.'); }
   window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
   window.__setEdit = setEdit;
   btn.addEventListener('click', () => setEdit(!editing));
+
+  /* ---- text + colour panel ---- */
+  const SW = ['#F2EBD3', '#D3D3F0', '#8E97F2', '#2130E6', '#ffd36b', '#ff6b7a', '#7ee0b5'];
+  let panel = null;
+  function closeT(){ if (panel){ panel.remove(); panel = null; } }
+  function openT(el){
+    closeT();
+    const cur = el._tel.dataset.t || '', curC = el._tel.style.color ? rgbHex(getComputedStyle(el._tel).color) : '';
+    let pick = curC;
+    panel = document.createElement('div'); panel.className = 'tedit'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '글자 고치기');
+    panel.innerHTML = `<input type="text" maxlength="200" value="${esc(cur)}" aria-label="글자">
+      <div class="sw">${SW.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${pick === c.toLowerCase()}"></button>`).join('')}
+        <input type="color" value="${pick || '#f2ebd3'}" aria-label="다른 색"><button type="button" data-c="" style="background:transparent" aria-label="기본 색">×</button></div>
+      <div class="acts"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div>`;
+    document.body.appendChild(panel);
+    const r = el._tel.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    panel.style.left = Math.max(12, Math.min(innerWidth - pr.width - 12, r.left)) + 'px';
+    panel.style.top = (r.bottom + pr.height + 16 < innerHeight ? r.bottom + 10 : Math.max(12, r.top - pr.height - 10)) + 'px';
+    const inp = panel.querySelector('input[type=text]'); inp.focus(); inp.select();
+    const preview = () => { el._tel.dataset.t = inp.value || cur; el._tel.style.color = pick || ''; };
+    inp.oninput = preview;
+    panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { pick = b.dataset.c; panel.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); preview(); });
+    panel.querySelector('input[type=color]').oninput = e => { pick = e.target.value; panel.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', false)); preview(); };
+    const cancel = () => { el._tel.dataset.t = cur; el._tel.style.color = curC; closeT(); };
+    panel.querySelector('[data-a=x]').onclick = cancel;
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } if (e.key === 'Enter' && e.target === inp) save(); });
+    const save = async () => {
+      const t = inp.value.trim() || cur; el._tel.dataset.t = t; el._tel.style.color = pick || '';
+      closeT();
+      if (!sb) return;
+      const { error } = await sb.from('layout').upsert({ key: el._tkey, text: t, color: pick || null, updated_at: new Date().toISOString() });
+      error ? toast('글자를 저장하지 못했어요.') : toast('저장했어요.');
+    };
+    panel.querySelector('[data-a=ok]').onclick = save;
+  }
+  function rgbHex(c){ const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : ''; }
+  texts.forEach(el => el.addEventListener('dblclick', e => { if (!editing) return; e.preventDefault(); e.stopPropagation(); openT(el); }));
+  addEventListener('pointerdown', e => { if (panel && !panel.contains(e.target)) closeT(); }, true);
+
+  /* ---- songs list ---- */
+  const ytId = v => { v = v.trim(); const m = v.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : null); };
+  let draft = null;
+  views.songs = () => {
+    draft = draft || SONGS.slice();
+    return { title: 'SONGS', html: `
+      <p class="eyebrow"><span>방문할 때마다 이 중 한 곡이 무작위로 반복돼요</span><em>${draft.length} SONGS</em></p>
+      <ul class="songs">${draft.map((id, i) => `<li><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">youtu.be/${id} ↗</a><button data-rm="${i}" aria-label="빼기">×</button></li>`).join('') || '<li class="hint">곡이 없어요.</li>'}</ul>
+      <form class="gb-form" id="songAdd"><label>유튜브 링크<input id="songUrl" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+        <div class="actions"><button class="btn" type="submit">+ 추가</button><button class="btn" type="button" id="songSave">저장</button><button class="link" type="button" id="songReset">되돌리기</button></div>
+        <p class="err" id="songErr" hidden></p></form>`,
+      bind(){
+        $$('[data-rm]').forEach(b => b.onclick = () => { draft.splice(+b.dataset.rm, 1); open('songs', true); });
+        $('#songAdd').onsubmit = e => { e.preventDefault(); const id = ytId($('#songUrl').value);
+          if (!id){ $('#songErr').textContent = '유튜브 링크를 알아보지 못했어요.'; $('#songErr').hidden = false; return; }
+          if (!draft.includes(id)) draft.push(id); open('songs', true); $('#songUrl').focus(); };
+        $('#songReset').onclick = () => { draft = SONGS.slice(); open('songs', true); };
+        $('#songSave').onclick = async () => {
+          if (!draft.length){ $('#songErr').textContent = '한 곡은 있어야 해요.'; $('#songErr').hidden = false; return; }
+          const { error } = sb ? await sb.from('site_config').upsert({ key: 'songs', value: draft, updated_at: new Date().toISOString() }) : { error: 1 };
+          if (error){ $('#songErr').textContent = '저장하지 못했어요.'; $('#songErr').hidden = false; return; }
+          SONGS = draft.slice(); toast('노래 목록을 저장했어요. 다음 방문부터 적용돼요.'); };
+      } };
+  };
 
   const secAt = y => layers.find(l => { const r = l.getBoundingClientRect(); return y >= r.top && y < r.bottom; })
     || (y < layers[0].getBoundingClientRect().top ? layers[0] : layers[layers.length - 1]);
