@@ -10,34 +10,91 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
-.search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.search input{flex:1 1 140px}
-.search select{flex:0 0 auto}
-.write-open{margin-bottom:24px}
-.editor{border:1px solid var(--ink-soft);padding:16px;margin-bottom:32px;display:grid;gap:12px}
-.editor .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-.editor label.radio{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
-.editor input[type=text]{width:100%}
-.preview{font-family:var(--font-text);font-size:15px;line-height:1.8;white-space:pre-wrap;border-left:2px solid var(--ink-soft);padding:4px 12px;min-height:1.8em}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.head{align-items:center}
+.search{display:flex;gap:22px;align-items:center}
+.q{display:flex;align-items:center;gap:8px;color:#4b5190;border-bottom:1px solid #2a2f66;padding:2px 0;transition:border-color .2s,color .2s}
+.q:focus-within{color:var(--paper);border-bottom-color:var(--ink-soft)}
+.q svg{flex:none;shape-rendering:crispEdges}
+.q input{width:120px;border:0;padding:4px 0;font-family:var(--font-ui);font-size:13px;transition:width .3s ease}
+.q input:focus{width:170px}
+.q input::-webkit-search-cancel-button{-webkit-appearance:none}
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;gap:8px;font-family:var(--font-ui);font-size:13px;color:#4b5190;border-bottom:1px solid #2a2f66;padding:6px 0 5px;min-width:52px;justify-content:space-between}
+.dd-btn.set{color:var(--paper)}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{color:var(--paper);border-bottom-color:var(--ink-soft)}
+.dd-btn i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;transition:transform .2s}
+.dd-btn[aria-expanded="true"] i{transform:rotate(180deg)}
+.dd-list{position:absolute;z-index:20;right:0;top:calc(100% + 6px);margin:0;padding:4px 0;list-style:none;background:#000;border:1px solid #2a2f66;min-width:72px;animation:ddin .15s ease;outline:none}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}}
+.dd-list li{font-family:var(--font-ui);font-size:13px;padding:6px 14px;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.dd-list li:hover,.dd-list li.act{background:#0b0d26;color:var(--paper)}
+.dd-list li[aria-selected="true"]{color:var(--paper)}
+.dd-list li[aria-selected="true"]::before{content:"✦ ";font-size:9px}
+@media (max-width:560px){.search{width:100%;justify-content:space-between}.q input,.q input:focus{width:100%}.q{flex:1}}
+.write-open{margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.write-open .count{font-family:var(--font-mono);font-size:11px;color:#4b5190}
+.editor{border-top:1px solid #2a2f66;border-bottom:1px solid #2a2f66;padding:22px 0;margin-bottom:40px;display:grid;gap:18px}
+.editor .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.editor input[type=text]{width:100%;font-size:20px}
+.seg{display:flex;gap:16px}
+.seg label{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#4b5190;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){color:var(--paper);text-decoration:underline;text-underline-offset:5px}
+.seg label:has(input:focus-visible){outline:2px dashed var(--ink-soft);outline-offset:3px}
+.preview{font-family:var(--font-text);font-size:15px;line-height:1.8;white-space:pre-wrap;border-left:1px solid #2a2f66;padding:4px 14px;min-height:1.8em}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .ph{display:grid;gap:6px}
 .ph canvas{width:100%;height:auto;display:block;background:#05051a;touch-action:none}
 .ph.partial canvas{cursor:crosshair}
-.ph .tools{display:flex;gap:12px;font-family:var(--font-pixel);font-size:11px;color:var(--ink-soft)}
-.ph .tools button{text-decoration:underline}
-.feed{display:grid;gap:40px}
-.entry{border-top:1px solid var(--ink-soft);padding-top:16px}
-.entry .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
-.entry h2{margin:8px 0 10px;font-family:var(--font-text);font-size:22px;font-weight:700}
-.entry .body{font-family:var(--font-text);font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
-.entry .imgs{display:grid;gap:10px;margin-top:14px}
-.entry .imgs img{max-width:100%;display:block}
-.entry .tag{font-family:var(--font-pixel);font-size:10px;border:1px solid var(--ink-soft);padding:0 5px;margin-left:6px}
-.reacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.reacts button{border:1px solid #2a2f66;padding:3px 8px;font-size:14px;display:flex;gap:4px;align-items:center}
-.reacts button b{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-soft)}
-.reacts button:hover{border-color:var(--ink-soft)}
-.del{font-family:var(--font-pixel);font-size:11px;color:var(--ink-soft);text-decoration:underline}
+.ph .tools{display:flex;gap:14px;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.ph .tools button:hover{color:var(--paper)}
+.tlink{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.tlink:hover{color:var(--paper)}
+
+/* list: one quiet line per entry */
+.list{list-style:none;margin:0;padding:0}
+.list a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:16px 2px;border-bottom:1px solid #12153a;text-decoration:none;transition:background .2s}
+.list li:first-child a{border-top:1px solid #12153a}
+.list a:hover{background:#05061a}
+.list a:hover .t{text-decoration:underline;text-decoration-color:#4b5190;text-underline-offset:5px}
+.list time{font-family:var(--font-mono);font-size:12px;color:#4b5190}
+.list .t{font-family:var(--font-text);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .who{font-family:var(--font-ui);font-size:12px;color:var(--ink-soft);white-space:nowrap}
+@media (max-width:560px){
+  .list a{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .list time{grid-column:1 / -1}
+}
+
+/* reader */
+.reader{position:fixed;inset:0;z-index:80;background:#000;overflow:auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px));animation:rin .35s ease}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}}
+.reader article{max-width:640px;margin:0 auto}
+.reader .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.reader .back{font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft)}
+.reader .back:hover{color:var(--paper)}
+.reader .meta{font-family:var(--font-mono);font-size:12px;color:#4b5190;display:flex;gap:10px;flex-wrap:wrap}
+.reader .meta b{font-family:var(--font-ui);font-weight:400;color:var(--ink-soft)}
+.reader h2{margin:10px 0 30px;font-family:var(--font-text);font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.reader .body{font-family:var(--font-text);font-size:17px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.reader .imgs{display:grid;gap:14px;margin-top:28px}
+.reader .imgs img{max-width:100%;display:block}
+.reader .foot{margin-top:56px;padding-top:18px;border-top:1px solid #12153a;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+@media (prefers-reduced-motion:reduce){.reader{animation:none}}
+
+/* reactions: only what people left, plus a quiet + */
+.reacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rc{display:inline-flex;gap:6px;align-items:center;height:30px;padding:0 10px;background:#090b22;font-size:15px;line-height:1;transition:background .15s}
+.rc b{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-soft)}
+.rc:hover{background:#141838}
+.rc.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.18)}}
+.add{width:30px;height:30px;color:#4b5190;font-size:16px;line-height:1;border:1px dashed #2a2f66}
+.add:hover,.add[aria-expanded="true"]{color:var(--paper);border-color:var(--ink-soft)}
+.picker{display:flex;gap:2px;padding:0 4px;animation:rin .2s ease}
+.picker button{width:30px;height:30px;font-size:17px;line-height:1;transition:transform .12s}
+.picker button:hover{transform:translateY(-3px)}
+.del{font-family:var(--font-mono);font-size:11px;color:#4b5190;white-space:nowrap}
+.del:hover{color:#ff6b7a}
 </style>
 </head>
 <body>
@@ -46,44 +103,46 @@
     <a class="home" href="./">← UNIVERSE</a>
     <span id="acct"></span>
   </header>
-  <header class="top"><h1>LOGBOOK</h1></header>
-
-  <form class="search" id="search" role="search">
-    <input id="qAuthor" placeholder="사람" aria-label="사람으로 검색">
-    <select id="qDow" aria-label="요일로 검색">
-      <option value="">요일</option><option value="1">월</option><option value="2">화</option><option value="3">수</option>
-      <option value="4">목</option><option value="5">금</option><option value="6">토</option><option value="0">일</option>
-    </select>
-    <input id="qTitle" placeholder="제목" aria-label="제목으로 검색">
-    <button class="btn">SEARCH</button>
-  </form>
+  <header class="top head">
+    <h1>LOGBOOK</h1>
+    <form class="search" id="search" role="search" onsubmit="return false">
+      <label class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1h6v1H1zM0 2h1v4H0zM7 2h1v4H7zM1 6h6v1H1zM7 7h1v1H7zM8 8h1v1H8zM9 9h1v1H9zM10 10h1v1h-1z" fill="currentColor"/></svg><input id="q" type="search" placeholder="" aria-label="제목이나 사람으로 검색" autocomplete="off"></label>
+      <div class="dd" id="dow">
+        <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="요일 고르기"><span>요일</span><i aria-hidden="true"></i></button>
+        <ul class="dd-list" role="listbox" tabindex="-1" hidden>
+          <li role="option" data-v="" aria-selected="true">전체</li><li role="option" data-v="1">월</li><li role="option" data-v="2">화</li><li role="option" data-v="3">수</li><li role="option" data-v="4">목</li><li role="option" data-v="5">금</li><li role="option" data-v="6">토</li><li role="option" data-v="0">일</li>
+        </ul>
+      </div>
+    </form>
+  </header>
 
   <div class="write-open">
     <button class="btn" id="openWriter" hidden>✦ 일기 쓰기</button>
     <p class="hint" id="needLogin" hidden><a id="loginLink" href="./?login&back=diary.html">로그인</a>하면 일기를 쓸 수 있어요.</p>
+    <span class="count" id="count"></span>
   </div>
 
   <form class="editor" id="editor" hidden>
     <input type="text" id="eTitle" maxlength="80" placeholder="제목" aria-label="제목" required>
     <div class="row">
-      <label class="radio"><input type="radio" name="vis" value="public" checked> 전체 공개</label>
-      <label class="radio"><input type="radio" name="vis" value="partial"> 부분 공개</label>
+      <div class="seg"><label><input type="radio" name="vis" value="public" checked>PUBLIC</label><label><input type="radio" name="vis" value="partial">PARTIAL</label></div>
       <span class="hint" id="partialHint" hidden>글은 드래그해서 선택하면 가려지고, 사진은 위를 드래그하면 가려져요.</span>
     </div>
     <textarea id="eBody" maxlength="4000" placeholder="오늘의 일기" aria-label="내용"></textarea>
     <div id="previewBox" hidden>
-      <p class="hint" style="margin-bottom:6px">다른 사람에게 보이는 모습 · <button type="button" class="del" id="clearHidden">가림 모두 지우기</button></p>
+      <p class="hint" style="margin-bottom:8px">다른 사람에게 보이는 모습 · <button type="button" class="tlink" id="clearHidden">가림 모두 지우기</button></p>
       <div class="preview" id="preview"></div>
     </div>
-    <div class="row"><label class="btn ghost" style="cursor:pointer">+ 사진<input type="file" id="ePhotos" accept="image/*" multiple hidden></label></div>
+    <div class="row"><label class="tlink" style="cursor:pointer">+ 사진 추가<input type="file" id="ePhotos" accept="image/*" multiple hidden></label></div>
     <div class="photos" id="ePhotoList"></div>
-    <div class="row"><button class="btn" id="eSubmit">WRITE ✦ 남기기</button><button type="button" class="btn ghost" id="eCancel">취소</button></div>
+    <div class="row"><button class="btn" id="eSubmit">WRITE ✦</button><button type="button" class="tlink" id="eCancel">취소</button></div>
     <p class="err" id="eErr" hidden></p>
   </form>
 
   <p class="hint" id="feedState">불러오는 중…</p>
-  <div class="feed" id="feed"></div>
+  <ul class="list" id="feed"></ul>
 </div>
+<div class="reader" id="reader" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shared.js"></script>
@@ -104,16 +163,38 @@ U.onMe(me => {
 /* ---------- feed ---------- */
 let rows = [];
 const q = { p_author: null, p_dow: null, p_title: null };
-$('#search').onsubmit = e => { e.preventDefault();
-  q.p_author = $('#qAuthor').value.trim() || null;
-  q.p_dow = $('#qDow').value === '' ? null : +$('#qDow').value;
-  q.p_title = $('#qTitle').value.trim() || null;
-  load(); };
+let text = '', all = [];
+$('#q').addEventListener('input', e => { text = e.target.value.trim().toLowerCase(); applyText(); });
+function applyText(){ rows = text ? all.filter(r => r.title.toLowerCase().includes(text) || r.nickname.toLowerCase().includes(text)) : all; render(); }
+
+/* weekday dropdown */
+(function(){
+  const dd = $('#dow'), btn = dd.querySelector('.dd-btn'), list = dd.querySelector('.dd-list'), opts = [...list.children];
+  let act = 0;
+  const setAct = i => { act = (i + opts.length) % opts.length; opts.forEach((o, j) => o.classList.toggle('act', j === act)); };
+  const show = v => { list.hidden = !v; btn.setAttribute('aria-expanded', v); if (v){ setAct(opts.findIndex(o => o.getAttribute('aria-selected') === 'true')); list.focus(); } };
+  const pick = o => {
+    opts.forEach(x => x.setAttribute('aria-selected', x === o));
+    btn.querySelector('span').textContent = o.dataset.v === '' ? '요일' : o.textContent;
+    btn.classList.toggle('set', o.dataset.v !== '');
+    q.p_dow = o.dataset.v === '' ? null : +o.dataset.v;
+    show(false); btn.focus(); load();
+  };
+  btn.onclick = () => show(list.hidden);
+  opts.forEach(o => o.onclick = () => pick(o));
+  list.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); setAct(act + 1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); setAct(act - 1); }
+    else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(opts[act]); }
+    else if (e.key === 'Escape' || e.key === 'Tab'){ e.stopPropagation(); show(false); btn.focus(); }
+  });
+  document.addEventListener('pointerdown', e => { if (!dd.contains(e.target)) show(false); });
+})();
 async function load(){
   if (!sb){ $('#feedState').textContent = '서버에 연결하지 못했어요.'; return; }
   const { data, error } = await sb.rpc('diary_feed', q);
   if (error){ $('#feedState').textContent = '일기를 불러오지 못했어요.'; return; }
-  rows = data; render();
+  all = data; applyText();
 }
 function bodyHTML(r){
   const chars = cp(r.body);
@@ -128,37 +209,70 @@ function bodyHTML(r){
   return esc(r.body).replace(/█+/g, m => `<span class="redact">${m}</span>`);
 }
 function render(){
-  const me = U.me;
-  $('#feedState').textContent = rows.length ? '' : '아직 일기가 없어요.';
+  $('#feedState').textContent = rows.length ? '' : (text || q.p_dow !== null ? '찾는 일기가 없어요.' : '아직 일기가 없어요.');
+  $('#count').textContent = rows.length ? `${rows.length} ENTRIES` : '';
   $('#feed').innerHTML = rows.map(r => `
-    <article class="entry" data-id="${r.id}">
-      <div class="meta"><span>${day(r.created_at)}</span><span>${esc(r.nickname)}${r.visibility === 'partial' ? '<span class="tag">PARTIAL</span>' : ''}</span></div>
-      <h2>${esc(r.title)}</h2>
-      ${r.body ? `<div class="body">${bodyHTML(r)}</div>` : ''}
-      ${r.photos.length ? `<div class="imgs">${r.photos.map((p, i) => `<img alt="" loading="lazy" data-i="${i}" src="${SB_URL}/storage/v1/object/public/diary-public/${p.public_path.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>` : ''}
-      <div class="reacts">${EMOJI.map(e => `<button data-react="${e}" aria-label="${e} 남기기">${e}<b>${r.reactions[e] || ''}</b></button>`).join('')}</div>
-      ${me && (r.is_mine || me.is_admin) ? `<p style="margin-top:10px"><button class="del" data-del="${r.id}">삭제</button></p>` : ''}
-    </article>`).join('');
+    <li><a href="#d-${r.id}"><time>${day(r.created_at)}</time><span class="t">${esc(r.title)}</span><span class="who">${esc(r.nickname)}</span></a></li>`).join('');
+  route();
+}
+
+/* ---------- reader ---------- */
+const reader = $('#reader');
+let lastScroll = 0;
+function route(){
+  const m = location.hash.match(/^#d-(\d+)$/), r = m && rows.find(x => x.id === +m[1]);
+  if (!r){ if (!reader.hidden){ reader.hidden = true; document.body.style.overflow = ''; scrollTo(0, lastScroll); } return; }
+  if (reader.hidden) lastScroll = scrollY;
+  openEntry(r);
+}
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !reader.hidden) closeEntry(); });
+function closeEntry(){ history.length > 1 && /^#d-/.test(location.hash) ? history.back() : (location.hash = ''); }
+function reactsHTML(r){
+  const left = EMOJI.filter(e => r.reactions[e]).concat(Object.keys(r.reactions).filter(e => !EMOJI.includes(e) && r.reactions[e]));
+  return left.map(e => `<button class="rc" data-react="${e}" aria-label="${e} 하나 더">${e}<b>${r.reactions[e]}</b></button>`).join('') +
+    `<button class="add" aria-expanded="false" aria-label="이모티콘 남기기">+</button><span class="picker" hidden>${EMOJI.map(e => `<button data-react="${e}" aria-label="${e}">${e}</button>`).join('')}</span>`;
+}
+function openEntry(r){
+  const me = U.me;
+  reader.innerHTML = `<article>
+    <div class="bar"><button class="back" id="rBack">← LIST</button></div>
+    <div class="meta"><span>${day(r.created_at)}</span><b>${esc(r.nickname)}</b></div>
+    <h2>${esc(r.title)}</h2>
+    ${r.body ? `<div class="body">${bodyHTML(r)}</div>` : ''}
+    ${r.photos.length ? `<div class="imgs">${r.photos.map((p, i) => `<img alt="" loading="lazy" data-i="${i}" src="${SB_URL}/storage/v1/object/public/diary-public/${p.public_path.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>` : ''}
+    <div class="foot"><div class="reacts" id="rReacts">${reactsHTML(r)}</div>
+      ${me && (r.is_mine || me.is_admin) ? `<button class="del" id="rDel">삭제</button>` : ''}</div>
+  </article>`;
+  reader.hidden = false; document.body.style.overflow = 'hidden'; reader.scrollTop = 0;
+  $('#rBack').onclick = closeEntry; $('#rBack').focus({ preventScroll: true });
   // the author sees their own unredacted originals
-  rows.forEach(r => { if (!r.is_mine) return;
-    r.photos.forEach(async (p, i) => { if (!p.private_path) return;
-      const { data } = await sb.storage.from('diary-private').createSignedUrl(p.private_path, 3600);
-      const img = $(`.entry[data-id="${r.id}"] img[data-i="${i}"]`); if (data && img) img.src = data.signedUrl; }); });
-  $$('[data-react]').forEach(b => b.onclick = async () => {
-    const id = +b.closest('.entry').dataset.id, e = b.dataset.react;
-    const { data, error } = await sb.rpc('react_diary', { p_diary: id, p_emoji: e });
-    if (error){ toast('남기지 못했어요.'); return; }
-    const r = rows.find(x => x.id === id); r.reactions[e] = data; b.querySelector('b').textContent = data; });
-  $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
-    const r = rows.find(x => x.id === +b.dataset.del);
-    const { data, error } = await sb.rpc('delete_diary', { p_id: +b.dataset.del });
+  if (r.is_mine) r.photos.forEach(async (p, i) => { if (!p.private_path) return;
+    const { data } = await sb.storage.from('diary-private').createSignedUrl(p.private_path, 3600);
+    const img = reader.querySelector(`img[data-i="${i}"]`); if (data && img) img.src = data.signedUrl; });
+  bindReacts(r);
+  const del = $('#rDel'); if (del) del.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
+    const { data, error } = await sb.rpc('delete_diary', { p_id: r.id });
     if (error || !data){ toast('삭제하지 못했어요.'); return; }
-    if (r && r.is_mine && r.photos.length){   // remove the author's own image files too
+    if (r.is_mine && r.photos.length){   // remove the author's own image files too
       await sb.storage.from('diary-public').remove(r.photos.map(p => p.public_path));
       const priv = r.photos.map(p => p.private_path).filter(Boolean);
       if (priv.length) await sb.storage.from('diary-private').remove(priv);
     }
-    load(); });
+    location.hash = ''; load(); };
+}
+function bindReacts(r, keepOpen){
+  const box = $('#rReacts'), add = box.querySelector('.add'), pk = box.querySelector('.picker');
+  if (keepOpen){ pk.hidden = false; add.setAttribute('aria-expanded', 'true'); }
+  add.onclick = () => { pk.hidden = !pk.hidden; add.setAttribute('aria-expanded', !pk.hidden); };
+  box.querySelectorAll('[data-react]').forEach(b => b.onclick = async () => {
+    const e = b.dataset.react, fromPicker = !!b.closest('.picker');
+    const { data, error } = await sb.rpc('react_diary', { p_diary: r.id, p_emoji: e });
+    if (error){ toast('남기지 못했어요.'); return; }
+    r.reactions[e] = data;
+    box.innerHTML = reactsHTML(r); bindReacts(r, false);
+    const chip = box.querySelector(`.rc[data-react="${e}"]`); if (chip){ chip.classList.add('pop'); if (!fromPicker) chip.focus(); }
+  });
 }
 
 /* ---------- editor ---------- */
@@ -199,7 +313,7 @@ $('#ePhotos').onchange = async e => {
     if (photos.length >= 6){ toast('사진은 6장까지 넣을 수 있어요.'); break; }
     const img = await loadImg(f); const ph = { img, rects: [] };
     const el = document.createElement('div'); el.className = 'ph' + (vis() === 'partial' ? ' partial' : '');
-    el.innerHTML = '<canvas></canvas><div class="tools"><button type="button" data-a="clear">가림 지우기</button><button type="button" data-a="rm">빼기</button></div>';
+    el.innerHTML = '<canvas></canvas><div class="tools"><button type="button" data-a="clear">가림 지우기</button><button type="button" data-a="rm">빼기 ×</button></div>';
     ph.el = el; ph.cv = el.querySelector('canvas');
     const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     ph.cv.width = Math.round(img.naturalWidth * k); ph.cv.height = Math.round(img.naturalHeight * k);
@@ -252,7 +366,7 @@ ed.onsubmit = async e => { e.preventDefault();
     if (rowsP.length){ const { error: pe } = await sb.from('diary_photos').insert(rowsP); if (pe) throw pe; }
     resetEditor(); toast('일기를 남겼어요.'); load();
   } catch (x) { err.textContent = '올리지 못했어요: ' + (x.message || x); err.hidden = false; }
-  btn.disabled = false; btn.textContent = 'WRITE ✦ 남기기';
+  btn.disabled = false; btn.textContent = 'WRITE ✦';
 };
 
 if (!sb) load();

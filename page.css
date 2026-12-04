@@ -20,14 +20,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .top h1{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(26px,5vw,44px);letter-spacing:.02em}
 #acct{font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft)}
 #acct a,#acct button{color:var(--ink-soft);text-decoration:underline}
-input,textarea,select{font:inherit;font-family:var(--font-text);font-size:15px;color:var(--paper);background:#05051a;border:1px solid var(--ink-soft);padding:8px 10px;min-width:0;border-radius:0}
-textarea{width:100%;min-height:180px;resize:vertical;line-height:1.8}
+input,textarea,select{font:inherit;font-family:var(--font-text);font-size:15px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:8px 2px;min-width:0;border-radius:0}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--ink-soft)}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%234b5190'/%3E%3C/svg%3E") no-repeat right 4px center}
+select option{background:#000;color:var(--paper)}
+textarea{width:100%;min-height:180px;resize:vertical;line-height:1.9}
 input::placeholder,textarea::placeholder{color:#5a609c}
 .btn{font-family:var(--font-pixel);font-size:12px;border:1px solid var(--paper);padding:8px 14px}
 .btn:hover{background:var(--paper);color:#000}
 .btn.ghost{border-color:var(--ink-soft);color:var(--ink-soft)}
 .hint{font-size:12px;color:var(--ink-soft);margin:0}
 .err{color:#ff6b7a;font-size:13px;margin:0}
-.toast{position:fixed;z-index:96;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;z-index:96;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid #2a2f66;color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);text-align:center}
 .redact{background:var(--paper);color:transparent;user-select:none;border-radius:1px}
 .mine-hidden{background:rgba(142,151,242,.25);outline:1px dashed var(--ink-soft)}
