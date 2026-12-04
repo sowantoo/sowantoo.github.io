@@ -576,12 +576,26 @@ setInterval(() => { frame++; drawEgg(); }, 180); drawEgg();
 const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
 let QUOTES = [];
 if (location.protocol.startsWith('http')) fetch('https://pauevgilcdmjiksygqlp.supabase.co/functions/v1/feeds').then(r => r.json())
-  .then(d => { QUOTES = (d.quotes || []).map(q => q.t).filter(t => !/\.{4,}$/.test(t)); }).catch(() => {});
-let lastQuote = -1;
+  .then(d => { QUOTES = [...new Set((d.quotes || []).map(q => q.t.trim()).filter(t => !/\.{4,}$/.test(t)))]; }).catch(() => {});
+/* deal the sentences like a shuffled deck: every one shows once before any repeats,
+   and what was already shown is remembered across visits */
+let deck = null;
 function quote(){
   if (!QUOTES.length) return POKES[Math.floor(Math.random()*POKES.length)];
-  let i = Math.floor(Math.random()*QUOTES.length); if (QUOTES.length > 1 && i === lastQuote) i = (i + 1) % QUOTES.length;
-  lastQuote = i; return QUOTES[i];
+  if (!deck){
+    const seen = new Set(store.get('seenQuotes', []));
+    deck = QUOTES.filter(t => !seen.has(t)).sort(() => Math.random() - .5);
+  }
+  if (!deck.length){
+    const last = store.get('lastQuote', '');
+    deck = QUOTES.slice().sort(() => Math.random() - .5);
+    if (deck.length > 1 && deck[deck.length - 1] === last) deck.unshift(deck.pop());   // no repeat across the reshuffle
+    store.set('seenQuotes', []);
+  }
+  const t = deck.pop();
+  const seen = store.get('seenQuotes', []); seen.push(t); store.set('seenQuotes', seen.slice(-400));
+  store.set('lastQuote', t);
+  return t;
 }
 const POKES = ['…(알이 아주 조금 움직였다)','톡. 대답이 없어요.','목이 마른 것 같아요.','아래 어딘가에서 물 냄새가 나요.','껍질이 조금 차가워요.'];
 const bubble = $('#bubble'), meter = $('#meter'), bar = $('#waterbar'), drop = $('#dropCursor');
