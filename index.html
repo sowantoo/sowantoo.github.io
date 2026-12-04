@@ -878,9 +878,9 @@ let sentence = '', idx = 0, lastPick = -1;
 function nextSentence(){
   const pool = gbPool(); let i = Math.floor(Math.random()*pool.length);
   if (pool.length > 1 && i === lastPick) i = (i+1) % pool.length;
-  lastPick = i; const e = pool[i]; sentence = `${e.m} — ${e.n}   `; idx = 0;
+  lastPick = i; const e = pool[i]; sentence = `${e.m}   `; idx = 0;
 }
-window.__stampNext = (e) => { sentence = `${e.m} — ${e.n}   `; idx = 0; };
+window.__stampNext = (e) => { sentence = `${e.m}   `; idx = 0; };
 const ctxM = document.createElement('canvas').getContext('2d');
 ctxM.font = '18px "Gowun Batang", serif';
 let dragging = false, px = 0, py = 0, carry = 0;
