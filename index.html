@@ -318,7 +318,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <button class="music" id="music" aria-pressed="false" aria-label="배경 음악 켜기/끄기">♪ PLAY</button>
 <div id="ytHost" aria-hidden="true"><div id="yt"></div></div>
 <nav class="cats" id="cats" aria-label="카테고리" aria-hidden="true">
-  <button data-cat="project">PROJECT</button>
+  <a href="project.html">PROJECT</a>
   <button data-cat="bucket">BUCKET LIST</button>
   <a href="diary.html">DIARY</a>
   <button data-cat="guestbook">GUESTBOOK</button>
@@ -746,7 +746,7 @@ const views = {
             const { error } = await sb.auth.signInWithPassword({ email: `${username}@id.sowon.invalid`, password });
             if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
             toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
-            const back = new URLSearchParams(location.search).get('back'); if (back === 'diary.html' || back === 'memo.html') location.href = back;
+            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html'].includes(back)) location.href = back;
           } catch (x) { err.textContent = x.message; err.hidden = false; }
           btn.disabled = false; };
       } }; }
@@ -896,7 +896,6 @@ core.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){
 addEventListener('pointerdown', e => { if (cats.classList.contains('on') && !e.target.closest('#cats, #coreStar')) setCats(false); });
 $$('[data-cat]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.cat; setCats(false);
-  if (k === 'project'){ toast('PROJECT는 아직 비어 있어요.'); return; }
   opener = core; open(k); if (k === 'guestbook') loadGB();
 }));
 
