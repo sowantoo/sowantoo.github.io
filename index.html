@@ -78,6 +78,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .core path{transition:transform .25s;transform-origin:0 0}
 .core:hover path,.core:focus-visible path,.core[aria-expanded="true"] path{transform:rotate(45deg) scale(1.1)}
 .core:focus,.core:focus-visible{outline:none}
+.ring-node:focus,.ring-node:focus-visible{outline:none}
+.ring-node:focus-visible circle{stroke:#F2EBD3}
 .cats{position:fixed;z-index:75;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translate(-50%,-8px);display:flex;gap:clamp(14px,3vw,32px);flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .cats.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .cats a,.cats button{font-family:var(--font-pixel);font-size:12px;letter-spacing:.1em;color:var(--ink-soft);text-decoration:none;padding:6px 2px}
