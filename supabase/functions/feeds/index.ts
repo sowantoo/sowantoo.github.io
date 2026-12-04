@@ -87,7 +87,7 @@ async function collect() {
   const uniq = posts.filter((p) => (seen.has(p.link) ? false : (seen.add(p.link), true)));
   uniq.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const quotes: { t: string; link: string }[] = [];
-  for (const p of uniq.filter((x) => x.source === "naver")) {
+  for (const p of uniq.filter((x) => x.source === "naver" || x.source === "brunch-request")) {
     // only whole sentences: the feed cuts the text off mid-sentence, so anything without an ending is dropped
     for (const t of p.body.split(/(?<=[.!?。])\s+/).map((x) => x.trim()))
       if (/[.!?。]$/.test(t) && t.length >= 8 && t.length <= 90) quotes.push({ t, link: p.link });

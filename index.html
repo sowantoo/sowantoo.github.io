@@ -1065,7 +1065,6 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     sec.querySelectorAll(':scope > .thing').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:${i}` })));
     sec.querySelectorAll(':scope > .tile').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:tile:${i}` })));
     sec.querySelectorAll(':scope > .frag').forEach((el, i) => items.push(Object.assign(el, { _key: `${sec.id}:frag:${i}` })));
-    sec.querySelectorAll(':scope > .egg-zone').forEach(el => items.push(Object.assign(el, { _key: `${sec.id}:egg` })));
   });
   items.forEach(el => el.classList.add('mov'));
   // text that can be rewritten / recoloured: the scattered labels, tile captions, the year label, the banner
