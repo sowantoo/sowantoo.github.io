@@ -122,6 +122,24 @@ body.stamping{user-select:none;-webkit-user-select:none}
 .depth{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);opacity:0;transition:opacity .5s;pointer-events:none}
 .depth.on{opacity:1}
 /* shooting star: falls once per new depth; clicking it opens log in / sign up */
+/* life curve drawn behind everything as a constellation (antenna) */
+.life{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.life.on{opacity:1}
+.life svg{width:100%;height:100%;display:block;overflow:visible}
+.life .trace{fill:none;stroke:#8E97F2;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.life.on .trace{animation:trace 4.2s cubic-bezier(.45,.05,.35,1) .3s forwards}
+.life .glow{fill:none;stroke:#2130E6;stroke-width:6;opacity:.35;stroke-dasharray:1;stroke-dashoffset:1}
+.life.on .glow{animation:trace 4.2s cubic-bezier(.45,.05,.35,1) .3s forwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+.life .calm{stroke:#2a2f66;stroke-width:1;stroke-dasharray:2 8}
+.life .pt,.life .lbl,.life .yr{opacity:0;transform-box:fill-box;transform-origin:center}
+.life.on .pt{animation:pop .7s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d)}
+.life.on .lbl,.life.on .yr{animation:fadeup .9s ease forwards;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.life .lbl{font-family:var(--font-text);font-size:14px;fill:#F2EBD3}
+.life .yr{font-family:var(--font-mono);font-size:11px;fill:#4b5190}
+@media (prefers-reduced-motion:reduce){.life.on .trace,.life.on .glow{animation:none;stroke-dashoffset:0}.life.on .pt,.life.on .lbl,.life.on .yr{animation:none;opacity:1}}
 .meteor{position:fixed;z-index:80;left:0;top:0;width:120px;height:44px;padding:0;transform-origin:100% 50%;cursor:pointer}
 .meteor i{position:absolute;right:16px;top:50%;width:96px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--ink-soft) 70%,var(--paper))}
 .meteor b{position:absolute;right:10px;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
@@ -556,6 +574,7 @@ $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
   if (PAGES[k]){ setTimeout(() => location.href = PAGES[k], 350); return; }
+  if (k === 'curve'){ toggleLife(); return; }
   opener = b; open(k); if (k === 'guestbook') loadGB(); }));
 $('[data-fountain]').addEventListener('click', e => {
   mark('fountain');
@@ -883,6 +902,47 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
 }), { threshold: .35 });
 $$('section[data-depth]').forEach(sec => io.observe(sec));
 new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) deepest = -1; }), { threshold: .6 }).observe($('#surface'));
+
+/* ---------- life curve: antenna draws my life across the background ---------- */
+const lifeEl = document.createElement('div'); lifeEl.className = 'life'; lifeEl.setAttribute('aria-hidden', 'true');
+document.body.appendChild(lifeEl);
+const EASE = [.45, .05, .35, 1], DRAW = 4200, START = 300;
+function easeTime(frac){            // time (0..1) at which the eased trace reaches `frac` of its length
+  const bz = (s, a, b) => 3*a*s*(1-s)*(1-s) + 3*b*s*s*(1-s) + s*s*s;
+  let lo = 0, hi = 1; for (let i = 0; i < 30; i++){ const m = (lo + hi) / 2; bz(m, EASE[1], EASE[3]) < frac ? lo = m : hi = m; }
+  return bz((lo + hi) / 2, EASE[0], EASE[2]);
+}
+function drawLife(){
+  const W = innerWidth, H = innerHeight, L = W * .08, R = W * .92, T = H * .2, B = H * .78;
+  const y0 = LIFE[0].y, y1 = LIFE[LIFE.length - 1].y;
+  const X = y => L + (y - y0) / (y1 - y0) * (R - L), Y = v => T + (5 - v) / 10 * (B - T);
+  const P = LIFE.map(p => [X(p.y), Y(p.v)]);
+  let d = `M${P[0][0]} ${P[0][1]}`; const parts = [d];
+  for (let i = 1; i < P.length; i++){ const mx = (P[i-1][0] + P[i][0]) / 2; d += ` C${mx} ${P[i-1][1]}, ${mx} ${P[i][1]}, ${P[i][0]} ${P[i][1]}`; parts.push(d); }
+  const ns = 'http://www.w3.org/2000/svg', probe = document.createElementNS(ns, 'path');
+  const tmp = document.createElementNS(ns, 'svg'); tmp.style.position = 'absolute'; tmp.style.visibility = 'hidden'; tmp.appendChild(probe); document.body.appendChild(tmp);
+  probe.setAttribute('d', d); const total = probe.getTotalLength() || 1;
+  const delayAt = i => { probe.setAttribute('d', parts[i]); return START + easeTime(i ? probe.getTotalLength() / total : 0) * DRAW; };
+  const star = (x, y, s) => `M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z`;
+  const marks = LIFE.map((p, i) => { const [x, y] = P[i], t = delayAt(i), up = p.v >= 0;
+    if (!p.e) return `<rect class="pt" style="--d:${t}ms" x="${x-1.5}" y="${y-1.5}" width="3" height="3" fill="#8E97F2"/>`;
+    const ly = up ? y - 20 : y + 30;
+    return (up ? `<path class="pt" style="--d:${t}ms" d="${star(x, y, 9)}" fill="#F2EBD3"/>`
+               : `<circle class="pt" style="--d:${t}ms" cx="${x}" cy="${y}" r="5" fill="#000" stroke="#8E97F2" stroke-width="1.5"/>`) +
+      `<text class="lbl" style="--d:${t + 120}ms" x="${x}" y="${ly}" text-anchor="middle">${esc(p.e)}</text>` +
+      `<text class="yr" style="--d:${t + 220}ms" x="${x}" y="${ly + (up ? -16 : 16)}" text-anchor="middle">${p.y}</text>`; }).join('');
+  tmp.remove();
+  lifeEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <line class="calm" x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}"/>
+    <path class="glow" pathLength="1" d="${d}"/><path class="trace" pathLength="1" d="${d}"/>${marks}</svg>`;
+}
+function toggleLife(force){
+  const on = force !== undefined ? force : !lifeEl.classList.contains('on');
+  if (on){ drawLife(); lifeEl.classList.remove('on'); void lifeEl.offsetWidth; lifeEl.classList.add('on'); }
+  else lifeEl.classList.remove('on');
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && lifeEl.classList.contains('on') && veil.hidden) toggleLife(false); });
+addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLife(); } });
 
 /* ---------- categories: click the star in the middle of the rings ---------- */
 const cats = $('#cats'), core = $('#coreStar');
