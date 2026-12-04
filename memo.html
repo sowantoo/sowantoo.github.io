@@ -58,7 +58,7 @@
   </form>
 
   <div class="bar" id="bar" hidden>
-    <button id="showAll" aria-pressed="true">ALL</button>
+    <button id="showAll" aria-pressed="true">ALL (<span id="allCount">0</span>)</button>
     <button id="showMarked" aria-pressed="false">★ BOOKMARKS <span id="markCount">0</span></button>
   </div>
 
@@ -128,7 +128,7 @@ function render(){
   if (!U.me) onlyMarked = false;
   $('#add').hidden = !admin;
   $('#bar').hidden = !U.me;
-  $('#markCount').textContent = marks.size;
+  $('#markCount').textContent = marks.size; $('#allCount').textContent = memos.length;
   $('#state').textContent = memos.length ? '' : '아직 메모가 없어요.';
   field.style.setProperty('--h', `max(70vh, ${Math.ceil(memos.length / 6) * 160}px)`);
   field.classList.toggle('only-marked', onlyMarked);

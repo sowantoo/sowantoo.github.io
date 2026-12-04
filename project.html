@@ -10,59 +10,133 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="page.css">
 <style>
-.wrap{max-width:960px}
-.editor{border:1px solid #2a2f66;padding:18px;margin-bottom:40px;display:grid;gap:14px}
-.editor label{display:grid;gap:4px;font-size:12px;color:var(--ink-soft)}
-.editor .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:560px){.editor .two{grid-template-columns:1fr}}
-.editor textarea{min-height:100px}
-.editor .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:36px 28px}
-.card{display:grid;gap:10px;align-content:start}
-.card .thumb{aspect-ratio:4/3;background:#05051a;border:1px solid #1c2050;overflow:hidden}
-.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.card .thumb.icon{display:grid;place-items:center}
-.card .thumb.icon img{width:38%;height:auto;aspect-ratio:1;border-radius:22%}
-.card .links{display:flex;gap:14px}
-.card .links a{text-decoration:none}
-.card .links a:hover{color:var(--paper)}
-.card .thumb.empty{display:grid;place-items:center;font-family:var(--font-pixel);font-size:11px;color:#2a2f66}
-.card .meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
-.card h2{margin:0;font-family:var(--font-text);font-size:20px;font-weight:700}
-.card h2 a{text-decoration:none}
-.card h2 a:hover{text-decoration:underline;text-underline-offset:4px}
-.card p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+:root{--font-text:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1040px;position:relative;z-index:1}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+.head{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.head h1{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(26px,5vw,44px)}
+.head .count{font-family:var(--font-mono);font-size:12px;color:#4b5190;align-self:flex-start;margin-top:6px}
+.plus{width:34px;height:34px;display:grid;place-items:center;color:var(--ink-soft);transition:color .2s,transform .25s ease}
+.plus svg{shape-rendering:crispEdges}
+.plus:hover{color:var(--paper);transform:rotate(90deg)}
+
+/* table of contents: hover a name, the exhibit lights up */
+.toc{list-style:none;margin:0 0 30px;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--font-pixel);font-size:12px}
+.toc a{text-decoration:none;color:#4b5190;transition:color .2s}
+.toc a b{font-weight:400;color:#2a2f66;margin-right:6px;transition:color .2s}
+.toc a:hover,.toc a.on{color:var(--paper)}
+.toc a:hover b,.toc a.on b{color:var(--ink-soft)}
+
+/* one exhibit per project */
+.ex{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;min-height:78vh;padding:40px 0;
+  opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.ex.in{opacity:1;transform:none}
+.ex:nth-child(even) .stage{order:2}
+@media (max-width:760px){.ex{grid-template-columns:1fr;min-height:0;padding:28px 0 56px}.ex:nth-child(even) .stage{order:0}}
+
+.stage{position:relative;aspect-ratio:1/.82;display:grid;place-items:center;perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stage .orbit{position:absolute;left:8%;right:8%;bottom:4%;height:22%;border:1px dashed #2a2f66;border-radius:50%;transition:border-color .4s,transform .6s}
+.stage .orbit::after{content:"";position:absolute;width:6px;height:6px;background:var(--ink-soft);top:-3px;left:50%;
+  offset-path:ellipse(50% 50% at 50% 50%);offset-distance:0%;animation:ride 9s linear infinite}
+@keyframes ride{to{offset-distance:100%}}
+.stage .glow{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(33,48,230,.32),transparent);filter:blur(10px);opacity:.55;transition:opacity .5s}
+.stage .float{position:relative;width:78%;height:78%;display:grid;place-items:center;animation:bob 6s ease-in-out infinite}
+.ex:nth-child(2n) .float{animation-delay:-2s}.ex:nth-child(3n) .float{animation-delay:-4s}
+@keyframes bob{50%{translate:0 -12px}}
+.stage .tilt{width:100%;height:100%;display:grid;place-items:center;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.stage img{max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:6px;
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(33,48,230,.28));transition:filter .4s}
+.stage.icon img{width:46%;border-radius:22%}
+.stage .none{font-family:var(--font-pixel);font-size:44px;color:#2a2f66}
+.stage:hover .orbit{border-color:#4b5190;transform:scale(1.04)}
+.stage:hover .glow{opacity:1}
+.stage:hover img{filter:drop-shadow(0 34px 34px rgba(0,0,0,.7)) drop-shadow(0 0 34px rgba(80,95,255,.45))}
+.spark{position:fixed;z-index:60;width:4px;height:4px;background:var(--paper);pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+.info{display:grid;gap:14px;align-content:center}
+.info .no{font-family:var(--font-pixel);font-size:12px;color:#4b5190;display:flex;gap:12px;align-items:baseline}
+.info .no span{font-family:var(--font-mono);font-size:11px}
+.info h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(26px,4vw,40px);line-height:1.1;overflow-wrap:anywhere}
+.info h2 a{text-decoration:none}
+.info h2 a:hover{color:var(--ink-soft)}
+.info p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.85;color:#d9d4c2;white-space:pre-wrap;overflow-wrap:anywhere}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tags span{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft);border:1px solid #2a2f66;padding:1px 6px}
-.del{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);text-decoration:underline;justify-self:start}
+.tags span{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft);border:1px solid #2a2f66;padding:2px 7px;
+  opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s,border-color .2s,color .2s;transition-delay:calc(.35s + var(--i) * 60ms)}
+.ex.in .tags span{opacity:1;transform:none}
+.tags span:hover{border-color:var(--ink-soft);color:var(--paper)}
+.links{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}
+.links a{font-family:var(--font-pixel);font-size:12px;text-decoration:none;color:var(--ink-soft);position:relative;padding-bottom:3px}
+.links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.links a:hover{color:var(--paper)}.links a:hover::after{transform:scaleX(1)}
+.admin{display:flex;gap:16px;font-family:var(--font-mono);font-size:11px}
+.admin button{color:#4b5190}.admin button:hover{color:var(--paper)}.admin button.x:hover{color:#ff6b7a}
+
+/* editor sheet */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:grid;justify-items:end;animation:fade .25s ease}
+.sheet form{width:min(520px,100%);height:100%;overflow:auto;background:#000;border-left:1px solid #1c2050;
+  padding:24px max(20px,env(safe-area-inset-right,0px)) 60px 24px;display:grid;gap:16px;align-content:start;animation:slide .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes fade{from{opacity:0}}@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet .bar b{font-family:var(--font-pixel);font-weight:400;font-size:14px}
+.sheet .bar button{font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft)}
+.sheet .bar button:hover{color:var(--paper)}
+.sheet label{display:grid;gap:4px;font-size:12px;color:var(--ink-soft)}
+.sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sheet textarea{min-height:130px}
+.pick{display:grid;gap:10px}
+.pick .pv{aspect-ratio:16/10;display:grid;place-items:center;border:1px dashed #2a2f66;cursor:pointer;
+  background:conic-gradient(#0b0d26 25%,#05061a 0 50%,#0b0d26 0 75%,#05061a 0) 0 0/16px 16px}
+.pick .pv:hover,.pick .pv.drag{border-color:var(--ink-soft)}
+.pick .pv img{max-width:86%;max-height:86%;object-fit:contain;display:block}
+.pick .pv span{font-family:var(--font-pixel);font-size:11px;color:#4b5190}
+.pick .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
+.pick .row button{color:var(--ink-soft)}.pick .row button:hover{color:var(--paper)}
+.sheet .go{display:flex;gap:12px;align-items:center;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.ex{opacity:1;transform:none;transition:none}.stage .float,.stage .orbit::after{animation:none}.tags span{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
     <a class="home" href="./">← UNIVERSE</a>
     <span id="acct"></span>
   </header>
-  <header class="top"><h1>PROJECT</h1></header>
+  <div class="head">
+    <h1>PROJECT</h1><span class="count" id="count"></span>
+    <button class="plus" id="add" type="button" aria-label="프로젝트 추가" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" fill="currentColor"/></svg></button>
+  </div>
+  <ul class="toc" id="toc"></ul>
+  <p class="hint" id="state">불러오는 중…</p>
+  <div id="list"></div>
+</div>
 
-  <form class="editor" id="editor" hidden>
-    <label>제목<input id="pTitle" maxlength="80" required></label>
+<div class="sheet" id="sheet" hidden>
+  <form id="editor" autocomplete="off">
+    <div class="bar"><b id="edTitle">NEW</b><button type="button" id="edClose">CLOSE ×</button></div>
+    <div class="pick">
+      <div class="pv" id="pv" tabindex="0" role="button" aria-label="이미지 고르기"><span>+ IMAGE · PNG</span></div>
+      <input type="file" id="pImg" accept="image/png,image/webp,image/jpeg" hidden>
+      <div class="row"><button type="button" id="imgPick">파일 고르기</button><button type="button" id="imgRm">이미지 빼기</button></div>
+      <label>이미지 주소<input id="pImgUrl" type="url" placeholder="https://… (파일 대신)"></label>
+    </div>
+    <label>이름<input id="pTitle" maxlength="80" required></label>
     <div class="two">
       <label>기간<input id="pPeriod" maxlength="40" placeholder="2026.01 — 2026.03"></label>
-      <label>링크<input id="pUrl" type="url" placeholder="https://"></label>
+      <label>태그 (쉼표)<input id="pTags" placeholder="web, game"></label>
     </div>
+    <label>링크<input id="pUrl" type="url" placeholder="https://"></label>
     <label>GitHub<input id="pRepo" type="url" placeholder="https://github.com/…"></label>
     <label>설명<textarea id="pSummary" maxlength="1000"></textarea></label>
-    <label>태그 (쉼표로 구분)<input id="pTags" placeholder="web, game"></label>
-    <div class="row"><label class="btn ghost" style="cursor:pointer;display:inline-block">+ 이미지<input type="file" id="pImg" accept="image/*" hidden></label><span class="hint" id="pImgName"></span></div>
-    <div class="row"><button class="btn" id="pSubmit">ADD ✦</button></div>
     <p class="err" id="pErr" hidden></p>
+    <div class="go"><button class="btn" id="pSubmit">SAVE ✦</button></div>
   </form>
-
-  <p class="hint" id="state">불러오는 중…</p>
-  <div class="grid" id="grid"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,9 +144,31 @@
 <script>
 (() => {
 const { sb, SB_URL, $, $$, esc, toast } = U;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let rows = [];
 const imgUrl = p => `${SB_URL}/storage/v1/object/public/projects/${p.split('/').map(encodeURIComponent).join('/')}`;
 const safeUrl = u => /^https?:\/\//.test(u || '') ? u : null;
+const srcOf = r => r.image_path ? imgUrl(r.image_path) : safeUrl(r.image_url);
+
+/* ---- drifting stars that lean away from the pointer ---- */
+const sky = $('#sky'), g = sky.getContext('2d');
+let stars = [], mx = 0, my = 0, W = 0, H = 0;
+function sizeSky(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  sky.width = W * d; sky.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+  stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1, t: Math.random() * 6 })); }
+addEventListener('resize', sizeSky); sizeSky();
+addEventListener('pointermove', e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; });
+function drawSky(t){
+  g.clearRect(0, 0, W, H); const sy = scrollY;
+  for (const s of stars){
+    const x = ((s.x - mx * 30 * s.z) % W + W) % W, y = ((s.y - my * 30 * s.z - sy * .15 * s.z) % H + H) % H;
+    const a = .25 + .55 * s.z * (.6 + .4 * Math.sin(t / 900 + s.t));
+    g.fillStyle = `rgba(${s.z > .8 ? '242,235,211' : '142,151,242'},${a})`;
+    const k = s.z > .85 ? 2 : 1; g.fillRect(Math.round(x), Math.round(y), k, k);
+  }
+  if (!still) requestAnimationFrame(drawSky);
+}
+requestAnimationFrame(drawSky);
 
 async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
@@ -80,59 +176,140 @@ async function load(){
   if (error){ $('#state').textContent = '프로젝트를 불러오지 못했어요.'; return; }
   rows = data; render();
 }
-function thumb(r){
-  const src = r.image_path ? imgUrl(r.image_path) : (safeUrl(r.image_url) || null);
-  if (!src) return '<div class="thumb empty">✦</div>';
-  const icon = /mzstatic\.com/.test(src);   // app icons sit small in the middle
-  return `<div class="thumb${icon ? ' icon' : ''}"><img alt="" loading="lazy" src="${esc(src)}"></div>`;
-}
+const pad = n => String(n).padStart(2, '0');
 function render(){
-  const admin = U.me && U.me.is_admin;
-  $('#editor').hidden = !admin;
+  const admin = !!(U.me && U.me.is_admin);
+  $('#add').hidden = !admin;
+  $('#count').textContent = rows.length ? pad(rows.length) : '';
   $('#state').textContent = rows.length ? '' : '아직 프로젝트가 없어요.';
-  $('#grid').innerHTML = rows.map(r => { const link = safeUrl(r.url), repo = safeUrl(r.repo_url);
-    return `<article class="card">
-      ${thumb(r)}
-      <div class="meta"><span>${esc(r.period)}</span><span class="links">${repo ? `<a href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">OPEN ↗</a>` : ''}</span></div>
-      <h2>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</h2>
-      ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
-      ${r.tags.length ? `<div class="tags">${r.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-      ${admin ? `<button class="del" data-del="${r.id}">삭제</button>` : ''}
-    </article>`; }).join('');
-  $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 프로젝트를 삭제할까요?')) return;
+  $('#toc').innerHTML = rows.map((r, i) => `<li><a href="#p${r.id}" data-to="${r.id}"><b>${pad(i + 1)}</b>${esc(r.title)}</a></li>`).join('');
+  $('#list').innerHTML = rows.map((r, i) => { const link = safeUrl(r.url), repo = safeUrl(r.repo_url), src = srcOf(r);
+    const icon = src && /mzstatic\.com/.test(src);
+    return `<section class="ex" id="p${r.id}">
+      <div class="stage${icon ? ' icon' : ''}" data-go="${esc(link || repo || '')}"><span class="glow"></span><span class="orbit"></span>
+        <div class="float"><div class="tilt">${src ? `<img alt="${esc(r.title)}" loading="lazy" src="${esc(src)}">` : '<span class="none">✦</span>'}</div></div></div>
+      <div class="info">
+        <div class="no">${pad(i + 1)}<span>${esc(r.period || '')}</span></div>
+        <h2>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</h2>
+        ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
+        ${(r.tags || []).length ? `<div class="tags">${r.tags.map((t, k) => `<span style="--i:${k}">${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="links">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">OPEN ↗</a>` : ''}${repo ? `<a href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>` : ''}</div>
+        ${admin ? `<div class="admin"><button type="button" data-ed="${r.id}">수정</button><button type="button" class="x" data-del="${r.id}">삭제</button></div>` : ''}
+      </div></section>`; }).join('');
+  bind();
+}
+
+function bind(){
+  // fade each exhibit in as it scrolls up, and light its name in the list
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('in');
+      $$('.toc a').forEach(a => a.classList.toggle('on', a.dataset.to === e.target.id.slice(1))); }
+  }), { threshold: .35 });
+  $$('.ex').forEach(x => io.observe(x));
+  $$('.toc a').forEach(a => a.onclick = e => { e.preventDefault();
+    document.getElementById('p' + a.dataset.to).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); });
+
+  $$('.stage').forEach(st => {
+    const tilt = st.querySelector('.tilt');
+    if (!still){
+      st.onpointermove = e => { const b = st.getBoundingClientRect();
+        const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+        tilt.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg) scale(1.04)`; };
+      st.onpointerleave = () => { tilt.style.transform = ''; };
+    }
+    st.onclick = e => { burst(e.clientX, e.clientY); const go = st.dataset.go;
+      if (go) setTimeout(() => open(go, '_blank', 'noopener'), still ? 0 : 380); };
+  });
+
+  $$('[data-ed]').forEach(b => b.onclick = () => openEditor(rows.find(r => r.id === +b.dataset.ed)));
+  $$('[data-del]').forEach(b => b.onclick = async () => {
     const r = rows.find(x => x.id === +b.dataset.del);
+    if (!confirm(`"${r.title}" 프로젝트를 삭제할까요?`)) return;
     const { error } = await sb.from('projects').delete().eq('id', r.id);
     if (error){ toast('삭제하지 못했어요.'); return; }
     if (r.image_path) await sb.storage.from('projects').remove([r.image_path]);
-    load(); });
+    toast('삭제했어요.'); load(); });
+}
+function burst(x, y){
+  if (still) return;
+  for (let i = 0; i < 14; i++){ const s = document.createElement('i'); s.className = 'spark';
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+    s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    if (i % 3 === 0) s.style.background = 'var(--ink-soft)';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 950); }
 }
 
-$('#pImg').onchange = e => { $('#pImgName').textContent = e.target.files[0] ? e.target.files[0].name : ''; };
+/* ---- editor: add or change a project, image included ---- */
+let editing = null, newFile = null, dropImg = false, opener = null;
+function preview(src){ $('#pv').innerHTML = src ? `<img alt="" src="${esc(src)}">` : '<span>+ IMAGE · PNG</span>'; }
+function openEditor(r){
+  editing = r || null; newFile = null; dropImg = false; opener = document.activeElement;
+  const f = $('#editor'); f.reset(); $('#pErr').hidden = true;
+  $('#edTitle').textContent = r ? 'EDIT' : 'NEW';
+  if (r){ $('#pTitle').value = r.title || ''; $('#pPeriod').value = r.period || ''; $('#pTags').value = (r.tags || []).join(', ');
+    $('#pUrl').value = r.url || ''; $('#pRepo').value = r.repo_url || ''; $('#pSummary').value = r.summary || '';
+    $('#pImgUrl').value = r.image_path ? '' : (r.image_url || ''); }
+  preview(r ? srcOf(r) : null);
+  $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; $('#pTitle').focus();
+}
+function closeEditor(){ $('#sheet').hidden = true; document.body.style.overflow = ''; if (opener && opener.focus) opener.focus(); }
+$('#add').onclick = () => openEditor(null);
+$('#edClose').onclick = closeEditor;
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeEditor(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeEditor(); });
+
+function takeFile(f){
+  if (!f || !/^image\/(png|webp|jpeg)$/.test(f.type)){ toast('PNG, WEBP, JPG만 올릴 수 있어요.'); return; }
+  newFile = f; dropImg = false; $('#pImgUrl').value = ''; preview(URL.createObjectURL(f));
+}
+$('#pv').onclick = $('#imgPick').onclick = () => $('#pImg').click();
+$('#pv').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('#pImg').click(); } };
+$('#pImg').onchange = e => takeFile(e.target.files[0]);
+['dragenter', 'dragover'].forEach(t => $('#pv').addEventListener(t, e => { e.preventDefault(); $('#pv').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(t => $('#pv').addEventListener(t, e => { e.preventDefault(); $('#pv').classList.remove('drag'); }));
+$('#pv').addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+$('#imgRm').onclick = () => { newFile = null; dropImg = true; $('#pImgUrl').value = ''; $('#pImg').value = ''; preview(null); };
+$('#pImgUrl').oninput = () => { const u = safeUrl($('#pImgUrl').value.trim()); if (u){ newFile = null; dropImg = false; } preview(u || (newFile ? URL.createObjectURL(newFile) : null)); };
+
+// shrink big images but keep the see-through background: JPG stays JPG, PNG/WEBP become WEBP (or PNG if the browser can't)
 async function shrink(file){
   const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
   const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
   const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
   cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-  return new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
+  const blob = (type, q) => new Promise(r => cv.toBlob(r, type, q));
+  if (file.type === 'image/jpeg') return { blob: await blob('image/jpeg', .88), ext: 'jpg' };
+  const w = await blob('image/webp', .92);
+  if (w && w.type === 'image/webp') return { blob: w, ext: 'webp' };
+  const p = await blob('image/png'); return { blob: p, ext: 'png' };
 }
+
 $('#editor').onsubmit = async e => { e.preventDefault();
   const err = $('#pErr'), btn = $('#pSubmit'); err.hidden = true;
-  const url = $('#pUrl').value.trim(), repo = $('#pRepo').value.trim();
-  if ((url && !safeUrl(url)) || (repo && !safeUrl(repo))){ err.textContent = '링크는 http:// 또는 https:// 로 시작해야 해요.'; err.hidden = false; return; }
+  const url = $('#pUrl').value.trim(), repo = $('#pRepo').value.trim(), iu = $('#pImgUrl').value.trim();
+  if ([url, repo, iu].some(u => u && !safeUrl(u))){ err.textContent = '주소는 http:// 또는 https:// 로 시작해야 해요.'; err.hidden = false; return; }
   btn.disabled = true;
+  const old = editing && editing.image_path; let uploaded = null;
   try {
-    let image_path = null; const f = $('#pImg').files[0];
-    if (f){
-      image_path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-      const up = await sb.storage.from('projects').upload(image_path, await shrink(f), { contentType: 'image/jpeg' });
+    const row = { title: $('#pTitle').value.trim(), period: $('#pPeriod').value.trim(), summary: $('#pSummary').value.trim(),
+      url: url || null, repo_url: repo || null, tags: $('#pTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 12) };
+    if (newFile){
+      const { blob, ext } = await shrink(newFile);
+      uploaded = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await sb.storage.from('projects').upload(uploaded, blob, { contentType: blob.type });
       if (up.error) throw up.error;
-    }
-    const { error } = await sb.from('projects').insert({
-      title: $('#pTitle').value.trim(), period: $('#pPeriod').value.trim(), summary: $('#pSummary').value.trim(),
-      url: url || null, repo_url: repo || null, tags: $('#pTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 12), image_path });
+      row.image_path = uploaded; row.image_url = null;
+    } else if (iu){ row.image_path = null; row.image_url = iu; }
+    else if (dropImg){ row.image_path = null; row.image_url = null; }
+    else if (!editing){ row.image_path = null; row.image_url = null; }
+    const { error } = editing ? await sb.from('projects').update(row).eq('id', editing.id) : await sb.from('projects').insert(row);
     if (error) throw error;
-    e.target.reset(); $('#pImgName').textContent = ''; toast('추가했어요.'); load();
-  } catch (x) { err.textContent = '추가하지 못했어요: ' + (x.message || x); err.hidden = false; }
+    if (old && 'image_path' in row && row.image_path !== old) await sb.storage.from('projects').remove([old]);
+    toast(editing ? '저장했어요.' : '추가했어요.'); closeEditor(); load();
+  } catch (x) {
+    if (uploaded) sb.storage.from('projects').remove([uploaded]);
+    err.textContent = '저장하지 못했어요: ' + (x.message || x); err.hidden = false;
+  }
   btn.disabled = false;
 };
 
