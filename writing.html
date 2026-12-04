@@ -46,6 +46,22 @@ li.open .more .inner{opacity:1;transform:none}
   .more .inner{padding-left:2px}
 }
 @media (prefers-reduced-motion:reduce){.more,.more .inner{transition:none}}
+.head{display:flex;gap:10px;justify-content:flex-start}
+.plus{width:34px;height:34px;display:grid;place-items:center;color:var(--ink-soft);transition:color .2s,transform .25s ease}
+.plus svg{shape-rendering:crispEdges}
+.plus:hover{color:var(--paper);transform:rotate(90deg)}
+.plus[aria-expanded="true"]{color:var(--paper);transform:rotate(45deg)}
+.pick{display:grid;gap:14px;margin:-6px 0 34px}
+.pick .two{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:560px){.pick .two{grid-template-columns:1fr}}
+.pick label{display:grid;gap:4px;font-size:12px;color:var(--ink-soft)}
+.pick textarea{min-height:110px}
+.pick .go{display:flex;gap:16px;align-items:center}
+.pick .go button.link{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.row .by.mine{color:var(--paper)}
+.more .acts{display:flex;gap:18px;align-items:center}
+.more .acts button{font-family:var(--font-mono);font-size:11px;color:#4b5190}
+.more .acts button:hover{color:var(--paper)}.more .acts button.x:hover{color:#ff6b7a}
 .homes{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
 .homes a{color:#4b5190;text-decoration:none}
 .homes a:hover{color:var(--paper)}
@@ -57,13 +73,27 @@ li.open .more .inner{opacity:1;transform:none}
     <a class="home" href="./">← UNIVERSE</a>
     <span id="acct"></span>
   </header>
-  <header class="top head"><h1>WRITING</h1></header>
+  <header class="top head"><h1>WRITING</h1>
+    <button class="plus" id="plus" type="button" aria-label="좋은 글 추가" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" fill="currentColor"/></svg></button>
+  </header>
+
+  <form class="pick" id="pick" hidden autocomplete="off">
+    <div class="two">
+      <label>제목<input id="kTitle" maxlength="200" required></label>
+      <label>글쓴이<input id="kAuthor" maxlength="60" placeholder="누구의 글"></label>
+    </div>
+    <label>링크<input id="kLink" type="url" placeholder="https://"></label>
+    <label>남기고 싶은 문장 · 메모<textarea id="kNote" maxlength="3000"></textarea></label>
+    <p class="err" id="kErr" hidden></p>
+    <div class="go"><button class="btn" id="kSave">PICK ✦</button><button type="button" class="link" id="kCancel">취소</button></div>
+  </form>
 
   <nav class="src" id="src" aria-label="블로그 고르기">
     <button data-k="" aria-pressed="true">ALL</button>
     <button data-k="naver" aria-pressed="false">NAVER</button>
     <button data-k="tistory" aria-pressed="false">TISTORY</button>
     <button data-k="brunch" aria-pressed="false">BRUNCH</button>
+    <button data-k="pick" aria-pressed="false">✦ PICKS</button>
   </nav>
 
   <p class="hint" id="state">불러오는 중…</p>
@@ -75,31 +105,50 @@ li.open .more .inner{opacity:1;transform:none}
 <script src="shared.js"></script>
 <script>
 (() => {
-const { SB_URL, $, $$, esc } = U;
-let posts = [], only = '';
+const { sb, SB_URL, $, $$, esc, toast } = U;
+let feed = [], picks = [], posts = [], only = '', editing = null, feedDone = false, picksDone = false;
+const admin = () => !!(U.me && U.me.is_admin);
+/* feed posts and the ones I picked by hand, newest first */
+function merge(){
+  posts = [...feed, ...picks.map(k => ({ source: 'pick', id: k.id, name: k.author || 'PICK', title: k.title, link: k.link, date: k.created_at, note: k.note }))]
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  if (feedDone || picksDone) render();
+}
 const date = t => { if (!t) return ''; const d = new Date(t); return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).replace(/-/g, '.'); };
 const safe = u => /^https:\/\//.test(u || '') ? u : '#';
 
 function render(){
   const shown = only ? posts.filter(p => p.source.startsWith(only)) : posts;
-  $('#state').textContent = shown.length ? '' : '아직 글이 없어요.';
+  $('#plus').hidden = !admin();
+  $('#state').textContent = shown.length ? '' : (feedDone && picksDone ? '아직 글이 없어요.' : '불러오는 중…');
   $('#list').innerHTML = shown.map((p, i) => `
     <li>
       <div class="row" data-i="${i}" role="button" tabindex="0" aria-expanded="false">
         <time>${date(p.date)}</time>
         <a class="t" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
-        <span class="by">${esc(p.name)}</span>
-        ${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ''}
+        <span class="by${p.source === 'pick' ? ' mine' : ''}">${p.source === 'pick' ? '✦ ' : ''}${esc(p.name)}</span>
+        ${p.summary || p.note ? `<span class="s">${esc(p.summary || p.note)}</span>` : ''}
       </div>
       <div class="more"><div><div class="inner">
-        ${p.body || p.summary ? `<p>${esc(preview(p.body || p.summary))}</p>` : ''}
-        <a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">더보기 ↗</a>
+        ${p.source === 'pick'
+          ? `${p.note ? `<p>${esc(p.note)}</p>` : ''}${p.link ? `<a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
+             ${admin() ? `<div class="acts"><button type="button" data-ed="${p.id}">수정</button><button type="button" class="x" data-del="${p.id}">삭제</button></div>` : ''}`
+          : `${p.body || p.summary ? `<p>${esc(preview(p.body || p.summary))}</p>` : ''}
+             <a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">더보기 ↗</a>`}
       </div></div></div>
     </li>`).join('');
+  $$('[data-ed]').forEach(b => b.onclick = () => openPick(picks.find(k => k.id === +b.dataset.ed)));
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    const k = picks.find(x => x.id === +b.dataset.del); if (!confirm(`"${k.title}"을(를) 지울까요?`)) return;
+    const { error } = await sb.from('writing_picks').delete().eq('id', k.id);
+    if (error){ toast('지우지 못했어요.'); return; }
+    picks = picks.filter(x => x.id !== k.id); merge(); toast('지웠어요.'); });
   $$('#list .row').forEach(r => {
     const toggle = () => { const li = r.parentElement, on = !li.classList.contains('open');
       li.classList.toggle('open', on); r.setAttribute('aria-expanded', on); };
     r.addEventListener('click', e => { if (!e.target.closest('a')) toggle(); });
+    // a pick with no link: the title just opens the row
+    const a = r.querySelector('a.t'); if (a.getAttribute('href') === '#') a.onclick = e => { e.preventDefault(); toggle(); };
     r.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); toggle(); } });
   });
 }
@@ -115,11 +164,40 @@ $$('#src button').forEach(b => b.onclick = () => {
   only = b.dataset.k; $$('#src button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();
 });
 
+/* ---- my picks: add / edit (admin) ---- */
+function openPick(k){
+  editing = k || null; const f = $('#pick');
+  $('#kTitle').value = k ? k.title : ''; $('#kAuthor').value = k ? k.author : '';
+  $('#kLink').value = k ? (k.link || '') : ''; $('#kNote').value = k ? k.note : '';
+  $('#kErr').hidden = true; $('#kSave').textContent = k ? 'SAVE ✦' : 'PICK ✦';
+  f.hidden = false; $('#plus').setAttribute('aria-expanded', 'true');
+  f.scrollIntoView({ block: 'nearest' }); $('#kTitle').focus();
+}
+function closePick(){ $('#pick').hidden = true; $('#plus').setAttribute('aria-expanded', 'false'); editing = null; }
+$('#plus').onclick = () => $('#pick').hidden ? openPick(null) : closePick();
+$('#kCancel').onclick = closePick;
+$('#pick').onsubmit = async e => { e.preventDefault();
+  const link = $('#kLink').value.trim(), err = $('#kErr'); err.hidden = true;
+  if (link && !/^https?:\/\//.test(link)){ err.textContent = '링크는 http:// 또는 https:// 로 시작해야 해요.'; err.hidden = false; return; }
+  const row = { title: $('#kTitle').value.trim(), author: $('#kAuthor').value.trim(), link: link || null, note: $('#kNote').value.trim() };
+  if (!row.title) return;
+  $('#kSave').disabled = true;
+  const q = editing ? sb.from('writing_picks').update(row).eq('id', editing.id).select().single() : sb.from('writing_picks').insert(row).select().single();
+  const { data, error } = await q;
+  $('#kSave').disabled = false;
+  if (error){ err.textContent = '저장하지 못했어요: ' + error.message; err.hidden = false; return; }
+  picks = editing ? picks.map(k => k.id === data.id ? data : k) : [data, ...picks];
+  toast(editing ? '고쳤어요.' : '추가했어요.'); closePick(); merge();
+};
+if (sb) sb.from('writing_picks').select('*').order('created_at', { ascending: false }).then(({ data }) => { picks = data || []; picksDone = true; merge(); });
+else picksDone = true;
+U.onMe(() => { if (!admin()) closePick(); render(); });
+
 fetch(`${SB_URL}/functions/v1/feeds`).then(r => r.json()).then(d => {
   if (!d.posts) throw new Error(d.error || 'no posts');
-  posts = d.posts; render();
+  feed = d.posts; feedDone = true; merge();
   $('#homes').innerHTML = d.sources.map(s => `<a href="${esc(safe(s.home))}" target="_blank" rel="noopener noreferrer">${esc(s.home.replace(/^https:\/\//, ''))} ↗</a>`).join('');
-}).catch(() => { $('#state').textContent = '글을 불러오지 못했어요.'; });
+}).catch(() => { feedDone = true; merge(); if (!posts.length) $('#state').textContent = '글을 불러오지 못했어요.'; });
 })();
 </script>
 </body>
