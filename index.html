@@ -607,18 +607,29 @@ veil.addEventListener('click', e => { if (e.target === veil) close(); });
 addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) close(); else if (holding) setHolding(false); } });
 
 /* ---------- music (YouTube, plays only after a click) ---------- */
-const VIDEO = 'DC-cqWO_GM0';
+/* 방문(새로고침)할 때마다 한 곡을 무작위로 고르고, 그 곡을 계속 반복 */
+const SONGS = ['k1BneeJTDcU','DC-cqWO_GM0','zQvjjABEaPk','wLL_R33pyv8','oDQXFNWuZj8','0HrruXyo04g','Esu__LAsA68','9vSfqR3Hyxc'];
+let queue = SONGS.slice().sort(() => Math.random() - .5);
+let VIDEO = queue.shift();
 const mBtn = $('#music');
 let yt = null, ytReady = false, wantPlay = false, playing = false;
 function setMusicUI(on){ playing = on; mBtn.setAttribute('aria-pressed', on); mBtn.textContent = on ? '♪ STOP' : '♪ PLAY'; }
 function loadYT(){
   if (window.YT || loadYT.done) return; loadYT.done = true;
   window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player('yt', { videoId: VIDEO, playerVars: { playsinline: 1, controls: 0, loop: 1, playlist: VIDEO },
+    yt = new YT.Player('yt', { videoId: VIDEO, playerVars: { playsinline: 1, controls: 0 },
       events: {
         onReady: () => { ytReady = true; yt.setVolume(60); if (wantPlay) yt.playVideo(); },
-        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) setMusicUI(true); else if (e.data === YT.PlayerState.PAUSED) setMusicUI(false); },
-        onError: () => { setMusicUI(false); toast('음악을 불러오지 못했어요.'); }
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) setMusicUI(true);
+          else if (e.data === YT.PlayerState.PAUSED) setMusicUI(false);
+          else if (e.data === YT.PlayerState.ENDED && wantPlay){ yt.seekTo(0); yt.playVideo(); }
+        },
+        /* 재생이 막힌 곡이면 남은 곡 중 다음 곡으로 */
+        onError: () => {
+          if (queue.length){ VIDEO = queue.shift(); yt.loadVideoById(VIDEO); }
+          else { setMusicUI(false); toast('음악을 불러오지 못했어요.'); }
+        }
       } });
   };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
