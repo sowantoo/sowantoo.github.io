@@ -117,6 +117,8 @@ body.stamping{user-select:none;-webkit-user-select:none}
 /* ---------- HUD ---------- */
 .hud{position:fixed;z-index:70;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
 .hud:hover{color:var(--paper)}
+.acct{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 64px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct:hover{color:var(--paper)}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
 .music:hover,.music[aria-pressed="true"]{color:var(--paper)}
 #ytHost{position:fixed;left:-9999px;top:0;width:200px;height:120px;pointer-events:none}
@@ -175,6 +177,13 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 .gb-form input,.gb-form textarea{font:inherit;font-family:var(--font-text);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 10px;min-width:0}
 .gb-form textarea{min-height:70px;resize:vertical}
 .hint{font-size:12px;color:var(--ink-deep);margin:0}
+.gb-entry footer{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.like{font-family:var(--font-pixel);font-size:12px;border:2px solid var(--ink);padding:2px 8px}
+.like[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.del{font-family:var(--font-pixel);font-size:11px;text-decoration:underline;color:var(--ink-deep)}
+.tabs{display:flex;gap:14px;margin-bottom:12px;font-family:var(--font-pixel);font-size:12px}
+.tabs button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
+.err{color:#C0262D;font-size:13px;margin:0}
 .clues{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:2px solid var(--ink)}
 .clues li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;border-bottom:1px dashed var(--ink-soft);font-family:var(--font-text);font-size:15px}
 .clues li b{font-family:var(--font-pixel);font-weight:400;font-size:11px}
@@ -289,6 +298,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 </footer>
 
 <button class="hud" id="hud" aria-label="발견 기록 보기">✦ 0/6</button>
+<button class="acct" id="acct">LOG IN</button>
 <button class="music" id="music" aria-pressed="false" aria-label="배경 음악 켜기/끄기">♪ PLAY</button>
 <div id="ytHost" aria-hidden="true"><div id="yt"></div></div>
 <div class="waterbar" id="waterbar" hidden><span>물을 들고 있어요. 알은 맨 위에 있어요</span><button id="goEgg">▲ 알에게</button><button id="spill">쏟기</button></div>
@@ -304,6 +314,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 <div class="depth" id="depth" aria-live="polite"></div>
 <div id="inkLayer" aria-hidden="true"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
 const PAL = {b:'#2130E6', d:'#141B8C', s:'#8E97F2', p:'#F2EBD3', w:'#D3D3F0'};
@@ -519,7 +530,7 @@ function renderFound(){
   $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
 }
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.dataset.decoy)));
-$$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; mark(b.dataset.open); open(b.dataset.open); }));
+$$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; mark(b.dataset.open); open(b.dataset.open); if (b.dataset.open === 'guestbook') loadGB(); if (b.dataset.open === 'diary') loadDiary(); }));
 $('[data-fountain]').addEventListener('click', e => {
   mark('fountain');
   if (water >= MAX){ toast('알이 이미 깨어났어요. 맨 위에서 새 알을 받을 수 있어요.'); return; }
@@ -536,15 +547,47 @@ $$('.ring-node').forEach(n => {
 function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
 
 /* ---------- panel content ---------- */
-const DIARY = [
-  {d:'2026.12.04', sd:'STARDATE 2026.338', t:'우주를 하나 짓기로 했다', p:'블로그라기보다 방에 가깝다. 매년 벽지를 새로 바르는 방. 올해의 벽지는 우주로 정했다. 가운데에는 아직 깨지지 않은 알을 하나 두었다.'},
-  {d:'2026.11.28', sd:'STARDATE 2026.332', t:'파란색만 쓰기', p:'색을 하나만 쓰면 오히려 말이 많아진다. 진하게, 연하게, 점으로, 면으로. 한 가지 잉크로 얼마나 멀리 갈 수 있는지 보고 싶다.'},
-  {d:'2026.11.15', sd:'STARDATE 2026.319', t:'첫 번째 메모', p:'좋아하는 웹사이트들의 공통점: 만든 사람이 보인다는 것. 서툴러도 괜찮다는 얼굴을 하고 있다는 것.'}
-];
 const MEMO_SAMPLE = ['알은 일곱 번 물을 주면 깨어난다','27년의 테마 후보: 심해? 온실? 오래된 극장?','방명록 답장은 일요일 밤에','좋아하는 단어: 궤도, 미열, 조각','파란색 잉크 #2130E6'];
 const BUCKET = [{t:'오로라 직접 보기',x:60,y:70},{t:'혼자 야간 기차 끝까지 타보기',x:150,y:40},{t:'책 한 권 만들기',x:240,y:96},{t:'모르는 도시에서 한 달 살기',x:320,y:46},{t:'새벽 바다 수영',x:400,y:120},{t:'직접 만든 게임 출시하기',x:300,y:170},{t:'이 우주를 10년 동안 유지하기',x:150,y:180}];
 const LIFE = [{y:2008,v:0},{y:2010,v:-1,e:'이사'},{y:2013,v:3,e:'첫 단짝'},{y:2016,v:-3,e:'길을 잃음'},{y:2018,v:0},{y:2019,v:2,e:'처음 쓴 시'},{y:2021,v:-2,e:'긴 겨울'},{y:2023,v:4,e:'첫 앱 출시'},{y:2025,v:1},{y:2026,v:3,e:'이 우주를 지음'}];
 const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨졌나요? 물 주고 갑니다 ✦'},{n:'익명의 혜성',d:'2026.12.01',m:'파란색 너무 좋아요. 27년 테마 기대할게요.'}];
+
+/* ---------- shared data (Supabase) ---------- */
+const SB_URL = 'https://pauevgilcdmjiksygqlp.supabase.co';
+const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let GB = [], DIARY_ROWS = [], me = null, current = null;
+let gbState = 'loading', diaryState = 'loading';
+const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID(); store.set('cid', v); return v; })();
+let liked = new Set(store.get('liked', []));
+const fmt = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`; };
+const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
+async function loadGB(){
+  if (!sb){ gbState = 'error'; return; }
+  const { data, error } = await sb.from('guestbook').select('id,name,message,like_count,created_at').order('created_at', { ascending: false }).limit(200);
+  if (error){ gbState = 'error'; } else { GB = data; gbState = 'ok'; }
+  rerender('guestbook');
+}
+async function loadDiary(){
+  if (!sb){ diaryState = 'error'; return; }
+  const { data, error } = await sb.from('diary').select('id,title,body,created_at,author_id,profiles(nickname)').order('created_at', { ascending: false }).limit(100);
+  if (error){ diaryState = 'error'; } else { DIARY_ROWS = data; diaryState = 'ok'; }
+  rerender('diary');
+}
+async function loadMe(session){
+  if (!session){ me = null; }
+  else {
+    const { data } = await sb.from('profiles').select('id,nickname,is_admin').eq('id', session.user.id).maybeSingle();
+    me = data || { id: session.user.id, nickname: session.user.email.split('@')[0], is_admin: false };
+  }
+  $('#acct').textContent = me ? me.nickname : 'LOG IN';
+  ['guestbook','diary','account'].forEach(rerender);
+}
+if (sb){
+  sb.auth.getSession().then(({ data }) => loadMe(data.session));
+  sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => loadMe(session), 0); });
+  loadGB(); loadDiary();
+}
 
 const views = {
   clues: () => ({ title:'FIELD NOTES <span>발견 기록</span>', html: `
@@ -553,8 +596,26 @@ const views = {
       return `<li class="${got?'got':''}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(h.clue)}</span><b>${got ? esc(h.name)+' ✦' : '???'}</b></li>`; }).join('')}</ul>
     <p class="hint" style="margin-top:14px">아래로 내려갈수록 깊어져요. 아무거나 눌러 보세요. 대부분은 그냥 우주 쓰레기예요.</p>`}),
   diary: () => ({ title:'LOGBOOK <span>일기</span>', html: `
-    <p class="eyebrow"><span>병 속에 들어 있던 항해일지</span><em>${DIARY.length} ENTRIES</em><span class="sample">예시 글</span></p>
-    <div class="log">${DIARY.map(e=>`<article><time>${e.d}<small>${e.sd}</small></time><div><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p></div></article>`).join('')}</div>`}),
+    <p class="eyebrow"><span>병 속에 들어 있던 항해일지</span><em>${DIARY_ROWS.length} ENTRIES</em></p>
+    ${me ? `<form class="gb-form" id="diaryForm">
+        <label for="dTitle" class="hint">제목</label><input id="dTitle" maxlength="80" required>
+        <label for="dBody" class="hint">내용</label><textarea id="dBody" maxlength="4000" required style="min-height:120px"></textarea>
+        <div><button class="btn">WRITE ✦ 쓰기</button></div><p class="err" id="dErr" hidden></p>
+      </form>` : `<p class="hint" style="margin-bottom:12px"><button class="del" id="toLogin">로그인</button>하면 일기를 쓸 수 있어요.</p>`}
+    ${diaryState === 'loading' ? '<p class="hint">불러오는 중…</p>' : diaryState === 'error' ? '<p class="err">일기를 불러오지 못했어요.</p>' : ''}
+    <div class="log">${DIARY_ROWS.map(e=>`<article><time>${fmt(e.created_at)}<small>${esc(e.profiles ? e.profiles.nickname : '')}</small></time><div><h3>${esc(e.title)}</h3><p style="white-space:pre-wrap">${esc(e.body)}</p>
+      ${me && (me.id === e.author_id || me.is_admin) ? `<button class="del" data-del-diary="${e.id}">삭제</button>` : ''}</div></article>`).join('')}</div>`,
+    bind(){
+      const tl = $('#toLogin'); if (tl) tl.onclick = () => open('account');
+      const f = $('#diaryForm'); if (f) f.onsubmit = async ev => { ev.preventDefault();
+        const title = $('#dTitle').value.trim(), body = $('#dBody').value.trim(); if (!title || !body) return;
+        const { error } = await sb.from('diary').insert({ title, body });
+        if (error){ const e = $('#dErr'); e.textContent = '저장하지 못했어요: ' + error.message; e.hidden = false; return; }
+        await loadDiary(); toast('일기를 남겼어요.'); };
+      $$('[data-del-diary]').forEach(b => b.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
+        const { error } = await sb.from('diary').delete().eq('id', +b.dataset.delDiary);
+        if (error) toast('삭제하지 못했어요.'); else loadDiary(); });
+    } }),
   memo: () => { const mine = store.get('memos', []); const all = [...mine, ...MEMO_SAMPLE];
     return { title:'MEMO <span>메모 조각</span>', html: `
       <p class="eyebrow"><span>궤도를 떠도는 생각들</span><span class="sample">처음 다섯 장은 예시</span></p>
@@ -591,24 +652,64 @@ const views = {
         <path d="${area}" fill="url(#hd)" opacity=".55"/><path d="${d}" fill="none" stroke="${DEEP}" stroke-width="3.5" stroke-linecap="round"/>${ev}${xT}
       </svg></div>
       <p class="curve-note">점선이 평온(0)이에요. 칠해진 점은 오르막의 기억, 빈 점은 내리막의 기억이에요.</p>`}; },
-  guestbook: () => { const all = [...store.get('gb',[]), ...GB_SAMPLE.map(e=>({...e,sample:1}))];
-    return { title:'GUESTBOOK <span>방명록</span>', html: `
-      <p class="eyebrow"><span>위성이 받아 적은 말들</span></p>
+  guestbook: () => ({ title:'GUESTBOOK <span>방명록</span>', html: `
+      <p class="eyebrow"><span>위성이 받아 적은 말들</span><em>${GB.length} SIGNS</em></p>
       <form class="gb-form" id="gbForm">
-        <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" required>
+        <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" value="${me ? esc(me.nickname) : ''}" required>
         <label for="gbMsg" class="hint">남길 말</label><textarea id="gbMsg" maxlength="300" placeholder="이 우주에 흔적 남기기" required></textarea>
-        <div><button class="btn">SIGN ✦ 남기기</button></div>
-        <p class="hint">시안이라 지금은 이 브라우저에만 저장돼요.</p>
+        <div><button class="btn">SIGN ✦ 남기기</button></div><p class="err" id="gbErr" hidden></p>
       </form>
-      <div class="gb">${all.map(e=>`<article class="gb-entry"><header><span>✦ ${esc(e.n)}</span><span>${esc(e.d)}${e.sample?' · 예시':''}</span></header><p>${esc(e.m)}</p></article>`).join('')}</div>`,
-      bind(){ $('#gbForm').onsubmit = ev => { ev.preventDefault(); const n=$('#gbName').value.trim(), m=$('#gbMsg').value.trim(); if(!n||!m) return;
-        const t=new Date(), d=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-        store.set('gb',[{n,m,d},...store.get('gb',[])]); window.__stampNext && window.__stampNext({n,m}); close(); toast('배경을 드래그해 보세요.'); }; } }; }
+      ${gbState === 'loading' ? '<p class="hint">불러오는 중…</p>' : gbState === 'error' ? '<p class="err">방명록을 불러오지 못했어요.</p>' : ''}
+      <div class="gb">${GB.map(e=>`<article class="gb-entry"><header><span>✦ ${esc(e.name)}</span><span>${fmt(e.created_at)}</span></header><p>${esc(e.message)}</p>
+        <footer>${me && me.is_admin ? `<button class="del" data-del-gb="${e.id}">삭제</button>` : ''}<button class="like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></footer></article>`).join('')}</div>`,
+      bind(){
+        $('#gbForm').onsubmit = async ev => { ev.preventDefault(); const name=$('#gbName').value.trim(), message=$('#gbMsg').value.trim(); if(!name||!message) return;
+          if (!sb) return; const btn = ev.target.querySelector('button'); btn.disabled = true;
+          const { data, error } = await sb.from('guestbook').insert({ name, message }).select('id,name,message,like_count,created_at').single();
+          btn.disabled = false;
+          if (error){ const e = $('#gbErr'); e.textContent = '남기지 못했어요: ' + error.message; e.hidden = false; return; }
+          GB.unshift(data); window.__stampNext && window.__stampNext({ n: name, m: message }); close(); toast('배경을 드래그해 보세요.'); };
+        $$('[data-like]').forEach(b => b.onclick = async () => { const id = +b.dataset.like; b.disabled = true;
+          const { data, error } = await sb.rpc('toggle_like', { p_entry: id, p_client: cid }); b.disabled = false;
+          if (error || !data || !data[0]) { toast('좋아요를 누르지 못했어요.'); return; }
+          const r = data[0]; r.liked ? liked.add(id) : liked.delete(id); store.set('liked', [...liked]);
+          const row = GB.find(x => x.id === id); if (row) row.like_count = r.like_count; rerender('guestbook'); });
+        $$('[data-del-gb]').forEach(b => b.onclick = async () => { if (!confirm('이 방명록을 삭제할까요?')) return;
+          const { error } = await sb.from('guestbook').delete().eq('id', +b.dataset.delGb);
+          if (error) toast('삭제하지 못했어요.'); else loadGB(); });
+      } }),
+  account: () => { const mode = views.account.mode || 'login';
+    if (me) return { title:'ACCOUNT <span>계정</span>', html: `
+      <p class="eyebrow"><span>${esc(me.nickname)}</span>${me.is_admin ? '<em>ADMIN</em>' : ''}</p>
+      <button class="btn" id="logout">LOG OUT ✦ 로그아웃</button>`,
+      bind(){ $('#logout').onclick = async () => { await sb.auth.signOut(); toast('로그아웃했어요.'); close(); }; } };
+    return { title:'ACCOUNT <span>계정</span>', html: `
+      <div class="tabs"><button data-mode="login" aria-pressed="${mode==='login'}">LOG IN 로그인</button><button data-mode="signup" aria-pressed="${mode==='signup'}">SIGN UP 가입</button></div>
+      <form class="gb-form" id="authForm">
+        ${mode==='signup' ? '<label for="aNick" class="hint">닉네임</label><input id="aNick" maxlength="24" required>' : ''}
+        <label for="aEmail" class="hint">이메일</label><input id="aEmail" type="email" autocomplete="email" required>
+        <label for="aPw" class="hint">비밀번호 (6자 이상)</label><input id="aPw" type="password" minlength="6" autocomplete="${mode==='signup'?'new-password':'current-password'}" required>
+        <div><button class="btn">${mode==='signup' ? 'SIGN UP ✦ 가입' : 'LOG IN ✦ 로그인'}</button></div>
+        <p class="err" id="aErr" hidden></p>
+      </form>`,
+      bind(){
+        $$('[data-mode]').forEach(b => b.onclick = () => { views.account.mode = b.dataset.mode; open('account', true); });
+        $('#authForm').onsubmit = async ev => { ev.preventDefault(); if (!sb) return;
+          const email = $('#aEmail').value.trim(), password = $('#aPw').value, err = $('#aErr'); err.hidden = true;
+          let res;
+          if (mode === 'signup'){
+            res = await sb.auth.signUp({ email, password, options: { data: { nickname: $('#aNick').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
+            if (!res.error && !res.data.session){ err.textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.'; err.hidden = false; return; }
+          } else res = await sb.auth.signInWithPassword({ email, password });
+          if (res.error){ err.textContent = res.error.message; err.hidden = false; return; }
+          toast('로그인했어요.'); close(); };
+      } }; }
 };
 const veil = $('#veil'); let opener = null;
-function open(k){ const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); $('#winX').focus(); }
+function open(k, keep){ current = k; const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
 function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true}); }
 $('#winX').onclick = close;
+$('#acct').addEventListener('click', () => { opener = $('#acct'); open('account'); });
 veil.addEventListener('click', e => { if (e.target === veil) close(); });
 addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) close(); else if (holding) setHolding(false); } });
 
@@ -647,11 +748,11 @@ mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
 $('#eggBtn').addEventListener('click', () => { if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); } }, { once: true });
 
 /* ---------- guestbook: write from NEBULA SCAN 01 ---------- */
-$('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#scanGb'); open('guestbook'); });
+$('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#scanGb'); open('guestbook'); loadGB(); });
 
 /* ---------- guestbook ink: drag on background to stamp entries letter by letter ---------- */
 const ink = $('#inkLayer');
-const gbPool = () => [...store.get('gb', []), ...GB_SAMPLE];
+const gbPool = () => GB.length ? GB.map(e => ({ n: e.name, m: e.message })) : GB_SAMPLE;
 let sentence = '', idx = 0, lastPick = -1;
 function nextSentence(){
   const pool = gbPool(); let i = Math.floor(Math.random()*pool.length);
