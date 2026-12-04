@@ -29,9 +29,6 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* ---------- LAYERS ---------- */
 .layer{position:relative;overflow:hidden;isolation:isolate}
 .layer > .stars{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.layer-head{position:absolute;z-index:6;left:max(16px,env(safe-area-inset-left,0px));top:40px;display:flex;flex-direction:column;gap:6px}
-.layer-head b{font-family:var(--font-pixel);font-weight:400;font-size:clamp(20px,3vw,34px);line-height:1;letter-spacing:.02em;color:var(--paper);width:max-content;max-width:calc(100vw - 32px)}
-.layer-head span{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 
 .thing{position:absolute;z-index:5;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
 .thing canvas{transition:transform .15s steps(2)}
@@ -51,6 +48,9 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 
 .tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
 .tile canvas{width:100%;height:100%}
+#scanGb{z-index:6;cursor:pointer}
+#scanGb:hover canvas,#scanGb:focus-visible canvas{animation:jig .4s steps(2) infinite}
+#scanGb span{color:var(--paper)}
 .tile span{position:absolute;left:0;top:100%;margin-top:3px;font-family:var(--font-mono);font-size:9px;white-space:nowrap}
 .dark .tile span{color:var(--paper)}
 
@@ -106,6 +106,13 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 @media (prefers-reduced-motion:no-preference){.marquee div{animation:roll 40s linear infinite}}
 @media (prefers-reduced-motion:reduce){.marquee div{padding-left:16px}}
 @keyframes roll{to{transform:translateX(-100%)}}
+
+/* ---------- GUESTBOOK INK (drag to stamp) ---------- */
+#inkLayer{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none;overflow:visible}
+#inkLayer span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;color:var(--paper);white-space:pre;transform-origin:0 50%}
+body.stamping{user-select:none;-webkit-user-select:none}
+.depth{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);opacity:0;transition:opacity .5s;pointer-events:none}
+.depth.on{opacity:1}
 
 /* ---------- HUD ---------- */
 .hud{position:fixed;z-index:70;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -211,7 +218,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 
   <div class="frag mono wide" style="left:12%;top:24%">37.566535, 126.977969</div>
   <div class="frag mono v wide" style="right:7%;top:36%">46.031296113456, 12.770405477883</div>
-  <div class="tile wide" style="left:8%;top:58%"><canvas class="px scan" data-seed="3"></canvas><span>NEBULA SCAN 01</span></div>
+  <button class="tile" id="scanGb" style="left:8%;top:58%" aria-label="방명록 쓰기"><canvas class="px scan" data-seed="3"></canvas><span>NEBULA SCAN 01</span></button>
 
   <div class="egg-zone">
     <div class="bubble quiet" id="bubble" aria-live="polite">…</div>
@@ -222,9 +229,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 </section>
 
 <!-- ===== LAYER 01 : ORBIT ===== -->
-<section class="layer dark" id="orbit" aria-label="궤도 쓰레기대">
+<section class="layer dark" id="orbit" data-depth="DEPTH 0,384 KM" aria-label="궤도 쓰레기대">
   <canvas class="stars" data-tone="dark" data-seed="17"></canvas>
-  <div class="layer-head"><b>LAYER 01 / ORBIT</b><span>DEPTH 0,384 KM</span></div>
 
   <div class="tile" style="right:8%;top:9%"><canvas class="px scan" data-seed="11"></canvas><span>SECTOR 7G</span></div>
   <div class="tile wide" style="left:46%;top:62%"><canvas class="px scan" data-seed="41"></canvas><span>DUST / 0.003LY</span></div>
@@ -242,9 +248,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 </section>
 
 <!-- ===== LAYER 02 : NEBULA ===== -->
-<section class="layer dark" id="nebula" aria-label="성운">
+<section class="layer dark" id="nebula" data-depth="DEPTH 41,900 KM" aria-label="성운">
   <canvas class="stars" data-tone="dark" data-seed="29" data-dense="1"></canvas>
-  <div class="layer-head"><b>LAYER 02 / NEBULA</b><span>DEPTH 41,900 KM</span></div>
 
   <div class="tile" style="left:6%;top:14%"><canvas class="px scan" data-seed="57"></canvas><span>CLOUD FORMATION</span></div>
   <div class="tile wide" style="right:30%;top:80%"><canvas class="px scan" data-seed="73"></canvas><span>SIGNAL NOISE 88Hz</span></div>
@@ -264,9 +269,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 </section>
 
 <!-- ===== LAYER 03 : ABYSS ===== -->
-<section class="layer dark" id="abyss" aria-label="심연">
+<section class="layer dark" id="abyss" data-depth="DEPTH ??? KM" aria-label="심연">
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
-  <div class="layer-head"><b>LAYER 03 / ABYSS</b><span>DEPTH ??? KM</span></div>
   <div class="frag pix" style="left:10%;top:86%">YOU HAVE REACHED THE BOTTOM (ALMOST)</div>
   <div class="frag mono v wide" style="right:4%;top:50%">-20.182263553217, 150.45770983612</div>
 
@@ -297,6 +301,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
   </section>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="depth" id="depth" aria-live="polite"></div>
+<div id="inkLayer" aria-hidden="true"></div>
 
 <script>
 (() => {
@@ -597,7 +603,7 @@ const views = {
       <div class="gb">${all.map(e=>`<article class="gb-entry"><header><span>✦ ${esc(e.n)}</span><span>${esc(e.d)}${e.sample?' · 예시':''}</span></header><p>${esc(e.m)}</p></article>`).join('')}</div>`,
       bind(){ $('#gbForm').onsubmit = ev => { ev.preventDefault(); const n=$('#gbName').value.trim(), m=$('#gbMsg').value.trim(); if(!n||!m) return;
         const t=new Date(), d=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-        store.set('gb',[{n,m,d},...store.get('gb',[])]); open('guestbook'); toast('방명록에 남겼어요.'); }; } }; }
+        store.set('gb',[{n,m,d},...store.get('gb',[])]); window.__stampNext && window.__stampNext({n,m}); close(); toast('배경을 드래그해 보세요.'); }; } }; }
 };
 const veil = $('#veil'); let opener = null;
 function open(k){ const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); $('#winX').focus(); }
@@ -639,6 +645,62 @@ function stopMusic(){ wantPlay = false; setMusicUI(false); if (ytReady) yt.pause
 mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
 /* 처음 알을 누를 때 음악도 같이 시작 (한 번만) */
 $('#eggBtn').addEventListener('click', () => { if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); } }, { once: true });
+
+/* ---------- guestbook: write from NEBULA SCAN 01 ---------- */
+$('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#scanGb'); open('guestbook'); });
+
+/* ---------- guestbook ink: drag on background to stamp entries letter by letter ---------- */
+const ink = $('#inkLayer');
+const gbPool = () => [...store.get('gb', []), ...GB_SAMPLE];
+let sentence = '', idx = 0, lastPick = -1;
+function nextSentence(){
+  const pool = gbPool(); let i = Math.floor(Math.random()*pool.length);
+  if (pool.length > 1 && i === lastPick) i = (i+1) % pool.length;
+  lastPick = i; const e = pool[i]; sentence = `${e.m} — ${e.n}   `; idx = 0;
+}
+window.__stampNext = (e) => { sentence = `${e.m} — ${e.n}   `; idx = 0; };
+const ctxM = document.createElement('canvas').getContext('2d');
+ctxM.font = '18px "Gowun Batang", serif';
+let dragging = false, px = 0, py = 0, carry = 0;
+function sizeInk(){ ink.style.height = document.documentElement.scrollHeight + 'px'; }
+addEventListener('resize', sizeInk); sizeInk();
+function stamp(x, y, ang){
+  if (!sentence || idx >= sentence.length) nextSentence();
+  const ch = sentence[idx++];
+  const sp = document.createElement('span'); sp.textContent = ch;
+  sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${ang}rad)`;
+  ink.appendChild(sp);
+  return Math.max(ctxM.measureText(ch).width, 6) + 1;
+}
+const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast');
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || blocked(e.target)) return;
+  e.preventDefault(); dragging = true; document.body.classList.add('stamping');
+  px = e.pageX; py = e.pageY;
+  carry = stamp(px, py, 0);
+});
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  let dx = e.pageX - px, dy = e.pageY - py, dist = Math.hypot(dx, dy);
+  if (!dist) return;
+  const ang = Math.atan2(dy, dx), ux = dx/dist, uy = dy/dist;
+  while (dist >= carry){
+    px += ux*carry; py += uy*carry; dist -= carry;
+    carry = stamp(px, py, ang);
+  }
+  carry -= dist; px = e.pageX; py = e.pageY;
+});
+const endDrag = () => { if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
+
+/* ---------- depth notice (bottom-right, brief) ---------- */
+const depthEl = $('#depth');
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (!en.isIntersecting) return;
+  depthEl.textContent = en.target.dataset.depth; depthEl.classList.add('on');
+  clearTimeout(io.t); io.t = setTimeout(() => depthEl.classList.remove('on'), 2200);
+}), { threshold: .35 });
+$$('section[data-depth]').forEach(sec => io.observe(sec));
 
 renderMeter(); renderFound();
 })();
