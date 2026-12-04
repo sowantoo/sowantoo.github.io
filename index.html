@@ -112,6 +112,9 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* ---------- HUD ---------- */
 .hud{position:fixed;z-index:70;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
 .hud:hover{background:var(--ink);color:var(--paper)}
+.music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.music:hover,.music[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#ytHost{position:fixed;left:-9999px;top:0;width:200px;height:120px;pointer-events:none}
 .waterbar{position:fixed;z-index:70;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--paper);padding:8px 10px 8px 14px;font-size:13px;box-shadow:4px 4px 0 var(--ink-soft);width:max-content;max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
 .waterbar button{font-family:var(--font-pixel);font-size:11px;border:2px solid var(--paper);padding:4px 8px}
 .waterbar button:hover{background:var(--paper);color:var(--ink)}
@@ -309,6 +312,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-soft)}
 </footer>
 
 <button class="hud" id="hud" aria-label="발견 기록 보기">✦ 0/6</button>
+<button class="music" id="music" aria-pressed="false" aria-label="배경 음악 켜기/끄기">♪ PLAY</button>
+<div id="ytHost" aria-hidden="true"><div id="yt"></div></div>
 <div class="waterbar" id="waterbar" hidden><span>물을 들고 있어요. 알은 맨 위에 있어요</span><button id="goEgg">▲ 알에게</button><button id="spill">쏟기</button></div>
 <canvas class="px drop-cursor" id="dropCursor" width="9" height="12" hidden aria-hidden="true"></canvas>
 
@@ -638,6 +643,29 @@ function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true
 $('#winX').onclick = close;
 veil.addEventListener('click', e => { if (e.target === veil) close(); });
 addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) close(); else if (holding) setHolding(false); } });
+
+/* ---------- music (YouTube, plays only after a click) ---------- */
+const VIDEO = 'DC-cqWO_GM0';
+const mBtn = $('#music');
+let yt = null, ytReady = false, wantPlay = false, playing = false;
+function setMusicUI(on){ playing = on; mBtn.setAttribute('aria-pressed', on); mBtn.textContent = on ? '♪ STOP' : '♪ PLAY'; }
+function loadYT(){
+  if (window.YT || loadYT.done) return; loadYT.done = true;
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player('yt', { videoId: VIDEO, playerVars: { playsinline: 1, controls: 0, loop: 1, playlist: VIDEO },
+      events: {
+        onReady: () => { ytReady = true; yt.setVolume(60); if (wantPlay) yt.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) setMusicUI(true); else if (e.data === YT.PlayerState.PAUSED) setMusicUI(false); },
+        onError: () => { setMusicUI(false); toast('음악을 불러오지 못했어요.'); }
+      } });
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+}
+function startMusic(){ wantPlay = true; setMusicUI(true); if (ytReady) yt.playVideo(); else loadYT(); }
+function stopMusic(){ wantPlay = false; setMusicUI(false); if (ytReady) yt.pauseVideo(); }
+mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
+/* 처음 알을 누를 때 음악도 같이 시작 (한 번만) */
+$('#eggBtn').addEventListener('click', () => { if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); } }, { once: true });
 
 renderMeter(); renderFound();
 })();
