@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>welcome</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="page.css">
+<style>
+.wrap{max-width:1000px}
+.count{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.sky{position:relative;border-top:1px solid #1c2050;border-bottom:1px solid #1c2050;margin:8px 0 36px}
+.sky svg{display:block;width:100%;height:auto}
+.sky .st{cursor:pointer}
+.sky .st:focus{outline:none}
+.sky .st:hover .core,.sky .st:focus-visible .core{transform:scale(1.35)}
+.sky .core{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.sky text{font-family:var(--font-text);font-size:13px;fill:var(--paper);pointer-events:none}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:28px}
+@media (max-width:640px){.add{grid-template-columns:1fr}}
+.add input{background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:8px 2px}
+.list{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:40px}
+.list li{break-inside:avoid;border-top:1px solid #1c2050}
+.list button{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;width:100%;text-align:left;padding:12px 2px}
+.list .g{font-size:13px;color:#4b5190}
+.list .done .g{color:var(--paper)}
+.list .t{font-family:var(--font-text);font-size:16px}
+.list .done .t{color:var(--paper)}
+.list li:not(.done) .t{color:#b9bde6}
+.list small{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft)}
+.list button:hover .t{text-decoration:underline;text-underline-offset:4px}
+
+/* detail: a full-height sheet so it reads like its own page */
+.sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;justify-content:flex-end}
+.paper{background:#000;border-left:1px solid #2a2f66;width:min(640px,100%);height:100%;overflow:auto;padding:28px max(22px,env(safe-area-inset-right,0px)) 60px 28px}
+.paper .close{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.paper .close:hover{color:var(--paper)}
+.quote{margin:28px 0 8px;font-family:var(--font-text);font-size:clamp(24px,4.5vw,34px);font-weight:700;line-height:1.35}
+.quote::before{content:"“";color:var(--ink-soft)}
+.quote::after{content:"”";color:var(--ink-soft)}
+.status{font-family:var(--font-pixel);font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
+.status.on{color:var(--paper)}
+.note{margin:14px 0 0;font-family:var(--font-text);font-size:15px;line-height:1.8;color:#b9bde6;white-space:pre-wrap}
+.adm{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.adm button{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);text-decoration:underline}
+.adm button:hover{color:var(--paper)}
+.proofs{margin-top:40px;display:grid;gap:36px}
+.proofs h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:12px;letter-spacing:.12em;color:var(--ink-soft)}
+.proof{display:grid;gap:12px}
+.proof blockquote{margin:0;padding:2px 0 2px 12px;border-left:2px solid var(--ink-soft);font-family:var(--font-text);font-size:13px;color:var(--ink-soft)}
+.proof p{margin:0;font-family:var(--font-text);font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.media.one{grid-template-columns:1fr}
+.media img,.media video{width:100%;display:block;background:#05051a}
+.proof footer{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.proof footer button{text-decoration:underline;color:var(--ink-soft)}
+.pform{display:grid;gap:12px;margin-top:36px;padding-top:20px;border-top:1px solid #1c2050}
+.pform textarea{background:transparent;border:0;border-bottom:1px solid #2a2f66;min-height:90px}
+.pform .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs span{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);border:1px solid #2a2f66;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="./">← UNIVERSE</a>
+    <span id="acct"></span>
+  </header>
+  <header class="top"><h1>BUCKET LIST</h1><span class="count" id="count"></span></header>
+
+  <div class="sky"><svg id="sky" viewBox="0 0 1000 380" role="img" aria-label="버킷리스트 별자리"></svg></div>
+
+  <form class="add" id="add" hidden>
+    <label class="hint">하고 싶은 것<input id="aTitle" maxlength="80" required></label>
+    <label class="hint">메모<input id="aNote" maxlength="500"></label>
+    <button class="btn">ADD ✦</button>
+  </form>
+
+  <p class="hint" id="state">불러오는 중…</p>
+  <ul class="list" id="list"></ul>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="dTitle"></article>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shared.js"></script>
+<script>
+(() => {
+const { sb, SB_URL, $, $$, esc, day, toast } = U;
+const mediaUrl = p => `${SB_URL}/storage/v1/object/public/bucket/${p.split('/').map(encodeURIComponent).join('/')}`;
+const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let items = [], proofs = {};
+const admin = () => !!(U.me && U.me.is_admin);
+
+async function load(){
+  if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
+  const { data, error } = await sb.from('bucket_items').select('*').order('created_at');
+  if (error){ $('#state').textContent = '불러오지 못했어요.'; return; }
+  items = data; render(); route();
+}
+
+/* ---------- constellation ---------- */
+function pos(it){ const r = rand(it.id * 7919 + 3); return [60 + r() * 880, 40 + r() * 300]; }
+function star(x, y, s){ return `M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z`; }
+function render(){
+  const lit = items.filter(i => i.done).sort((a, b) => new Date(a.done_at) - new Date(b.done_at));
+  $('#count').textContent = items.length ? `${lit.length} / ${items.length} LIT` : '';
+  $('#add').hidden = !admin();
+  $('#state').textContent = items.length ? '' : '아직 버킷리스트가 없어요.';
+  // background dust
+  const r = rand(11); let dust = '';
+  for (let i = 0; i < 140; i++) dust += `<rect x="${(r()*1000).toFixed(1)}" y="${(r()*380).toFixed(1)}" width="1.5" height="1.5" fill="${r() < .2 ? '#8E97F2' : '#2a2f66'}"/>`;
+  const lines = lit.slice(1).map((it, k) => { const [x1, y1] = pos(lit[k]), [x2, y2] = pos(it); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8E97F2" stroke-width="1" opacity=".7"/>`; }).join('');
+  const stars = items.map(it => { const [x, y] = pos(it);
+    return `<g class="st" tabindex="0" role="button" data-id="${it.id}" aria-label="${esc(it.title)}${it.done ? ' (완료)' : ''}">
+      <circle cx="${x}" cy="${y}" r="18" fill="transparent"/>
+      ${it.done
+        ? `<path class="core" d="${star(x, y, 9)}" fill="#F2EBD3"/><text x="${x + 14}" y="${y + 4}">${esc(it.title)}</text>`
+        : `<circle class="core" cx="${x}" cy="${y}" r="4" fill="none" stroke="#4b5190" stroke-width="1.2" stroke-dasharray="2 2"/>`}
+      <title>${esc(it.title)}</title></g>`; }).join('');
+  $('#sky').innerHTML = dust + lines + stars;
+  $$('#sky .st').forEach(g => { const go = () => openItem(+g.dataset.id); g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
+  $('#list').innerHTML = items.map(it => `<li class="${it.done ? 'done' : ''}"><button data-id="${it.id}"><span class="g">${it.done ? '✦' : '○'}</span><span class="t">${esc(it.title)}</span><small>${it.done ? day(it.done_at).slice(0, 10) : ''}</small></button></li>`).join('');
+  $$('#list button').forEach(b => b.onclick = () => openItem(+b.dataset.id));
+}
+
+/* ---------- detail sheet (hash: #item-<id>) ---------- */
+function openItem(id){ location.hash = 'item-' + id; }
+addEventListener('hashchange', route);
+function route(){
+  const m = location.hash.match(/^#item-(\d+)$/);
+  if (!m){ $('#sheet').hidden = true; document.body.style.overflow = ''; return; }
+  showItem(+m[1]);
+}
+function closeSheet(){ history.pushState('', '', location.pathname + location.search); route(); }
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+async function showItem(id){
+  const it = items.find(i => i.id === id); if (!it) return;
+  $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
+  drawItem(it, proofs[id]);
+  const { data } = await sb.from('bucket_proofs').select('*').eq('item_id', id).order('created_at', { ascending: false });
+  proofs[id] = data || []; if (location.hash === '#item-' + id) drawItem(it, proofs[id]);
+}
+function mediaHTML(list){
+  if (!list.length) return '';
+  return `<div class="media${list.length === 1 ? ' one' : ''}">${list.map(m => m.type === 'video'
+    ? `<video src="${esc(mediaUrl(m.path))}" controls playsinline preload="metadata"></video>`
+    : `<img src="${esc(mediaUrl(m.path))}" alt="" loading="lazy">`).join('')}</div>`;
+}
+function drawItem(it, ps){
+  const a = admin();
+  $('#paper').innerHTML = `
+    <button class="close" id="dClose">← BACK</button>
+    <h1 class="quote" id="dTitle">${esc(it.title)}</h1>
+    <span class="status ${it.done ? 'on' : ''}">${it.done ? '✦ DONE · ' + esc(day(it.done_at)) : '○ NOT YET'}</span>
+    ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
+    ${a ? `<div class="adm"><button id="dToggle">${it.done ? '완료 취소' : '완료로 표시'}</button><button id="dDel">항목 삭제</button></div>` : ''}
+    <section class="proofs">
+      <h2>PROOF ${ps ? '· ' + ps.length : ''}</h2>
+      ${!ps ? '<p class="hint">불러오는 중…</p>' : ps.length ? ps.map(p => `
+        <div class="proof">
+          <blockquote>“${esc(it.title)}” 인증</blockquote>
+          ${p.body ? `<p>${esc(p.body)}</p>` : ''}
+          ${mediaHTML(p.media)}
+          <footer><span>${esc(day(p.created_at))}</span>${a ? `<button data-delp="${p.id}">삭제</button>` : ''}</footer>
+        </div>`).join('') : '<p class="hint">아직 인증이 없어요.</p>'}
+    </section>
+    ${a ? `<form class="pform" id="pform">
+      <blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ink-soft);font-family:var(--font-text);font-size:13px;color:var(--ink-soft)">“${esc(it.title)}” 인증하기</blockquote>
+      <textarea id="pBody" maxlength="2000" placeholder="어땠는지"></textarea>
+      <div class="row"><label class="btn ghost" style="cursor:pointer">+ 사진 / 영상<input type="file" id="pFiles" accept="image/*,video/*" multiple hidden></label><span class="thumbs" id="pThumbs"></span></div>
+      <div class="row"><button class="btn" id="pSubmit">PROOF ✦ 올리기</button></div>
+      <p class="err" id="pErr" hidden></p>
+    </form>` : ''}`;
+  $('#dClose').onclick = closeSheet; $('#dClose').focus({ preventScroll: true });
+  if (!a) return;
+  $('#dToggle').onclick = () => setDone(it, !it.done);
+  $('#dDel').onclick = async () => { if (!confirm('이 항목과 인증을 모두 삭제할까요?')) return;
+    const paths = (proofs[it.id] || []).flatMap(p => p.media.map(m => m.path));
+    const { error } = await sb.from('bucket_items').delete().eq('id', it.id);
+    if (error){ toast('삭제하지 못했어요.'); return; }
+    if (paths.length) await sb.storage.from('bucket').remove(paths);
+    closeSheet(); load(); };
+  $$('[data-delp]').forEach(b => b.onclick = async () => { if (!confirm('이 인증을 삭제할까요?')) return;
+    const p = ps.find(x => x.id === +b.dataset.delp);
+    const { error } = await sb.from('bucket_proofs').delete().eq('id', p.id);
+    if (error){ toast('삭제하지 못했어요.'); return; }
+    if (p.media.length) await sb.storage.from('bucket').remove(p.media.map(m => m.path));
+    showItem(it.id); });
+  $('#pFiles').onchange = e => { $('#pThumbs').innerHTML = [...e.target.files].map(f => `<span>${f.type.startsWith('video') ? '▶' : '▣'} ${esc(f.name)}</span>`).join(''); };
+  $('#pform').onsubmit = e => addProof(e, it);
+}
+async function setDone(it, done){
+  const { error } = await sb.from('bucket_items').update({ done, done_at: done ? new Date().toISOString() : null }).eq('id', it.id);
+  if (error){ toast('바꾸지 못했어요.'); return; }
+  await load();
+}
+async function shrink(file){
+  if (file.type === 'image/gif') return file;
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  return new Promise(r => cv.toBlob(r, 'image/jpeg', .88));
+}
+async function addProof(e, it){
+  e.preventDefault();
+  const body = $('#pBody').value.trim(), files = [...$('#pFiles').files], err = $('#pErr'), btn = $('#pSubmit');
+  err.hidden = true;
+  if (!body && !files.length){ err.textContent = '글, 사진, 영상 중 하나는 있어야 해요.'; err.hidden = false; return; }
+  if (files.some(f => f.size > 50 * 1024 * 1024)){ err.textContent = '파일은 하나당 50MB까지 올릴 수 있어요.'; err.hidden = false; return; }
+  btn.disabled = true; btn.textContent = '올리는 중…';
+  try {
+    const media = [];
+    for (const f of files){
+      const video = f.type.startsWith('video');
+      const ext = video ? (f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') : (f.type === 'image/gif' ? 'gif' : 'jpg');
+      const path = `${it.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const blob = video ? f : await shrink(f);
+      const up = await sb.storage.from('bucket').upload(path, blob, { contentType: video ? f.type : (ext === 'gif' ? 'image/gif' : 'image/jpeg') });
+      if (up.error) throw up.error;
+      media.push({ path, type: video ? 'video' : 'image' });
+    }
+    const { error } = await sb.from('bucket_proofs').insert({ item_id: it.id, body, media });
+    if (error) throw error;
+    if (!it.done) await sb.from('bucket_items').update({ done: true, done_at: new Date().toISOString() }).eq('id', it.id);
+    toast('인증했어요.'); await load();
+  } catch (x) { err.textContent = '올리지 못했어요: ' + (x.message || x); err.hidden = false; btn.disabled = false; btn.textContent = 'PROOF ✦ 올리기'; }
+}
+
+$('#add').onsubmit = async e => { e.preventDefault();
+  const title = $('#aTitle').value.trim(); if (!title) return;
+  const { error } = await sb.from('bucket_items').insert({ title, note: $('#aNote').value.trim() });
+  if (error){ toast('추가하지 못했어요.'); return; }
+  e.target.reset(); load(); };
+
+U.onMe(() => { render(); route(); });
+load();
+})();
+</script>
+</body>
+</html>

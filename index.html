@@ -319,7 +319,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <div id="ytHost" aria-hidden="true"><div id="yt"></div></div>
 <nav class="cats" id="cats" aria-label="카테고리" aria-hidden="true">
   <a href="project.html">PROJECT</a>
-  <button data-cat="bucket">BUCKET LIST</button>
+  <a href="bucket.html">BUCKET LIST</a>
   <a href="diary.html">DIARY</a>
   <button data-cat="guestbook">GUESTBOOK</button>
   <a href="memo.html">MEMO</a>
@@ -553,7 +553,7 @@ function renderFound(){
   $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
 }
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => toast(b.dataset.decoy)));
-const PAGES = { diary: 'diary.html', memo: 'memo.html' };
+const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
   if (PAGES[k]){ setTimeout(() => location.href = PAGES[k], 350); return; }
   opener = b; open(k); if (k === 'guestbook') loadGB(); }));
@@ -746,7 +746,7 @@ const views = {
             const { error } = await sb.auth.signInWithPassword({ email: `${username}@id.sowon.invalid`, password });
             if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
             toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
-            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html'].includes(back)) location.href = back;
+            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html', 'bucket.html'].includes(back)) location.href = back;
           } catch (x) { err.textContent = x.message; err.hidden = false; }
           btn.disabled = false; };
       } }; }
