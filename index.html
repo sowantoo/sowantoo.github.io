@@ -113,6 +113,11 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 body.stamping{user-select:none;-webkit-user-select:none}
 .depth{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);opacity:0;transition:opacity .5s;pointer-events:none}
 .depth.on{opacity:1}
+/* shooting star: falls once per new depth; clicking it opens log in / sign up */
+.meteor{position:fixed;z-index:80;left:0;top:0;width:120px;height:44px;padding:0;transform-origin:100% 50%;cursor:pointer}
+.meteor i{position:absolute;right:16px;top:50%;width:96px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--ink-soft) 70%,var(--paper))}
+.meteor b{position:absolute;right:10px;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.meteor:hover b,.meteor:focus-visible b{box-shadow:0 0 0 3px var(--ink-soft)}
 
 /* ---------- HUD ---------- */
 .hud{position:fixed;z-index:70;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -561,7 +566,7 @@ const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 let GB = [], DIARY_ROWS = [], me = null, current = null;
 let gbState = 'loading', diaryState = 'loading';
-const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID(); store.set('cid', v); return v; })();
+const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); store.set('cid', v); return v; })();
 let liked = new Set(store.get('liked', []));
 const fmt = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`; };
 const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
@@ -800,12 +805,35 @@ addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDra
 
 /* ---------- depth notice (bottom-right, brief) ---------- */
 const depthEl = $('#depth');
+const depthOrder = $$('section[data-depth]');
+let deepest = -1;
+function meteor(){
+  const W = innerWidth, H = innerHeight;
+  const x0 = W * (.45 + Math.random() * .5), y0 = H * (.05 + Math.random() * .25);
+  const dx = W * (.35 + Math.random() * .2), dy = H * (.35 + Math.random() * .2);
+  const ang = Math.atan2(dy, -dx) * 180 / Math.PI;
+  const m = document.createElement('button');
+  m.className = 'meteor'; m.setAttribute('aria-label', '별똥별: 로그인 / 회원가입'); m.innerHTML = '<i></i><b></b>';
+  const at = (x, y) => `translate(${x - 120}px, ${y - 22}px) rotate(${ang}deg)`;
+  m.style.transform = at(x0, y0);
+  m.onclick = () => { m.remove(); opener = $('#acct'); open('account'); };
+  document.body.appendChild(m);
+  const anim = m.animate(reduce
+    ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }]
+    : [{ transform: at(x0, y0), opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { transform: at(x0 - dx, y0 + dy), opacity: 0 }],
+    { duration: reduce ? 3000 : 2600, easing: 'linear', fill: 'forwards' });
+  anim.onfinish = () => m.remove();
+}
 const io = new IntersectionObserver(entries => entries.forEach(en => {
   if (!en.isIntersecting) return;
+  const i = depthOrder.indexOf(en.target);
+  if (i > deepest) meteor();   // every time you move down into a deeper layer
+  deepest = i;
   depthEl.textContent = en.target.dataset.depth; depthEl.classList.add('on');
   clearTimeout(io.t); io.t = setTimeout(() => depthEl.classList.remove('on'), 2200);
 }), { threshold: .35 });
 $$('section[data-depth]').forEach(sec => io.observe(sec));
+new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) deepest = -1; }), { threshold: .6 }).observe($('#surface'));
 
 if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); open('account'); }
 
