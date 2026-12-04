@@ -347,6 +347,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <a href="diary.html">DIARY</a>
   <button data-cat="guestbook">GUESTBOOK</button>
   <a href="memo.html">MEMO</a>
+  <a href="writing.html">WRITING</a>
 </nav>
 <div class="waterbar" id="waterbar" hidden><span>물을 들고 있어요. 알은 맨 위에 있어요</span><button id="goEgg">▲ 알에게</button><button id="spill">쏟기</button></div>
 <canvas class="px drop-cursor" id="dropCursor" width="9" height="12" hidden aria-hidden="true"></canvas>
@@ -772,7 +773,7 @@ const views = {
             const { error } = await sb.auth.signInWithPassword({ email: `${username}@id.sowon.invalid`, password });
             if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
             toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
-            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html', 'bucket.html'].includes(back)) location.href = back;
+            const back = new URLSearchParams(location.search).get('back'); if (['diary.html', 'memo.html', 'project.html', 'bucket.html', 'writing.html'].includes(back)) location.href = back;
           } catch (x) { err.textContent = x.message; err.hidden = false; }
           btn.disabled = false; };
       } }; }
@@ -816,8 +817,14 @@ function loadYT(){
 function startMusic(){ wantPlay = true; setMusicUI(true); if (ytReady) yt.playVideo(); else loadYT(); }
 function stopMusic(){ wantPlay = false; setMusicUI(false); if (ytReady) yt.pauseVideo(); }
 mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
-/* 처음 알을 누를 때 음악도 같이 시작 (한 번만) */
-$('#eggBtn').addEventListener('click', () => { if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); } }, { once: true });
+/* 처음 아무 곳이나 누르면 음악 시작 (한 번만, 음악 버튼 자체는 제외) */
+function firstTouch(e){
+  if (e.target.closest && e.target.closest('#music')) return;
+  removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
+  if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); }
+}
+addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
+mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); });
 
 /* ---------- guestbook: write from NEBULA SCAN 01 ---------- */
 $('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#scanGb'); open('guestbook'); loadGB(); });
