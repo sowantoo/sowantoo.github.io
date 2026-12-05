@@ -16,6 +16,9 @@
 .wrap{max-width:1100px}
 .add{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
 .add textarea{flex:1 1 280px;min-height:60px;background:transparent;border:0;border-bottom:1px solid #2a2f66}
+.add input[type=date]{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:inherit;background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:4px 0;color-scheme:dark}
+.label .bc .dt{position:relative;display:inline-block}
+.label .bc .dt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .bar{display:flex;gap:18px;align-items:center;margin-bottom:12px;font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em}
 .bar button{color:var(--ink-soft)}
 .bar button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
@@ -140,6 +143,7 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 
   <form class="add" id="add" hidden>
     <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
+    <input type="date" id="mDate" aria-label="날짜">
     <button class="btn">PIN ✦</button>
     <div class="tagin" id="mTags"></div>
   </form>
@@ -174,6 +178,12 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 <script>
 (() => {
 const { sb, $, $$, esc, day, toast } = U;
+const seoulDay = ts => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
+// a chosen day, keeping the time of day it was written (or now)
+const onDay = (d, keep) => new Date(`${d}T${new Date(keep || Date.now()).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour12: false })}+09:00`).toISOString();
+// the date as a barcode's number: random digits (fixed per memo), then the day as YYMMDD
+const code = m => { const r = rand((m.id * 2654435761) % 2147483647 + 7); for (let i = 0; i < 6; i++) r(); const n = k => Array.from({ length: k }, (_, i) => Math.floor(r() * (i ? 10 : 9)) + (i ? 0 : 1)).join('');
+  return `${n(5)} ${n(3)}${seoulDay(m.created_at).slice(2).replaceAll('-', '')}`; };
 const rand = seed => { seed = Math.abs(Math.floor(seed)) % 2147483646 + 1; return () => (seed = (seed * 16807) % 2147483647) / 2147483647; };
 const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
 
@@ -399,7 +409,7 @@ function render(){
   $('#saved').hidden = true;
   $('#savedTitle').textContent = byTag ? '#' + curTag : '★ BOOKMARKS';
   $('#savedList').innerHTML = saved.length
-    ? saved.map(m => `<li><button data-open="${m.id}">${esc(m.body)}</button><small>${day(m.created_at)}</small></li>`).join('')
+    ? saved.map(m => `<li><button data-open="${m.id}">${esc(m.body)}</button><small>${code(m)}</small></li>`).join('')
     : '<li class="hint">아직 북마크한 메모가 없어요.</li>';
   $$('[data-open]').forEach(x => x.onclick = () => openMemo(+x.dataset.open));
 }
@@ -433,7 +443,7 @@ function pile(){
       const m = t.memo, box = Math.ceil(s * 1.5), b2 = document.createElement('button');
       b2.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
       b2.style.setProperty('--x', x + 'px'); b2.style.setProperty('--y', y + 'px'); b2.style.setProperty('--s', box + 'px');
-      b2.dataset.id = m.id; b2.setAttribute('aria-label', '메모 ' + day(m.created_at));
+      b2.dataset.id = m.id; b2.setAttribute('aria-label', '메모 ' + code(m));
       const oc = pix(t.kind, s, rot, t.seed); b2.style.setProperty('--s', oc.width * PX + 'px');
       b2.appendChild(oc); b2.onclick = () => openMemo(m.id);
       field.insertBefore(b2, $('#cards'));
@@ -468,7 +478,7 @@ function labelHTML(m){
   const me = U.me;
   return `<div class="label"><div class="lh"><span>MEMO #${String(m.id).padStart(3, '0')}</span><button class="x" aria-label="접기">×</button></div>
     <p>${esc(m.body)}</p><div class="ptags"></div>
-    <div class="lf"><div class="bc">${barcode(m.id)}<span>${esc(day(m.created_at))}</span></div>
+    <div class="lf"><div class="bc">${barcode(m.id)}<span class="dt">${code(m)}${me && me.is_admin ? `<input type="date" value="${seoulDay(m.created_at)}" aria-label="날짜 바꾸기">` : ''}</span></div>
       <span class="acts">${me ? `<button class="mark" aria-pressed="${marks.has(m.id)}">${marks.has(m.id) ? '★' : '☆'}</button>` : `<a href="./?login&back=memo.html" aria-label="로그인하고 북마크">☆</a>`}${me && me.is_admin ? `<button class="del">삭제</button>` : ''}</span></div></div>`;
 }
 function fillLabel(el, m){
@@ -486,6 +496,11 @@ function fillLabel(el, m){
     tg.innerHTML = (m.tags || []).map(t => `<button type="button" class="chip" data-go="${esc(t)}">#${esc(t)}</button>`).join('');
     tg.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = 'tag'; curTag = b.dataset.go; render(); $('#bar').scrollIntoView({ behavior: 'smooth' }); });
   }
+  const di = el.querySelector('.dt input');
+  if (di){ di.onclick = () => { try { di.showPicker(); } catch (e) {} };
+    di.onchange = async () => { if (!di.value) return; const prev = m.created_at; m.created_at = onDay(di.value, prev);
+      const { error } = await sb.from('memo').update({ created_at: m.created_at }).eq('id', m.id);
+      if (error){ m.created_at = prev; toast('날짜를 바꾸지 못했어요.'); } fillLabel(el, m); }; }
   el.querySelector('.x').onclick = () => closeMemo(m.id);
   const mk = el.querySelector('.mark'); if (mk) mk.onclick = () => toggleMark(m.id);
   const dl = el.querySelector('.del'); if (dl) dl.onclick = () => delMemo(m.id);
@@ -563,11 +578,13 @@ $('#needLogin').addEventListener('click', e => { if (e.target.id === 'needLogin'
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#needLogin').hidden) closeNL(); });
 $('#showTags').onclick = () => setView('tag');
 const newTags = tagInput($('#mTags'), []);
+const today = () => { $('#mDate').value = seoulDay(Date.now()); }; today();
 $('#add').onsubmit = async e => { e.preventDefault(); const v = $('#mBody').value.trim(); if (!v) return;
   const pending = cleanTag(newTags.input.value); if (pending && !newTags.get().includes(pending)) newTags.set([...newTags.get(), pending]);
-  const { error } = await sb.from('memo').insert({ body: v, tags: newTags.get().slice(0, 10) });
+  const d = $('#mDate').value || seoulDay(Date.now());
+  const { error } = await sb.from('memo').insert({ body: v, tags: newTags.get().slice(0, 10), created_at: onDay(d) });
   if (error){ toast('저장하지 못했어요.'); return; }
-  $('#mBody').value = ''; newTags.set([]); newTags.input.value = ''; load(); };
+  $('#mBody').value = ''; newTags.set([]); newTags.input.value = ''; today(); load(); };
 
 U.onMe(async () => { await loadMarks(); render(); });
 load();
