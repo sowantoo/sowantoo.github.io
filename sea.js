@@ -12,7 +12,19 @@
   let W = 0, H = 0, TOP = 0, dpr = 1, seeded = 0;
   let rnd = Math.random;
   const R = (a, b) => a + rnd() * (b - a);
-  let specks = [], sparks = [], fish = [], jellies = [], sharks = [], bubbles = [];
+  let specks = [], sparks = [], fish = [], jellies = [], sharks = [], bubbles = [], vents = [];
+  const loose = () => ({ x: R(0, W), y: Y(R(.1, 1)), v: R(.2, .5), r: R(1.5, 4.5), w: R(0, 6), top: Y(.03) });
+  // a glassy bubble: faint body, bright rim, a small highlight up and to the left
+  function bubble(b, a){
+    const { x, y, r } = b;
+    g.save(); g.globalAlpha = a;
+    const fill = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+    fill.addColorStop(0, 'rgba(160,240,255,.05)'); fill.addColorStop(.8, 'rgba(120,220,245,.08)'); fill.addColorStop(1, 'rgba(170,240,255,.3)');
+    g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(170,240,255,.6)'; g.lineWidth = r > 4 ? 1.2 : .9; g.stroke();
+    if (r > 2.2){ g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1, r * .18); g.beginPath(); g.arc(x, y, r * .62, Math.PI * 1.08, Math.PI * 1.42); g.stroke(); }
+    g.restore();
+  }
 
   function size(){
     TOP = Math.round(nebula.offsetHeight * .14);                 // reach up into the nebula, below SIGNAL NOISE
@@ -29,7 +41,9 @@
     seeded = W; let s = 4242; rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     specks = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: R(0, W), y: R(0, H), v: R(.04, .22), z: rnd(), w: R(0, 6) }));
     sparks = Array.from({ length: Math.max(12, Math.round(W / 70)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
-    bubbles = Array.from({ length: 52 }, () => ({ x: R(0, W), y: Y(R(.2, 1)), v: R(.15, .45), r: R(1.5, 3.5), w: R(0, 6) }));
+    // bubble streams: little vents that let out a burst of bubbles every few seconds
+    vents = Array.from({ length: Math.max(7, Math.round(W / 110)) }, () => ({ x: R(.04, .96) * W, y: Y(R(.3, .98)), next: R(0, 4000) }));
+    bubbles = Array.from({ length: 60 }, () => loose());
     const dir = () => rnd() < .5 ? 1 : -1;
     fish = [
       // long slender ones (needlefish / sardines), in loose groups
@@ -50,19 +64,20 @@
   function backdrop(){
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, 'rgba(2,10,24,0)');
-    bg.addColorStop(.05, 'rgba(2,10,24,.18)');
-    bg.addColorStop(.1, 'rgba(3,13,30,.42)');
-    bg.addColorStop(.15, 'rgba(3,15,34,.68)');
-    bg.addColorStop(.2, 'rgba(3,16,36,.88)');
-    bg.addColorStop(.25, '#031024');
-    bg.addColorStop(.32, '#020c1c');
-    bg.addColorStop(.4, '#010710');
-    bg.addColorStop(.47, '#000307');
-    bg.addColorStop(.52, '#000');
+    bg.addColorStop(.04, 'rgba(2,12,28,.2)');
+    bg.addColorStop(.08, 'rgba(3,15,34,.48)');
+    bg.addColorStop(.12, 'rgba(4,18,40,.78)');
+    bg.addColorStop(.16, '#04142c');
+    bg.addColorStop(.3, '#04152e');
+    bg.addColorStop(.42, '#031024');
+    bg.addColorStop(.5, '#020a18');
+    bg.addColorStop(.57, '#01050d');
+    bg.addColorStop(.63, '#000205');
+    bg.addColorStop(.67, '#000');
     bg.addColorStop(1, '#000');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     // a faint cold haze in the middle of the water, nothing coming from above
-    const hz = g.createRadialGradient(W * .5, Y(.24), 0, W * .5, Y(.24), Math.max(W, H) * .32);
+    const hz = g.createRadialGradient(W * .5, Y(.3), 0, W * .5, Y(.3), Math.max(W, H) * .3);
     hz.addColorStop(0, 'rgba(20,70,110,.16)'); hz.addColorStop(1, 'rgba(20,70,110,0)');
     g.fillStyle = hz; g.fillRect(0, 0, W, H);
   }
@@ -130,7 +145,7 @@
   }
   // pale sharks seen from below, circling slowly in the black
   function shark(s, t){
-    const cx = W * .5, cy = Y(.8), rx = Math.min(W * .42, 520) * s.rr, ry = Y(.1) * s.rr + 20;
+    const cx = W * .5, cy = Y(.86), rx = Math.min(W * .42, 520) * s.rr, ry = Y(.07) * s.rr + 20;
     const a = s.a + t * s.sp, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
     const heading = Math.atan2(Math.cos(a) * ry * Math.sign(s.sp), -Math.sin(a) * rx * Math.sign(s.sp));
     const L = (W < 600 ? 80 : 135) * s.sz, sw = Math.sin(t / 500 + s.ph) * .12;
@@ -176,9 +191,18 @@
       g.fillStyle = m.z > .92 ? `rgba(120,240,230,${.55 * fade})` : `rgba(190,215,225,${(.08 + .28 * m.z) * fade})`;
       g.fillRect(m.x, m.y, m.z > .8 ? 2 : 1, m.z > .8 ? 2 : 1);
     }
-    for (const b of bubbles){
-      b.y -= still ? 0 : b.v; b.x += still ? 0 : Math.sin(t / 600 + b.w) * .25; if (b.y < Y(.12)) { b.y = H; b.x = R(0, W); }
-      g.strokeStyle = 'rgba(140,230,240,.28)'; g.lineWidth = 1; g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.stroke();
+    if (!still) for (const v of vents){
+      if (t < v.next) continue;
+      const n = 6 + Math.floor(rnd() * 8);                               // a burst: bulbul
+      for (let i = 0; i < n; i++) bubbles.push({ x: v.x + R(-18, 18), y: v.y + i * R(18, 34) + R(-8, 8), v: R(.45, 1.3), r: R(2, 9.5), w: R(0, 6), top: v.y - Y(R(.12, .3)), burst: 1 });
+      v.next = t + R(1500, 4500);
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--){
+      const b = bubbles[i];
+      if (!still){ b.y -= b.v * (1 + b.r * .05); b.x += Math.sin(t / 420 + b.w) * (.35 + b.r * .06); }
+      if (b.y < b.top){ if (b.burst) { bubbles.splice(i, 1); continue; } Object.assign(b, loose(), { y: H }); }
+      const a = Math.min(1, (b.y - b.top) / 80) * Math.min(1, (H - b.y) / 60 + .2);
+      bubble(b, Math.max(0, a) * (b.burst ? .95 : .55));
     }
     jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.18)) j.y = Y(.98); } jelly(j, t); });
     fish.forEach(f => { if (!still){ f.x += f.v; const m = f.len + 60; if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; } lineFish(f, t); });
