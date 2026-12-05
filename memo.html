@@ -25,7 +25,7 @@ body{padding:0}
 .wrap{max-width:none;padding:0}
 /* no page furniture: a back arrow (only outside the main page), the red button and three glyphs float over the scene */
 #peekBtn{position:fixed;z-index:5;right:max(28px,env(safe-area-inset-right,0px));bottom:22px}
-.bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:14px;font-size:14px}
+.bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:18px;font-size:22px}
 .bar button{color:#4b6a72}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
 .tagrow{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:44px;max-width:60vw;justify-content:flex-end;margin:0}
 .add{position:relative;z-index:4;margin:0;padding:54px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
@@ -66,6 +66,7 @@ canvas.ghost{filter:blur(8px) saturate(.4);opacity:.3}
 .label .acts button,.label .acts a{font-family:var(--font-mono);font-size:11px;color:#444}
 .label .acts button:hover,.label .acts a:hover{color:#000}
 .label .mark[aria-pressed="true"]{color:#000;font-weight:700}
+.label .acts .mark,.label .acts a{font-size:22px;line-height:1;padding:2px 4px}
 @media (prefers-reduced-motion:reduce){.obj canvas{transition:none}}
 .pop{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .card{background:#000;border:1px solid #2a2f66;width:min(440px,100%);padding:22px;display:grid;gap:14px}
@@ -453,9 +454,8 @@ function place(el){
 function labelHTML(m){
   const me = U.me;
   return `<div class="label"><div class="lh"><span>MEMO #${String(m.id).padStart(3, '0')}</span><button class="x" aria-label="접기">×</button></div>
-    <div class="sub"><span>${day(m.created_at)}</span><span>HANDLE WITH CARE</span></div>
     <p>${esc(m.body)}</p><div class="ptags"></div>
-    <div class="lf"><div class="bc">${barcode(m.id)}<span>${String(820000000000 + m.id * 7919).slice(0, 12)}</span></div>
+    <div class="lf"><div class="bc">${barcode(m.id)}<span>${esc(day(m.created_at))}</span></div>
       <span class="acts">${me ? `<button class="mark" aria-pressed="${marks.has(m.id)}">${marks.has(m.id) ? '★' : '☆'}</button>` : `<a href="./?login&back=memo.html" aria-label="로그인하고 북마크">☆</a>`}${me && me.is_admin ? `<button class="del">삭제</button>` : ''}</span></div></div>`;
 }
 function fillLabel(el, m){
