@@ -100,7 +100,7 @@ body{user-select:none;-webkit-user-select:none}
 <canvas id="sky" aria-label="별을 남길 수 있는 우주"></canvas>
 <div id="world"><div id="ink" aria-hidden="true"></div></div>
 <p class="state" id="state">불러오는 중…</p>
-<div class="zoom"><button type="button" id="zOut" aria-label="축소">−</button><button type="button" id="zIn" aria-label="확대">+</button><a class="keep" id="keep" href="./?login&amp;back=bucket.html" hidden>로그인하면 내가 남긴 별이 저장돼요</a></div>
+<div class="zoom"><a class="keep" id="keep" href="./?login&amp;back=bucket.html" hidden>로그인하면 내가 남긴 별이 저장돼요</a></div>
 <button type="button" class="minebtn" id="mineBtn" aria-label="목록" aria-expanded="false" hidden>✦</button>
 <section class="mine" id="mine" hidden>
     <form class="add" id="add">
@@ -496,28 +496,20 @@ function paint(){
     sc.drawImage(t.mine || (meId && t.user_id === meId) ? STARME : STARTHEM, x - sz / 2, y - sz / 2, sz, sz); }
 }
 const ask = () => { if (!dirty){ dirty = true; requestAnimationFrame(paint); } };
-function zoomAt(cx, cy, k){
-  const z = Math.max(.2, Math.min(4, V.z * k)); k = z / V.z;
-  V.x = cx - (cx - V.x) * k; V.y = cy - (cy - V.y) * k; V.z = z; ask();
-}
+const TOP = -700, FRAME = 1560;                        // the sky only slides sideways; up and down stay put
+function lock(){ const cx = (innerWidth / 2 - V.x) / V.z; V.z = innerHeight / FRAME; V.y = -TOP * V.z; V.x = innerWidth / 2 - cx * V.z; ask(); }
 function fit(){
   const pts = items.flatMap(i => i.ink); if (!pts.length){ ask(); return; }
   let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
-  const z = Math.max(.3, Math.min(1, (innerWidth - 80) / Math.max(1, c - a + 40), (innerHeight - 140) / Math.max(1, d - b + 40)));
-  V.z = z; V.x = innerWidth / 2 - (a + c) / 2 * z; V.y = innerHeight / 2 - (b + d) / 2 * z; ask();
+  lock(); V.x = innerWidth / 2 - (a + c) / 2 * V.z; ask();
 }
-size(); paint();
-let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { size(); paint(); }, 120); });
+size(); lock(); paint();
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { size(); lock(); paint(); }, 120); });
 sky.addEventListener('wheel', e => { e.preventDefault();
-  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006));
-  else { V.x -= e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX; V.y -= e.shiftKey && !e.deltaX ? 0 : e.deltaY; ask(); } }, { passive: false });
-$('#zIn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.4);
-$('#zOut').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4);
+  V.x -= Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; ask(); }, { passive: false });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea') || !$('#sheet').hidden) return;
-  const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
-  if (m){ V.x += m[0]; V.y += m[1]; ask(); e.preventDefault(); }
-  if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
-  if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
+  const m = { ArrowLeft: 60, ArrowRight: -60 }[e.key];
+  if (m){ V.x += m; ask(); e.preventDefault(); } });
 
 /* stars: everyone's are shown; mine are saved only when I'm logged in */
 async function loadStars(){
@@ -550,9 +542,8 @@ function newGoal(cx, cy){
   inp.setAttribute('aria-label', '하고 싶은 것'); document.body.appendChild(inp); setTimeout(() => inp.focus(), 0);
   let done = false;
   const finish = async ok => { if (done) return; done = true; const title = inp.value.trim(); inp.remove(); if (!ok || !title) return;
-    let x = wx; const ink = [...title].map(ch => { const p = [+x.toFixed(1), +wy.toFixed(1), 0]; x += wid(ch); return p; });
-    const { error } = await sb.from('bucket_items').insert({ title, note: '', ink });
-    if (error){ toast('추가하지 못했어요.'); return; } await load(); };
+    const { data, error } = await sb.from('bucket_items').insert({ title, note: '', ink: [] }).select('id').single();
+    if (error){ toast('추가하지 못했어요.'); return; } await load(); pen = data.id; inkBar(); };
   inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); e.stopPropagation(); };
   inp.onblur = () => finish(true);
 }
@@ -582,7 +573,7 @@ function stamp(x, y, ang){
   return wid(chars(cur)[cur.ink.length - 1]);
 }
 function beginWrite(cx, cy, ang){
-  pending && clearTimeout(pending.timer); pending = null; stroke = null;
+  pending = null; stroke = null;
   cur = target(); if (!cur){ toast('모두 적었어요.'); return; }
   before = new Map(); snap(cur);
   if (cur.ink.length >= chars(cur).length){ cur.ink = []; drawInk(); }
@@ -594,7 +585,7 @@ addEventListener('pointerdown', e => {
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (touches.size === 2){                     // two fingers: pan and pinch, and forget what the first finger started
     if (stroke){ stars = stars.filter(t => !stroke.pts.includes(t)); stroke = null; ask(); }
-    pending && clearTimeout(pending.timer); pending = null; mode = null;
+    pending = null; mode = null;
     const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; return;
   }
   if (e.button === 2 || e.button === 1){ e.preventDefault(); mode = 'pan'; px = e.clientX; py = e.clientY; return; }
@@ -602,17 +593,17 @@ addEventListener('pointerdown', e => {
   e.preventDefault();
   const id = e.target.dataset && e.target.dataset.id ? +e.target.dataset.id : null;
   if (id){ pending = { sx: e.clientX, sy: e.clientY, id, move: true }; return; }
-  const sx = e.clientX, sy = e.clientY;
-  pending = { sx, sy, timer: admin() && e.pointerType === 'mouse' ? setTimeout(() => pending && beginWrite(sx, sy, 0), 450) : 0 };
+  if (toW(e.clientX, e.clientY)[1] > GROUND - 20){ mode = 'pan'; px = e.clientX; py = e.clientY; return; }
+  pending = { sx: e.clientX, sy: e.clientY };
 });
 sky.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('pointermove', e => {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch && touches.size === 2){
     const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
-    V.x += cx - pinch.cx; V.y += cy - pinch.cy; zoomAt(cx, cy, d / pinch.d); pinch = { d, cx, cy }; return;
+    V.x += cx - pinch.cx; ask(); pinch = { d, cx, cy }; return;
   }
-  if (mode === 'pan'){ V.x += e.clientX - px; V.y += e.clientY - py; px = e.clientX; py = e.clientY; ask(); return; }
+  if (mode === 'pan'){ V.x += e.clientX - px; px = e.clientX; ask(); return; }
   if (pending){
     const dx = e.clientX - pending.sx, dy = e.clientY - pending.sy;
     if (Math.hypot(dx, dy) < 6) return;
@@ -620,7 +611,8 @@ addEventListener('pointermove', e => {
       if (!admin()){ pending = null; return; }
       cur = items.find(i => i.id === pending.id); before = new Map(); snap(cur);
       mode = 'move'; [px, py] = toW(pending.sx, pending.sy); pending = null; document.body.classList.add('moving');
-    } else { clearTimeout(pending.timer); const p = pending; pending = null; mode = 'stars'; stroke = { pts: [] }; dropStar(p.sx, p.sy); }
+    } else if (admin()){ const p = pending; beginWrite(p.sx, p.sy, Math.atan2(dy, dx)); }
+    else { const p = pending; pending = null; mode = 'stars'; stroke = { pts: [] }; dropStar(p.sx, p.sy); }
   }
   if (mode === 'stars'){ dropStar(e.clientX, e.clientY); return; }
   const [wx, wy] = toW(e.clientX, e.clientY);
@@ -643,11 +635,11 @@ addEventListener('pointermove', e => {
 const endDrag = e => {
   if (e && e.pointerId != null) touches.delete(e.pointerId);
   if (pinch){ if (touches.size < 2) pinch = null; return; }
-  if (pending){ clearTimeout(pending.timer);
+  if (pending){
     const p = pending; pending = null;
     if (e && e.type === 'pointerup'){
       if (p.move) openItem(p.id);
-      else if (admin() && e.pointerType === 'mouse') newGoal(p.sx, p.sy);
+      else if (admin()) newGoal(p.sx, p.sy);
       else { stroke = { pts: [] }; dropStar(p.sx, p.sy); keepStroke(stroke.pts); stroke = null; }
     }
   }
