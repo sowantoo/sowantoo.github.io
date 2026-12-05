@@ -243,6 +243,7 @@ body.editing .marquee{pointer-events:auto}
 .acct{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 64px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct:hover{color:var(--paper)}
 #pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:110;background:#000;color-scheme:dark}
+canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-events:none}
 html.paged{overflow:hidden}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -1531,9 +1532,43 @@ function openPage(p, fromHistory){
   if (pageFrame) pageFrame.remove();
   pageFrame = document.createElement('iframe'); pageFrame.id = 'pageFrame'; pageFrame.title = 'page';
   pageFrame.src = p; pageFrame.dataset.p = p; pageFrame.addEventListener('load', hookFrame);
-  document.body.appendChild(pageFrame); document.documentElement.classList.add('paged');
+  document.body.appendChild(pageFrame);
   if (!fromHistory) history.pushState({ p }, '', '?p=' + encodeURIComponent(p));
   pageFrame.focus();
+  pour(pageFrame, p.split('.')[0], () => document.documentElement.classList.add('paged'));
+}
+/* a page doesn't jump in: its world pours down from the top, with its own things falling ahead of the edge */
+const POUR = {
+  writing: { c: ['#e9e6de', '#ffffff', '#8d8a82'], g: '글씨가라앉는밤물빛ㄱㄴㅅㅇ·.,—✦', bg: '#050505' },
+  project: { c: ['#8E97F2', '#F2EBD3', '#ffffff'], g: '✦+··✧', bg: '#000' },
+  memo:    { c: ['#7fc9d6', '#cfeff2', '#4b6a72'], g: '◉○◦·•', bg: '#04141a' },
+  bucket:  { c: ['#F2EBD3', '#8E97F2', '#ffffff'], g: '✦★·+·', bg: '#000' },
+  diary:   { c: ['#F2EBD3', '#cfccc4', '#4b5190'], g: '일기밤새벽·,.', bg: '#000' }
+};
+function pour(fr, kind, done){
+  if (reduce){ done(); return; }
+  const k = POUR[kind] || POUR.project, W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.className = 'pour'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const N = 26, drips = Array.from({ length: N + 1 }, () => Math.random()), glyphs = [...k.g], bits = [], T = 1150, t0 = performance.now();
+  fr.style.background = k.bg;
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / T), e = ease(t), front = e * (H + 160) - 80, sag = (1 - e) * 150;
+    // the edge drips: each column hangs a little further than its neighbours
+    const pts = ['0 0', `${W}px 0`];
+    for (let i = N; i >= 0; i--) pts.push(`${(i / N * W).toFixed(0)}px ${Math.max(0, front + drips[i] * sag - sag * .5).toFixed(0)}px`);
+    fr.style.clipPath = t < 1 ? `polygon(${pts.join(',')})` : '';
+    // things falling just ahead of the edge
+    if (t < .85) for (let j = 0; j < 7; j++) bits.push({ x: Math.random() * W, y: front - Math.random() * 140, v: 6 + Math.random() * 12, s: 9 + Math.random() * 15, ch: glyphs[Math.floor(Math.random() * glyphs.length)], c: k.c[Math.floor(Math.random() * k.c.length)], a: 1 });
+    g.clearRect(0, 0, W, H);
+    for (let i = bits.length - 1; i >= 0; i--){ const b = bits[i]; b.y += b.v; b.a -= .022;
+      if (b.a <= 0 || b.y > H + 30){ bits.splice(i, 1); continue; }
+      g.globalAlpha = b.a; g.fillStyle = b.c; g.font = `${b.s}px "Gowun Batang", serif`; g.fillText(b.ch, b.x, b.y); }
+    if (t < 1 || bits.length) requestAnimationFrame(step); else { cv.remove(); }
+    if (t >= 1 && !step.fin){ step.fin = true; done(); }
+  };
+  requestAnimationFrame(step);
 }
 function closePage(fromHistory){
   if (!pageFrame || pageFrame.hidden) return;
