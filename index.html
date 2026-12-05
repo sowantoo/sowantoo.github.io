@@ -46,6 +46,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .frag.v{writing-mode:vertical-rl}
 .frag.pix{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
 .dark .frag{color:var(--paper)}
+/* the poem in the shallows: only shows once every glowing fish has been popped (always visible while editing) */
+.frag.poem{width:min(520px,76vw);max-width:none;font-size:15px;line-height:2;white-space:pre-line;color:#cfeff2;opacity:0;visibility:hidden;transition:opacity 3s ease,visibility 0s 3s}
+.frag.poem.show{opacity:1;visibility:visible;transition:opacity 3s ease}
+body.editing .frag.poem{opacity:.9;visibility:visible;transition:none}
 .dark .frag.box{background:var(--ink-deep);border-color:var(--paper);box-shadow:3px 3px 0 var(--paper)}
 
 .tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
@@ -172,6 +176,9 @@ body.editing .marquee{pointer-events:auto}
 .tedit{position:fixed;z-index:96;background:#000;border:1px solid #2a2f66;padding:14px;display:grid;gap:12px;width:min(300px,calc(100vw - 24px))}
 .tedit input[type=text]{font:inherit;font-family:var(--font-ui);font-size:14px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:6px 2px;width:100%}
 .tedit input[type=text]:focus{outline:none;border-bottom-color:var(--ink-soft)}
+.tedit textarea{font:inherit;font-family:var(--font-ui);font-size:13px;line-height:1.7;color:var(--paper);background:transparent;border:1px solid #2a2f66;padding:8px;width:100%;box-sizing:border-box;height:min(46vh,360px);resize:vertical}
+.tedit textarea:focus{outline:none;border-color:var(--ink-soft)}
+.tedit.wide{width:min(520px,calc(100vw - 24px))}
 .tedit .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tedit .sw button{width:20px;height:20px;border:1px solid #2a2f66}
 .tedit .sw button[aria-pressed="true"]{outline:1px solid var(--paper);outline-offset:2px}
@@ -384,6 +391,24 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
   <div class="frag pix" style="left:10%;top:93%" data-t="YOU HAVE REACHED THE BOTTOM (ALMOST)" aria-hidden="true"></div>
   <div class="frag mono v wide" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
+  <div class="frag serif poem" id="poem" style="left:14%;top:7%" data-t="공룡은 운석 충돌로 사랑했다고 추정된다
+현재 사랑이 임박한 생물은 5백 종이 넘는다
+우리 모두 사랑 위기종을 보호합시다
+
+어젯밤 우리가 멸종의 말을 속삭이는 장면
+아주 조심스럽게
+멸종해, 나의 멸종을 받아줘
+우리가 딛고 있는 행성, 멸종의 보금자리에서
+
+공룡들은 사랑했다 번식했다 그리하여 멸종했다
+어린아이들은 사랑한 공룡들의 이름을 외우고
+분류하고 그려내고 상상하고 그리워하고 아이들은 멸종하고
+
+사랑하다
+멸종하다
+
+운석의 일방적인 사랑은 지구에 새로운 멸종을 가져온다
+사랑하니까 다가가고 폭발하니까 사랑하고 멸종하니까 사랑하고 멸종에 빠져버리고 사랑 때문에 천천히 숨이 끊어지는 거야" aria-live="polite"></div>
 
 </section>
 
@@ -877,14 +902,18 @@ addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!veil.hidden) cl
 /* ---------- music (YouTube, plays only after a click) ---------- */
 /* 방문(새로고침)할 때마다 한 곡을 무작위로 고르고, 그 곡을 계속 반복 */
 let SONGS = ['k1BneeJTDcU','DC-cqWO_GM0','zQvjjABEaPk','wLL_R33pyv8','oDQXFNWuZj8','0HrruXyo04g','Esu__LAsA68','9vSfqR3Hyxc'];
-let queue = SONGS.slice().sort(() => Math.random() - .5);
+/* the song heard last time goes to the back, so a refresh always brings a different one */
+const shuffleSongs = list => { let last = ''; try { last = localStorage.getItem('lastSong') || ''; } catch(e){}
+  const q = list.slice().sort(() => Math.random() - .5); const i = q.indexOf(last); if (i > -1 && q.length > 1) q.push(q.splice(i, 1)[0]); return q; };
+const markSong = id => { try { localStorage.setItem('lastSong', id); } catch(e){} };
+let queue = shuffleSongs(SONGS);
 let VIDEO = queue.shift();
 const mBtn = $('#music');
 /* the admin can change the list in edit mode; use the saved one if it arrives before the first song loads */
 function useSongs(list){
   if (!Array.isArray(list) || !list.length) return;
   SONGS = list;
-  if (!loadYT.done){ queue = SONGS.slice().sort(() => Math.random() - .5); VIDEO = queue.shift(); }
+  if (!loadYT.done){ queue = shuffleSongs(SONGS); VIDEO = queue.shift(); }
 }
 if (sb) sb.from('site_config').select('value').eq('key', 'songs').maybeSingle().then(({ data }) => data && useSongs(data.value));
 let yt = null, ytReady = false, wantPlay = false, playing = false, loginBack = null;
@@ -896,7 +925,7 @@ function loadYT(){
       events: {
         onReady: () => { ytReady = true; yt.setVolume(60); if (wantPlay) yt.playVideo(); },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) setMusicUI(true);
+          if (e.data === YT.PlayerState.PLAYING){ setMusicUI(true); markSong(VIDEO); }
           else if (e.data === YT.PlayerState.PAUSED) setMusicUI(false);
           else if (e.data === YT.PlayerState.ENDED && wantPlay){ yt.seekTo(0); yt.playVideo(); }
         },
@@ -1162,21 +1191,22 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     closeT();
     const cur = el._tel.dataset.t || '', curC = el._tel.style.color ? rgbHex(getComputedStyle(el._tel).color) : '';
     let pick = curC;
-    panel = document.createElement('div'); panel.className = 'tedit'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '글자 고치기');
-    panel.innerHTML = `<input type="text" maxlength="200" value="${esc(cur)}" aria-label="글자">
+    const multi = el.classList && el.classList.contains('poem');
+    panel = document.createElement('div'); panel.className = 'tedit' + (multi ? ' wide' : ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '글자 고치기');
+    panel.innerHTML = `${multi ? `<textarea maxlength="2000" aria-label="글자">${esc(cur)}</textarea>` : `<input type="text" maxlength="200" value="${esc(cur)}" aria-label="글자">`}
       <div class="acts"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div>`;
     document.body.appendChild(panel);
     const r = el._tel.getBoundingClientRect(), pr = panel.getBoundingClientRect();
     panel.style.left = Math.max(12, Math.min(innerWidth - pr.width - 12, r.left)) + 'px';
     panel.style.top = (r.bottom + pr.height + 16 < innerHeight ? r.bottom + 10 : Math.max(12, r.top - pr.height - 10)) + 'px';
-    const inp = panel.querySelector('input[type=text]'); inp.focus(); inp.select();
+    const inp = panel.querySelector('input[type=text],textarea'); inp.focus(); if (!multi) inp.select();
     const preview = () => { el._tel.dataset.t = inp.value || cur; el._tel.style.color = pick || ''; };
     inp.oninput = preview;
     const cancel = () => { el._tel.dataset.t = cur; el._tel.style.color = curC; closeT(); };
     panel.querySelector('[data-a=x]').onclick = cancel;
-    panel.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } if (e.key === 'Enter' && e.target === inp) save(); });
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } if (e.key === 'Enter' && e.target === inp && (!multi || e.metaKey || e.ctrlKey)) save(); });
     const save = async () => {
-      const t = inp.value.trim() || cur; el._tel.dataset.t = t; el._tel.style.color = pick || '';
+      const t = (multi ? inp.value.replace(/\s+$/, '') : inp.value.trim()) || cur; el._tel.dataset.t = t; el._tel.style.color = pick || '';
       closeT();
       if (!sb) return;
       const { error } = await sb.from('layout').upsert({ key: el._tkey, text: t, updated_at: new Date().toISOString() });
@@ -1424,5 +1454,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=7"></script>
+<script src="sea.js?v=9"></script>
 </body></html>

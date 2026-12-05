@@ -15,7 +15,58 @@
   const R = (a, b) => a + rnd() * (b - a);
   let specks = [], sparks = [], fish = [], jellies = [], sharks = [], bubbles = [], nextBubble = 0;
   // one small bubble somewhere, rising a little way before it fades
-  const oneBubble = () => { const y = Y(R(.12, .98)); return { x: R(0, W), y, v: R(.25, .55), r: R(1.5, 4), w: R(0, 6), top: y - R(120, 380), age: 0 }; };
+  let deepTurn = false;
+  // shark school: 'roam' (free in the deep) -> 'follow' (after a click, chase the pointer) -> 'leave' (dizzy, swim off) -> 'gone' -> back to 'roam'
+  let mode = 'roam', backAt = 0, travel = [], followSince = 0, line = null;
+  let ptr = null;                                   // pointer, in client coords
+  const DEEP = () => ({ x0: W * .04, x1: W * .96, y0: Y(.69), y1: Y(.985) });
+  const turn = (s, want, rate) => { let d = want - s.h; d = Math.atan2(Math.sin(d), Math.cos(d)); s.h += Math.max(-rate, Math.min(rate, d)); };
+  const seaPt = (cx, cy) => { const r = abyss.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top + TOP }; };
+  function moveSharks(t){
+    const b = DEEP(), k = W < 600 ? .7 : 1;
+    let tgt = null;
+    if (mode === 'follow' && ptr){ const p = seaPt(ptr.x, ptr.y); tgt = { x: Math.max(b.x0, Math.min(b.x1, p.x)), y: Math.max(b.y0, Math.min(b.y1, p.y)) }; }
+    let allOut = true;
+    for (const s of sharks){
+      const L = (W < 600 ? 80 : 135) * s.sz;
+      let v = s.sp * k;
+      if (mode === 'roam'){
+        s.h += Math.sin(t / 2600 + s.ph) * .006 + (rnd() - .5) * .03;
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        if (s.x < b.x0 || s.x > b.x1 || s.y < b.y0 || s.y > b.y1) turn(s, Math.atan2(cy - s.y + (s.oy * 60), cx - s.x + s.ox * W * .3), .035);
+      } else if (mode === 'follow' && tgt){
+        const tx = tgt.x + s.ox * 110, ty = tgt.y + s.oy * 70, d = Math.hypot(tx - s.x, ty - s.y);
+        turn(s, Math.atan2(ty - s.y, tx - s.x), .07);
+        v = Math.max(.5, Math.min(4.2, d * .025)) * k;
+      } else if (mode === 'leave'){
+        turn(s, s.x < W / 2 ? Math.PI + s.oy * .3 : s.oy * .3, .06);
+        s.lv = Math.min(6, (s.lv || 1.5) + .06); v = s.lv * k;
+      }
+      if (mode !== 'gone'){ s.x += Math.cos(s.h) * v; s.y += Math.sin(s.h) * v; }
+      s.out = s.x < -L || s.x > W + L;
+      if (!s.out) allOut = false;
+    }
+    if (mode === 'leave' && allOut){ mode = 'gone'; backAt = t + 14000; }
+    if (mode === 'gone' && t > backAt){                       // they come back in from the sides, calmer
+      for (const s of sharks){ const left = rnd() < .5; s.x = left ? -120 - R(0, 200) : W + 120 + R(0, 200); s.y = Y(R(.72, .96)); s.h = left ? R(-.3, .3) : Math.PI + R(-.3, .3); s.lv = 0; }
+      mode = 'roam';
+    }
+  }
+  function dizzy(t){
+    const ss = sharks.filter(s => !s.out), n = ss.length || 1;
+    const cx = ss.reduce((a, s) => a + s.x, 0) / n, cy = ss.reduce((a, s) => a + s.y, 0) / n;
+    line = { x: Math.max(80, Math.min(W - 80, cx)), y: cy - 60, t0: t };
+    mode = 'leave'; ptr = null; travel = [];
+  }
+  // just words that surface and fade, no box around them
+  function monologue(t){
+    if (!line) return;
+    const k = (t - line.t0) / 1000, a = k < .5 ? k / .5 : k < 2.6 ? 1 : Math.max(0, 1 - (k - 2.6) / 1.1);
+    if (k > 3.8){ line = null; return; }
+    g.save(); g.globalAlpha = a * .9; g.fillStyle = '#dbeef2'; g.font = '15px "Gowun Batang", serif'; g.textAlign = 'center';
+    g.fillText('어지러워, 우리끼리 놀래', line.x, line.y - k * 6); g.restore();
+  }
+  const oneBubble = () => { deepTurn = !deepTurn; const y = deepTurn ? Y(R(.68, .99)) : Y(R(.12, .64)); return { x: R(0, W), y, v: R(.25, .55), r: R(1.5, 4), w: R(0, 6), top: y - R(120, 380), age: 0 }; };
   // a glassy bubble: faint body, bright rim, a small highlight up and to the left
   function bubble(b, a){
     const { x, y, r } = b;
@@ -62,8 +113,10 @@
       { k: 'oar', len: R(240, 310), y: Y(R(.65, .9)) },
     ].map((f, i, all) => ({ ...f, y: f.k === 'oar' ? f.y : Y(.14 + .82 * (((i * 7) % all.length) + rnd()) / all.length), x: R(-100, W + 100), v: (f.k === 'big' || f.k === 'oar' ? R(.12, .22) : R(.2, .5)) * dir(), ph: R(0, 6), bob: R(0, 6) }));
     jellies = Array.from({ length: 10 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
-    sharks = Array.from({ length: 16 }, () => ({ a: R(0, Math.PI * 2), rr: R(.15, 1), sz: R(.45, 1), sp: R(.00012, .00025) * (rnd() < .85 ? 1 : -1), ph: R(0, 6) }))
+    sharks = Array.from({ length: 16 }, () => ({ x: R(.08, .92) * W, y: Y(R(.7, .97)), h: R(0, Math.PI * 2), sp: R(.35, .75), sz: R(.45, 1), ph: R(0, 6),
+      ox: R(-1, 1), oy: R(-1, 1), out: false }))
       .sort((a, b) => a.sz - b.sz);
+    mode = 'roam';
   }
 
   /* ---- drawing helpers ---- */
@@ -99,7 +152,7 @@
     const N = f.k === 'oar' ? 40 : 18, top = [], bot = [];
     for (let i = 0; i <= N; i++){ const x = -L / 2 + L * i / N, c = sway(x), h = half(x); top.push(P(x, c - h)); bot.push(P(x, c + h)); }
     g.save();
-    const A = f.k === 'oar' ? .75 : .9;
+    const A = (f.k === 'oar' ? .75 : .9) * (f.fade == null ? 1 : f.fade);
     g.beginPath(); top.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(...bot[i]);
     g.strokeStyle = CY; g.globalAlpha = A * .16; g.lineWidth = 6; g.stroke();
     g.globalAlpha = A; g.lineWidth = f.k === 'small' ? 1.2 : 1.5; g.stroke();
@@ -123,7 +176,7 @@
         else { g.fillStyle = CY2; g.fillRect(px - 1, py - 1, 2, 2); } }
     }
     if (f.k === 'big'){                               // scales
-      g.globalAlpha = .55;
+      g.globalAlpha = .55 * (f.fade == null ? 1 : f.fade);
       for (let x = -L * .3; x < L * .3; x += L * .07) for (let yy = -1; yy <= 1; yy += .5){ const h = half(x) * .7 * yy, c = sway(x); const [sx, sy] = P(x, c + h);
         g.beginPath(); g.arc(sx, sy, L * .022, dir > 0 ? Math.PI * .5 : -Math.PI * .5, dir > 0 ? Math.PI * 1.5 : Math.PI * .5); g.stroke(); }
     }
@@ -150,13 +203,10 @@
       for (let s = 1; s <= 10; s++){ py += j.r * .22; px += Math.sin(t / 700 + s * .7 + k + j.ph) * 2.2; g.lineTo(px, py); } g.stroke(); }
     g.restore();
   }
-  // pale sharks seen from below, circling slowly in the black
+  // pale sharks seen from below, roaming the black
   function shark(s, t){
-    const cx = W * .5, cy = Y(.86), rx = Math.min(W * .42, 520) * s.rr, ry = Y(.07) * s.rr + 20;
-    const a = s.a + t * s.sp, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
-    const heading = Math.atan2(Math.cos(a) * ry * Math.sign(s.sp), -Math.sin(a) * rx * Math.sign(s.sp));
-    const L = (W < 600 ? 80 : 135) * s.sz, sw = Math.sin(t / 500 + s.ph) * .12;
-    g.save(); g.translate(x, y); g.rotate(heading);
+    const L = (W < 600 ? 80 : 135) * s.sz, sw = Math.sin(t / (mode === 'follow' || mode === 'leave' ? 260 : 500) + s.ph) * .12;
+    g.save(); g.translate(s.x, s.y); g.rotate(s.h);
     const al = .07 + s.sz * .22;
     const grd = g.createLinearGradient(-L / 2, 0, L / 2, 0);
     grd.addColorStop(0, `rgba(150,180,195,${al * .4})`); grd.addColorStop(.6, `rgba(190,215,225,${al})`); grd.addColorStop(1, `rgba(170,200,212,${al * .8})`);
@@ -190,7 +240,8 @@
     if (!W) return;
     follow(); g.clearRect(0, off, W, CH);
     backdrop();
-    if (vis(Y(.86), Y(.1) + 120)) sharks.forEach(s => shark(s, t));
+    if (!still) moveSharks(t);
+    sharks.forEach(s => { if (!s.out && vis(s.y, 100)) shark(s, t); });
     // fine specks drifting down
     for (const m of specks){
       m.y += still ? 0 : m.v; if (m.y > H) m.y = Y(.03);
@@ -213,9 +264,68 @@
       bubble(b, a * .8);
     }
     jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.18)) j.y = Y(.98); } if (vis(j.y, j.r * 3.5)) jelly(j, t); });
-    fish.forEach(f => { if (!still){ f.x += f.v; const m = f.len + 60; if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; } if (vis(f.y, f.len * .4 + 20)) lineFish(f, t); });
+    for (let i = fish.length - 1; i >= 0; i--){
+      const f = fish[i];
+      if (f.pop != null){ f.fade = 1 - (t - f.pop) / 450; if (f.fade <= 0){ fish.splice(i, 1); if (!fish.length) allPopped(); continue; } }
+      else if (!still){ f.x += f.v; const m = f.len + 60; if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; }
+      if (vis(f.y, f.len * .4 + 20)) lineFish(f, t);
+    }
     sparks.forEach(s => { if (vis(s.y, 20)) sparkle(s, t); });
+    monologue(t);
   }
+  const fishY = (f, t) => f.y + Math.sin(t / 2200 + f.bob) * 10;
+  const fishHalf = f => ({ slim: .09, small: .16, big: .27, oar: .05 }[f.k] * f.len);
+  function hitFish(p, t){
+    let best = null, bd = 1e9;
+    for (const f of fish){ if (f.pop != null) continue;
+      const dx = Math.abs(p.x - f.x), dy = Math.abs(p.y - fishY(f, t));
+      if (dx < f.len * .5 + 10 && dy < Math.max(14, fishHalf(f) + 10)){ const d = dx + dy; if (d < bd){ bd = d; best = f; } } }
+    return best;
+  }
+  function hitShark(p){
+    if (mode !== 'roam') return null;
+    return sharks.find(s => !s.out && Math.hypot(p.x - s.x, p.y - s.y) < (W < 600 ? 80 : 135) * s.sz * .4 + 10) || null;
+  }
+  function popFish(f, t){
+    f.pop = t;
+    const y0 = fishY(f, t), hw = fishHalf(f), n = 9 + Math.round(Math.min(8, f.len / 30));
+    for (let i = 0; i < n; i++){
+      const y = y0 + R(-hw, hw);
+      bubbles.push({ x: f.x + R(-.45, .45) * f.len, y, v: R(.7, 1.6), r: R(1.5, 4.5), w: R(0, 6), top: y - R(70, 190), age: -Math.round(R(0, 22)) });
+    }
+  }
+  function allPopped(){ const p = document.getElementById('poem'); if (p) p.classList.add('show'); }
+  const busy = () => document.body.classList.contains('editing');
+  // clicks on a fish or a shark belong to the sea (they don't start the ink on the background)
+  document.addEventListener('pointerdown', e => {
+    if (busy() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,nav')) return;
+    const r = abyss.getBoundingClientRect(); if (e.clientY < r.top - TOP || e.clientY > r.bottom) return;
+    const p = seaPt(e.clientX, e.clientY), t = performance.now();
+    const f = hitFish(p, t);
+    if (f){ e.stopPropagation(); e.preventDefault(); popFish(f, t); return; }
+    const s = hitShark(p);
+    if (s){ e.stopPropagation(); e.preventDefault(); mode = 'follow'; followSince = t; travel = []; ptr = { x: e.clientX, y: e.clientY }; }
+  }, true);
+  let hov = false;
+  addEventListener('pointermove', e => {
+    const t = performance.now();
+    if (mode === 'follow'){
+      if (ptr){ travel.push({ t, d: Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) }); }
+      ptr = { x: e.clientX, y: e.clientY };
+      travel = travel.filter(m => t - m.t < 1000);
+      const moved = travel.reduce((a, m) => a + m.d, 0);
+      if (t - followSince > 800 && moved > (W < 600 ? 1800 : 2600)) dizzy(t);
+    }
+    if (e.pointerType !== 'mouse' || busy()) return;
+    const r = abyss.getBoundingClientRect(), inSea = e.clientY > r.top - TOP && e.clientY < r.bottom;
+    const p = seaPt(e.clientX, e.clientY), over = inSea && !!(hitFish(p, t) || hitShark(p));
+    if (over !== hov){ hov = over; document.documentElement.classList.toggle('sea-hover', over); }
+  }, { passive: true });
+  // scrolling the page moves the pointer over the sea too
+  addEventListener('scroll', () => { if (mode === 'follow' && ptr) travel.push({ t: performance.now(), d: 0 }); }, { passive: true });
+  const st = document.createElement('style'); st.textContent = 'html.sea-hover body{cursor:pointer}'; document.head.appendChild(st);
+
   let on = false, raf = 0;
   const run = t => { frame(t); if (on && !still) raf = requestAnimationFrame(run); };
   new IntersectionObserver(es => { const v = es.some(e => e.isIntersecting);
