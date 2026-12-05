@@ -30,6 +30,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ic{position:absolute;width:84px;display:grid;justify-items:center;align-content:start;gap:4px;padding:3px 2px;text-align:center;-webkit-tap-highlight-color:transparent}
 .ic .th{display:grid;place-items:end center;height:52px}
 .ic svg,.ic canvas,.ic img{display:block}
+.ic img,.ic svg,.ic canvas{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .ic.photo .th canvas,.ic.photo .th img{border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.6);background:#222;object-fit:cover}
 .ic .nm{max-width:82px;font-family:var(--sys);font-size:11px;line-height:1.2;font-weight:600;color:#fff;padding:1px 4px;border-radius:3px;text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .ic.sel .nm{background:#2a62d9;text-shadow:none}
@@ -247,7 +248,7 @@ function renderDesk(){
 }
 function thumb(p){
   const src = photoSrc(p);
-  if (src){ const im = new Image(); im.src = src; im.alt = ''; im.loading = 'lazy'; im.style.width = '46px'; im.style.height = '46px'; return im; }
+  if (src){ const im = new Image(); im.src = src; im.alt = ''; im.loading = 'lazy'; im.draggable = false; im.style.width = '46px'; im.style.height = '46px'; return im; }
   const cv = standIn(p.seed || p.id, 60), c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
   const k = 46 / Math.max(cv.width, cv.height); c.style.width = cv.width * k + 'px'; c.style.height = cv.height * k + 'px'; return c;
 }
@@ -306,6 +307,7 @@ const target = (x, y) => { const el = document.elementFromPoint(x, y); if (!el) 
 const what = ic => ic.dataset.id ? { kind: 'file', r: rows.find(x => x.id === +ic.dataset.id) }
   : ic.dataset.photo ? { kind: 'photo', p: pics.find(x => x.id === +ic.dataset.photo) } : { kind: 'folder', k: ic.dataset.folder };
 const movable = t => t.kind === 'file' ? t.r && canMove(t.r) : t.kind === 'photo' ? ownPhoto(t.p) : canFolder(t.k);
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.ic')) e.preventDefault(); });
 document.addEventListener('pointerdown', e => {
   if (ctxEl && !e.target.closest('.ctx')){ ctxEl.remove(); ctxEl = null; }
   if (e.button !== 0) return;

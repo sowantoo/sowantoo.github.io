@@ -288,6 +288,7 @@ canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-ev
 .www .cur.press svg{transform:scale(.88)}
 #pageFrame.fadein{animation:frin .4s ease both}@keyframes frin{from{opacity:0}}
 html.paged{overflow:hidden}
+html.veiled .thing canvas,html.veiled .thing,html.veiled .core,html.veiled .ring{animation-play-state:paused!important}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
 .music:hover,.music[aria-pressed="true"]{color:var(--paper)}
@@ -686,7 +687,7 @@ function drawFields(t){
 }
 let lastT = 0;
 // nothing to draw while another page covers this one or the tab is hidden
-const covered = () => document.hidden || document.documentElement.classList.contains('paged');
+const covered = () => document.hidden || document.documentElement.classList.contains('paged') || document.documentElement.classList.contains('veiled');
 function loop(t){ if (t - lastT > 160 && !covered()){ drawFields(t); lastT = t; } requestAnimationFrame(loop); }
 addEventListener('resize', sizeFields); sizeFields(); if (!reduce) requestAnimationFrame(loop);
 
@@ -1086,7 +1087,7 @@ const views = {
       <nav class="nb-nav"><button type="button" class="ink" id="nbPrev" aria-label="이전 장"${gbPage ? '' : ' disabled'}>←</button>
       ${gbState === 'error' ? '<span class="err">불러오지 못했어요</span>' : ''}<button type="button" class="ink" id="nbNext" aria-label="다음 장">→</button></nav></div>`,
       bind(){
-        nbArt(); const nb = $('#nb'); if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(() => nbArt()); nbRO.disconnect(); nbRO.observe(nb); }
+        nbArt(); const nb = $('#nb'); nb._wh = nb.clientWidth + 'x' + nb.clientHeight; if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(es => es.forEach(en => { const t = en.target, k = t.clientWidth + 'x' + t.clientHeight; if (t._wh !== k){ t._wh = k; nbArt(); } })); nbRO.disconnect(); nbRO.observe(nb); }
         $('#nbPrev').onclick = () => { gbPage = Math.max(0, gbPage - per); gbWriting = null; rerender('guestbook'); };
         $('#nbNext').onclick = () => { gbPage += per; gbWriting = null; rerender('guestbook'); };
         $$('[data-slot]').forEach(b => b.onclick = () => { gbWriting = { slot: +b.dataset.slot, msg: '', name: me ? me.nickname : (gbWriting && gbWriting.name) || '', secret: false };
@@ -1181,8 +1182,8 @@ const veil = $('#veil'); let opener = null;
 let nbDone = 0, nbLate = false;
 function open(k, keep){ current = k;
   if (k === 'guestbook' && !keep && !reduce){ nbOpenAt = performance.now(); clearTimeout(nbDone);
-    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); nb.querySelectorAll('.nb-cover,.nb-blank').forEach(c => c.remove()); } if (nbLate){ nbLate = false; rerender('guestbook'); } }, 1020); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
-function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true}); }
+    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); nb.querySelectorAll('.nb-cover,.nb-blank').forEach(c => c.remove()); } if (nbLate){ nbLate = false; rerender('guestbook'); } }, 1020); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; document.documentElement.classList.add('veiled'); v.bind && v.bind(); if (!keep) $('#winX').focus(); }
+function close(){ veil.hidden = true; document.documentElement.classList.remove('veiled'); opener && opener.focus({preventScroll:true}); }
 $('#winX').onclick = close;
 $('#acct').addEventListener('click', () => { opener = $('#acct'); open('account'); });
 veil.addEventListener('click', e => { if (e.target === veil) close(); });
@@ -1376,7 +1377,7 @@ addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDra
 /* moving without pressing leaves a faint trail of pixel dust */
 let tx = -99, ty = -99;
 addEventListener('pointermove', e => {
-  if (reduce || e.pointerType !== 'mouse' || e.buttons || holding) return;
+  if (reduce || e.pointerType !== 'mouse' || e.buttons || holding || covered()) return;
   if (Math.hypot(e.pageX - tx, e.pageY - ty) < 16) return;
   tx = e.pageX; ty = e.pageY;
   const d = document.createElement('i'); d.className = 'trail';
@@ -2037,6 +2038,6 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=18"></script>
-<script src="glow.js?v=2"></script>
+<script src="sea.js?v=19"></script>
+<script src="glow.js?v=3"></script>
 </body></html>

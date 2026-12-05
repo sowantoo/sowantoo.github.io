@@ -411,7 +411,7 @@
 
   let on = false, raf = 0;
   let seen = false, loop = false;
-  const run = t => { if (!document.documentElement.classList.contains('paged')) frame(t);
+  const run = t => { const h = document.documentElement.classList; if (!h.contains('paged') && !h.contains('veiled')) frame(t);
     on = seen || chasing() || skyOn; if (on && !still) raf = requestAnimationFrame(run); else loop = false; };
   const kick = () => { if (!loop && !still){ loop = true; on = true; raf = requestAnimationFrame(run); } };
   new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); if (seen) kick(); }, { rootMargin: '300px' }).observe(abyss);

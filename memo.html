@@ -45,7 +45,7 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 .field.only-marked .obj:not(.marked),.field.only-tag .obj:not(.tagged){opacity:.12;pointer-events:none;filter:grayscale(1)}
 /* an unfolded memo: a label in a clear plastic sleeve, pinned onto the background */
 .cards{position:absolute;inset:0;pointer-events:none}
-.sleeve{position:absolute;width:min(300px,calc(100% - 24px));padding:12px;pointer-events:auto;border-radius:8px;
+.sleeve{position:absolute;width:min(300px,calc(100% - 24px));padding:12px;pointer-events:auto;border-radius:8px;cursor:grab;touch-action:none;
   background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 30%,rgba(190,230,255,.08) 55%,rgba(255,255,255,.18) 78%,rgba(255,255,255,.05));
   box-shadow:inset 0 0 0 1px rgba(220,240,255,.35),inset 0 0 22px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .sleeve::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;
@@ -54,6 +54,8 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 .label .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#14207a;color:#eef0ea;padding:5px 6px 5px 10px;font-family:var(--font-pixel);font-size:13px;letter-spacing:.08em}
 .label .lh button{color:#eef0ea;font-size:15px;line-height:1;padding:0 4px}
 .label .sub{padding:0 10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #111;padding-bottom:6px}
+.sleeve.held{cursor:grabbing;z-index:3}
+.sleeve button,.sleeve a,.sleeve input{cursor:pointer}.sleeve input{cursor:text}
 .label p{margin:0;padding:0 10px;font-family:var(--font-text);font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .label .ptags{padding:0 10px}
 .label .ptags .chip{background:#14207a;color:#eef0ea}
@@ -62,11 +64,13 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 .label .lf{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 10px}
 .label .bc{display:grid;gap:2px;font-family:var(--font-mono);font-size:9px;letter-spacing:.12em}
 .label .bc svg{display:block;height:26px;width:120px}
-.label .acts{display:flex;gap:12px;align-items:center}
+.label .acts{display:flex;gap:14px;align-items:center}
+.label .acts > *{display:inline-flex;align-items:center;justify-content:center;height:34px;line-height:1}
 .label .acts button,.label .acts a{font-family:var(--font-mono);font-size:11px;color:#444}
 .label .acts button:hover,.label .acts a:hover{color:#000}
 .label .mark[aria-pressed="true"]{color:#000;font-weight:700}
-.label .acts .mark,.label .acts a{font-size:22px;line-height:1;padding:2px 4px}
+.label .acts .mark,.label .acts a{font-size:32px;line-height:1;padding:0 2px;text-decoration:none}
+.label .acts .del{font-size:12px;padding:0 2px}
 @media (prefers-reduced-motion:reduce){.obj canvas{transition:none}}
 .pop{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .card{background:#000;border:1px solid #2a2f66;width:min(440px,100%);padding:22px;display:grid;gap:14px}
@@ -444,8 +448,13 @@ let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(
 
 /* ---------- a memo unfolds out of the thing you clicked and stays pinned on the background ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const POS_K = 'memo:pos';
+let POS = {}; try { POS = JSON.parse(localStorage.getItem(POS_K) || '{}') || {}; } catch (e) {}
 function place(el){
-  const field = $('#field'), W = field.clientWidth, r = rand(+el.dataset.id * 577 + 11), w = el.offsetWidth, h = el.offsetHeight;
+  const saved = POS[el.dataset.id], field = $('#field');
+  if (saved){ const W = field.clientWidth, w = el.offsetWidth;
+    el.style.left = Math.max(-w * .6, Math.min(W - w * .4, saved[0] * W)) + 'px'; el.style.top = Math.max(0, Math.min(field.clientHeight - 40, saved[1])) + 'px'; return; }
+  const W = field.clientWidth, r = rand(+el.dataset.id * 577 + 11), w = el.offsetWidth, h = el.offsetHeight;
   const maxY = Math.max(16, Math.min(pileTop - h * .55, field.clientHeight - h - 16));
   let best = null;
   for (let k = 0; k < 14 && !best; k++){
@@ -512,6 +521,19 @@ function closeMemo(id){
     { duration: 450, easing: 'cubic-bezier(.6,0,.8,.4)' }).onfinish = () => el.remove();
   o.focus({ preventScroll: true });
 }
+// an opened memo can be picked up and put anywhere (except by its buttons and the tag box)
+$('#cards').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.sleeve'); if (!el || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button,a,input,textarea,.tagin,.sug')) return;
+  e.preventDefault(); $('#cards').appendChild(el);
+  const field = $('#field'), x0 = el.offsetLeft, y0 = el.offsetTop, sx = e.clientX, sy = e.clientY; let moved = false;
+  el.setPointerCapture(e.pointerId); el.classList.add('held');
+  const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.hypot(dx, dy) < 4) return; moved = true;
+    el.style.left = Math.max(-el.offsetWidth * .6, Math.min(field.clientWidth - el.offsetWidth * .4, x0 + dx)) + 'px';
+    el.style.top = Math.max(0, Math.min(field.clientHeight - 40, y0 + dy)) + 'px'; };
+  const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('held');
+    if (!moved) return; POS[el.dataset.id] = [el.offsetLeft / field.clientWidth, el.offsetTop]; try { localStorage.setItem(POS_K, JSON.stringify(POS)); } catch (e) {} };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
 addEventListener('keydown', e => { if (e.key === 'Escape' && opened.size && $('#needLogin').hidden){ const last = [...$('#cards').children].pop(); if (last) closeMemo(+last.dataset.id); } });
 
 async function toggleMark(id){
