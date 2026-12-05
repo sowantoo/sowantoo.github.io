@@ -29,13 +29,13 @@ body{touch-action:none;background:#2f6fc4}
 .minebtn{position:fixed;z-index:70;right:max(14px,env(safe-area-inset-right,0px));top:12px;font-size:18px;color:rgba(255,255,255,.8);padding:4px 6px;text-shadow:0 1px 6px rgba(20,50,110,.5)}
 .minebtn:hover,.minebtn[aria-expanded="true"]{color:#fff}
 .mine{position:fixed;z-index:72;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;background:rgba(8,28,70,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-left:1px solid rgba(255,255,255,.25);padding:52px 20px 80px}
-#ink span{position:absolute;left:0;top:0;font-family:"Gowun Batang",serif;font-size:19px;line-height:1;white-space:pre;transform-origin:0 50%;color:#fff;text-shadow:0 1px 3px rgba(18,52,120,.55),0 0 14px rgba(18,52,120,.35);pointer-events:auto;cursor:pointer;transition:color .25s,text-shadow .25s}
+#ink span{position:absolute;left:0;top:0;font-family:"Gowun Batang",serif;font-size:38px;line-height:1;white-space:pre;transform-origin:0 50%;color:#fff;text-shadow:0 1px 3px rgba(18,52,120,.55),0 0 14px rgba(18,52,120,.35);pointer-events:auto;cursor:pointer;transition:color .25s,text-shadow .25s}
 #ink span:hover,#ink span.hi{color:#fffbe6;text-shadow:0 0 6px #fff,0 0 16px rgba(255,246,200,.9)}
 #ink span.done{color:rgba(255,255,255,.62);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.8);text-decoration-thickness:1.5px}
 body.admin #ink span{cursor:grab}
 body.moving,body.moving *{cursor:grabbing!important}
 /* done items twinkle behind their letters */
-#ink i.tw{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#fff;pointer-events:none;opacity:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 3px #fff);animation:tw 2.4s ease-in-out infinite}
+#ink i.tw{position:absolute;left:-11px;top:-11px;width:22px;height:22px;background:#fff;pointer-events:none;opacity:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 3px #fff);animation:tw 2.4s ease-in-out infinite}
 #ink i.tw.s{left:-4px;top:-4px;width:8px;height:8px;background:#fff6d8}
 @keyframes tw{0%,100%{opacity:0;scale:.4}45%{opacity:.95;scale:1}60%{opacity:.6}}
 body{user-select:none;-webkit-user-select:none}
@@ -305,21 +305,21 @@ const V = { x: innerWidth / 2, y: 60, z: 1 };
 const toW = (cx, cy) => [(cx - V.x) / V.z, (cy - V.y) / V.z];
 const chars = it => [...it.title];
 const target = () => items.find(i => i.id === pen) || items.find(i => i.ink.length < chars(i).length) || null;
-const ctxM = document.createElement('canvas').getContext('2d'); ctxM.font = '18px "Gowun Batang", serif';
-const wid = ch => Math.max(ctxM.measureText(ch).width, 6) + 1;
+const ctxM = document.createElement('canvas').getContext('2d'); ctxM.font = '36px "Gowun Batang", serif';
+const wid = ch => Math.max(ctxM.measureText(ch).width, 12) + 2;
 function letter(it, k){
   const [x, y, a] = it.ink[k], sp = document.createElement('span');
   sp.textContent = chars(it)[k]; sp.dataset.id = it.id;
   sp.className = it.done ? 'done' : '';
-  sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${a}rad)`;
+  sp.style.transform = `translate(${x}px,${y - 19}px) rotate(${a}rad)`;
   ink.appendChild(sp); return sp;
 }
 function sparkles(it){
   const r = rand(it.id * 131 + 7);
   it.ink.forEach(([x, y], k) => { if (k % 2) return;
     for (let j = 0; j < 2; j++){ const t = document.createElement('i'); t.className = 'tw' + (r() < .55 ? ' s' : '');
-      const off = (12 + r() * 14) * (r() < .5 ? -1 : 1);
-      t.style.transform = `translate(${(x + (r() - .3) * 22).toFixed(1)}px,${(y + off).toFixed(1)}px)`;
+      const off = (24 + r() * 28) * (r() < .5 ? -1 : 1);
+      t.style.transform = `translate(${(x + (r() - .3) * 44).toFixed(1)}px,${(y + off).toFixed(1)}px)`;
       t.style.animationDelay = (-r() * 2.4).toFixed(2) + 's'; t.style.animationDuration = (1.8 + r() * 1.6).toFixed(2) + 's';
       ink.appendChild(t); } });
 }
@@ -538,7 +538,7 @@ async function keepStroke(pts){
 function newGoal(cx, cy){
   const old = $('.newgoal'); if (old) old.remove();
   const [wx, wy] = toW(cx, cy), inp = document.createElement('input');
-  inp.className = 'newgoal'; inp.maxLength = 80; inp.style.left = cx + 'px'; inp.style.top = cy + 'px'; inp.style.fontSize = Math.max(10, 18 * V.z) + 'px';
+  inp.className = 'newgoal'; inp.maxLength = 80; inp.style.left = cx + 'px'; inp.style.top = cy + 'px'; inp.style.fontSize = Math.max(12, 36 * V.z) + 'px';
   inp.setAttribute('aria-label', '하고 싶은 것'); document.body.appendChild(inp); setTimeout(() => inp.focus(), 0);
   let done = false;
   const finish = async ok => { if (done) return; done = true; const title = inp.value.trim(); inp.remove(); if (!ok || !title) return;
@@ -619,7 +619,7 @@ addEventListener('pointermove', e => {
   if (mode === 'move'){
     const dx = wx - px, dy = wy - py; px = wx; py = wy;
     cur.ink.forEach(p => { p[0] = +(p[0] + dx).toFixed(1); p[1] = +(p[1] + dy).toFixed(1); });
-    $$(`#ink span[data-id="${cur.id}"]`).forEach((sp, k) => { const [x, y, a] = cur.ink[k]; sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${a}rad)`; });
+    $$(`#ink span[data-id="${cur.id}"]`).forEach((sp, k) => { const [x, y, a] = cur.ink[k]; sp.style.transform = `translate(${x}px,${y - 19}px) rotate(${a}rad)`; });
     return;
   }
   if (mode !== 'write') return;
