@@ -47,13 +47,13 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .frag.pix{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
 .dark .frag{color:var(--paper)}
 /* the poem in the shallows: only shows once every glowing fish has been popped (always visible while editing) */
-.frag.poem{width:min(520px,76vw);max-width:none;font-size:15px;line-height:2;white-space:pre-line;color:#cfeff2;opacity:0;visibility:hidden;transition:opacity 3s ease,visibility 0s 3s}
+.frag.poem{width:min(520px,76vw);max-width:none;font-size:15px;line-height:2;white-space:pre-line;color:#cfeff2;opacity:0;filter:blur(5px);visibility:hidden;transition:opacity 1s ease,filter 1s ease,visibility 0s 1s}
 /* the coordinates in the shallows: double-click to rewrite them (an easter egg) */
 #seaCoord{pointer-events:auto;cursor:text}
 #seaCoord[contenteditable="true"]{outline:none;border-bottom:1px solid var(--ink-soft);caret-color:var(--paper)}
 #seaCoord[contenteditable="true"]::before{content:none}
-.frag.poem.show{opacity:1;visibility:visible;transition:opacity 3s ease}
-body.editing .frag.poem{opacity:.9;visibility:visible;transition:none}
+.frag.poem.show{opacity:1;filter:blur(0);visibility:visible;transition:opacity 7s cubic-bezier(.45,0,.25,1) .6s,filter 6s cubic-bezier(.45,0,.25,1) .6s}
+body.editing .frag.poem{opacity:.9;filter:none;visibility:visible;transition:none}
 .dark .frag.box{background:var(--ink-deep);border-color:var(--paper);box-shadow:3px 3px 0 var(--paper)}
 
 .tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
@@ -1038,9 +1038,10 @@ mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstT
     ac.onclick = () => burst(8);                                   // clicking an ad only brings more ads
     layer.appendChild(ad);
     const r = ad.getBoundingClientRect();
-    const W = document.documentElement.clientWidth, H = innerHeight * 1.6;          // a little past the screen, above and below
-    ad.style.left = Math.round(Math.random() * Math.max(0, W - r.width - 8) + 4) + 'px';
-    ad.style.top = Math.round(scrollY - innerHeight * .3 + Math.random() * Math.max(0, H - r.height)) + 'px';
+    // packed into the middle of what is on screen
+    const PW = document.documentElement.clientWidth, bw = Math.min(PW, 1100), x0 = (PW - bw) / 2, bh = innerHeight * .8, y0 = scrollY + innerHeight * .08;
+    ad.style.left = Math.round(x0 + Math.random() * Math.max(0, bw - r.width)) + 'px';
+    ad.style.top = Math.round(y0 + Math.random() * Math.max(0, bh - r.height)) + 'px';
   }
   function burst(n){ for (let i = 0; i < n; i++) timers.push(setTimeout(one, i * (reduce ? 0 : 28))); }
   tile.addEventListener('click', e => { e.stopPropagation(); burst(narrow ? 30 : 60); });
@@ -1552,5 +1553,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=12"></script>
+<script src="sea.js?v=13"></script>
 </body></html>

@@ -186,7 +186,7 @@ function render(){
     const { error } = await sb.from('writing_picks').delete().eq('id', k.id);
     if (error){ toast('지우지 못했어요.'); return; }
     picks = picks.filter(x => x.id !== k.id); merge(); toast('지웠어요.'); });
-  $$('#list .row').forEach(r => {
+  $$('#list .row:not([data-locked])').forEach(r => {
     const toggle = () => { const li = r.parentElement, on = !li.classList.contains('open');
       li.classList.toggle('open', on); r.setAttribute('aria-expanded', on); };
     r.addEventListener('click', e => { if (!e.target.closest('a')) toggle(); });

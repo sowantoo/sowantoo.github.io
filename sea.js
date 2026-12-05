@@ -86,6 +86,7 @@
     cv.width = Math.round(W * dpr); cv.height = Math.round(CH * dpr);
     follow();
     if (seeded !== W) populate();
+    placePoem();
   }
   // keep the screen-sized canvas over the part of the sea that is in view
   function follow(){
@@ -294,7 +295,13 @@
       bubbles.push({ x: f.x + R(-.45, .45) * f.len, y, v: R(.7, 1.6), r: R(1.5, 4.5), w: R(0, 6), top: y - R(70, 190), age: -Math.round(R(0, 22)) });
     }
   }
-  function allPopped(){ const p = document.getElementById('poem'); if (p) p.classList.add('show'); }
+  // the poem sits in the middle of the shallows (unless the admin moved it in EDIT)
+  function placePoem(){
+    const p = document.getElementById('poem'); if (!p || p.classList.contains('placed') || !H) return;
+    const mid = Y(.3) - TOP, top = Math.max(0, mid - p.offsetHeight / 2);
+    p.style.top = (top / abyss.offsetHeight * 100).toFixed(2) + '%';
+  }
+  function allPopped(){ const p = document.getElementById('poem'); if (p){ placePoem(); p.classList.add('show'); } }
   const busy = () => document.body.classList.contains('editing');
   // easter egg: double-click the coordinates in the shallows and rewrite them; the fish all go, and the poem is written
   const coord = document.getElementById('seaCoord');
