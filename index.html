@@ -825,6 +825,10 @@ $$('.thing[data-bye]').forEach(b => b.addEventListener('click', () => {
   setTimeout(() => { b.style.visibility = 'hidden'; }, 1900);
 }));
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing')) toast(b.dataset.decoy); }));
+// the warning sign, pressed twice in a row, lets you through to the writing page
+{ const w = $('.thing[data-sprite="warning"]'); let t0 = 0;
+  if (w) w.addEventListener('click', () => { if (document.body.classList.contains('editing')) return;
+    const now = performance.now(); if (now - t0 < 450){ t0 = 0; openPage('writing.html'); } else t0 = now; }); }
 // the other icons say something too, once a line has been written for them in EDIT
 $$('.thing:not([data-decoy])').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing') && b.dataset.say) toast(b.dataset.say); }));
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
