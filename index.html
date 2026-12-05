@@ -54,6 +54,14 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #seaCoord[contenteditable="true"]::before{content:none}
 .frag.poem.show{opacity:1;filter:blur(0);visibility:visible;transition:opacity 3.5s cubic-bezier(.45,0,.25,1) .3s,filter 3s cubic-bezier(.45,0,.25,1) .3s}
 body.editing .frag.poem{opacity:.9;filter:none;visibility:visible;transition:none}
+.frag.poem.lined::before{content:none}
+.frag.poem .pl{display:block;width:max-content;max-width:100%;cursor:pointer;transition:opacity .5s ease,filter .5s ease}
+.frag.poem.show .pl{pointer-events:auto}
+.frag.poem .pl.gap{cursor:default;pointer-events:none}
+.frag.poem .pl:not(.gap):hover{color:#fff}
+.frag.poem .pl.gone{opacity:0;filter:blur(4px);pointer-events:none}
+body.editing .frag.poem.lined::before{content:attr(data-t)}
+body.editing .frag.poem .pl{display:none}
 .dark .frag.box{background:var(--ink-deep);border-color:var(--paper);box-shadow:3px 3px 0 var(--paper)}
 
 .tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
@@ -1074,7 +1082,7 @@ function stamp(x, y, ang){
   ink.appendChild(sp);
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"]');
+const blocked = t => t.closest('.pl,button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"]');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
@@ -1553,5 +1561,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=13"></script>
+<script src="sea.js?v=14"></script>
 </body></html>

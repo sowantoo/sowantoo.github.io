@@ -102,8 +102,17 @@
     specks = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: R(0, W), y: R(0, H), v: R(.04, .22), z: rnd(), w: R(0, 6) }));
     sparks = Array.from({ length: Math.max(12, Math.round(W / 70)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
     bubbles = Array.from({ length: 10 }, () => ({ ...oneBubble(), age: 99 }));
+    fish = makeFish();
+    jellies = Array.from({ length: 10 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
+    sharks = Array.from({ length: 16 }, () => ({ x: R(.08, .92) * W, y: Y(R(.7, .97)), h: R(0, Math.PI * 2), sp: R(.35, .75), sz: R(.45, 1), ph: R(0, 6),
+      ox: R(-1, 1), oy: R(-1, 1), out: false }))
+      .sort((a, b) => a.sz - b.sz);
+    mode = 'roam';
+  }
+
+  function makeFish(){
     const dir = () => rnd() < .5 ? 1 : -1;
-    fish = [
+    return [
       // long slender ones (needlefish / sardines), in loose groups
       ...Array.from({ length: 18 }, () => ({ k: 'slim', len: R(52, 88), y: Y(R(.14, .96)) })),
       ...Array.from({ length: 16 }, () => ({ k: 'small', len: R(26, 40), y: Y(R(.14, .96)) })),
@@ -113,13 +122,7 @@
       { k: 'oar', len: R(240, 310), y: Y(R(.3, .5)) },
       { k: 'oar', len: R(240, 310), y: Y(R(.65, .9)) },
     ].map((f, i, all) => ({ ...f, y: f.k === 'oar' ? f.y : Y(.14 + .82 * (((i * 7) % all.length) + rnd()) / all.length), x: R(-100, W + 100), v: (f.k === 'big' || f.k === 'oar' ? R(.12, .22) : R(.2, .5)) * dir(), ph: R(0, 6), bob: R(0, 6) }));
-    jellies = Array.from({ length: 10 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
-    sharks = Array.from({ length: 16 }, () => ({ x: R(.08, .92) * W, y: Y(R(.7, .97)), h: R(0, Math.PI * 2), sp: R(.35, .75), sz: R(.45, 1), ph: R(0, 6),
-      ox: R(-1, 1), oy: R(-1, 1), out: false }))
-      .sort((a, b) => a.sz - b.sz);
-    mode = 'roam';
   }
-
   /* ---- drawing helpers ---- */
   function backdrop(){
     const bg = g.createLinearGradient(0, 0, 0, H);
@@ -301,7 +304,36 @@
     const mid = Y(.3) - TOP, top = Math.max(0, mid - p.offsetHeight / 2);
     p.style.top = (top / abyss.offsetHeight * 100).toFixed(2) + '%';
   }
-  function allPopped(){ const p = document.getElementById('poem'); if (p){ placePoem(); p.classList.add('show'); } }
+  function allPopped(){ const p = document.getElementById('poem'); if (p){ placePoem(); lineUp(p); p.classList.add('show'); } }
+  // the poem, line by line: each line can be clicked away into bubbles
+  function lineUp(p){
+    p.querySelectorAll('.pl').forEach(e => e.remove());
+    (p.dataset.t || '').split('\n').forEach(t => { const e = document.createElement('span'); e.className = 'pl' + (t.trim() ? '' : ' gap'); e.textContent = t.trim() ? t : ' '; p.appendChild(e); });
+    p.classList.add('lined');
+  }
+  function popLine(e){
+    e.classList.add('gone');
+    const r = e.getBoundingClientRect(), t = performance.now(), n = Math.max(6, Math.min(26, Math.round(r.width / 16)));
+    for (let i = 0; i < n; i++){
+      const q = seaPt(r.left + Math.random() * r.width, r.top + Math.random() * r.height);
+      bubbles.push({ x: q.x, y: q.y, v: R(.6, 1.4), r: R(1.5, 4), w: R(0, 6), top: q.y - R(60, 170), age: -Math.round(R(0, 18)) });
+    }
+    const p = e.parentElement;
+    if (![...p.querySelectorAll('.pl:not(.gap):not(.gone)')].length){
+      // every line is gone: the poem sinks away and the fish swim back in from the sides
+      setTimeout(() => {
+        p.classList.remove('show');
+        setTimeout(() => { if (!p.classList.contains('show')){ p.querySelectorAll('.pl').forEach(x => x.remove()); p.classList.remove('lined'); } }, 1200);
+        fish = makeFish().map(f => ({ ...f, x: f.v > 0 ? -f.len - R(0, W * .7) : W + f.len + R(0, W * .7) }));
+      }, 600);
+    }
+  }
+  const poemEl = document.getElementById('poem');
+  if (poemEl) poemEl.addEventListener('click', e => {
+    if (document.body.classList.contains('editing')) return;
+    const l = e.target.closest('.pl'); if (!l || l.classList.contains('gap') || l.classList.contains('gone')) return;
+    e.stopPropagation(); popLine(l);
+  });
   const busy = () => document.body.classList.contains('editing');
   // easter egg: double-click the coordinates in the shallows and rewrite them; the fish all go, and the poem is written
   const coord = document.getElementById('seaCoord');
@@ -325,7 +357,7 @@
   // clicks on a fish or a shark belong to the sea (they don't start the ink on the background)
   document.addEventListener('pointerdown', e => {
     if (busy() || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,.ads,nav,#seaCoord')) return;
+    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,.ads,nav,#seaCoord,.pl')) return;
     const r = abyss.getBoundingClientRect(); if (e.clientY < r.top - TOP || e.clientY > r.bottom) return;
     const p = seaPt(e.clientX, e.clientY), t = performance.now();
     const f = hitFish(p, t);
