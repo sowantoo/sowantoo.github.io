@@ -244,15 +244,12 @@ body.editing .marquee{pointer-events:auto}
 .acct:hover{color:var(--paper)}
 #pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:110;background:#000;color-scheme:dark}
 canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-events:none}canvas.cloudy{z-index:130;pointer-events:auto}
-/* the logbook's door: an old search page, a query typed in, the cursor presses search, it loads */
-.www{position:fixed;inset:0;z-index:130;background:#000;display:grid;place-items:center;transition:opacity .35s ease;--b:#3d8ee6;font-family:"Courier New",ui-monospace,monospace;color:var(--b)}
+/* the logbook's door: over the sky as it is, a search box pops up, a query typed in, the cursor presses search, it loads */
+.www{position:fixed;inset:0;z-index:130;display:grid;place-items:center;transition:opacity .35s ease;--b:#3d8ee6;color:var(--b)}
 .www.gone{opacity:0}
-.www .st{position:relative;width:min(94vw,86vh,640px);aspect-ratio:1/1.08;animation:wwwin .32s cubic-bezier(.2,.9,.3,1.2) both}
+.www .st{position:relative;width:min(92vw,560px);height:min(70vh,330px);animation:wwwin .32s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes wwwin{from{transform:scale(.9);opacity:0}}
-.www svg.arc{position:absolute;left:0;top:0;width:100%;overflow:visible}
-.www svg.arc text{fill:var(--b);font-weight:700;letter-spacing:.06em}
-.www canvas{position:absolute;left:11%;top:19%;width:78%;height:auto}
-.www .q{position:absolute;left:2%;top:31%;width:60%;background:#000;border:.28em solid var(--b);border-radius:1.1em;padding:.7em 1em .9em;font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em}
+.www .q{position:absolute;left:0;right:0;top:0;background:#000;border:.2em solid var(--b);border-radius:1.1em;padding:.7em 1em .9em;font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em;box-shadow:0 0 40px rgba(61,142,230,.25)}
 .www .q .in{display:flex;align-items:center;gap:.8em;padding-bottom:.55em;border-bottom:1px solid rgba(61,142,230,.5);min-height:1.4em}
 .www .q .in i{display:inline-block;width:1px;height:1.1em;background:var(--b);animation:wwwk .9s steps(1) infinite}
 @keyframes wwwk{50%{opacity:0}}
@@ -260,14 +257,16 @@ canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-ev
 .www .q li{display:flex;gap:.8em;align-items:center;white-space:nowrap;overflow:hidden}
 .www .q li b{font-weight:700}
 .www .q svg{width:.95em;height:.95em;flex:none}
-.www .bt{position:absolute;top:67%;height:2.3em;display:grid;place-items:center;padding:0 1.2em;background:#000;border:.22em solid var(--b);font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em;white-space:nowrap}
+.www .bts{position:absolute;left:0;right:0;bottom:2.6em;display:flex;justify-content:center;gap:1.2em}
+.www .bt{height:2.3em;display:grid;place-items:center;padding:0 1.2em;background:#000;border:.18em solid var(--b);font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em;white-space:nowrap}
 .www .bt.on{background:var(--b);color:#000}
-.www .bar{position:absolute;left:28%;width:44%;top:80%;height:1.3em;border:.18em solid var(--b);padding:.15em;display:flex;gap:.15em;opacity:0}
+.www .bar{position:absolute;left:22%;width:56%;bottom:0;height:1.3em;border:.16em solid var(--b);background:#000;padding:.15em;display:flex;gap:.15em;opacity:0}
 .www .bar.on{opacity:1}
 .www .bar span{flex:1;background:var(--b);visibility:hidden}
-.www .cur{position:absolute;left:0;top:0;width:24%;transition:transform .75s cubic-bezier(.45,0,.2,1);transform-origin:8% 4%}
+.www .cur{position:absolute;left:0;top:0;width:13%;max-width:64px;transition:transform .75s cubic-bezier(.45,0,.2,1);transform-origin:8% 4%}
 .www .cur svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .1s}
 .www .cur.press svg{transform:scale(.88)}
+#pageFrame.fadein{animation:frin .4s ease both}@keyframes frin{from{opacity:0}}
 html.paged{overflow:hidden}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -321,55 +320,56 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .curve-wrap svg{display:block;min-width:620px;width:100%;height:auto}
 .curve-note{font-size:12px;line-height:1.7;margin:14px 0 0;color:var(--ink-soft)}
 .gb{display:grid;margin-top:28px}
+@font-face{font-family:sea;src:url(fonts/sea.woff2) format("woff2");font-display:swap}
 .win.nbwin{background:transparent;border:0;width:min(1040px,100%);max-height:94vh;color:#2b2420;position:relative}
 .win.nbwin .win-bar{position:absolute;right:30px;top:30px;z-index:3;padding:0}
 .win.nbwin .win-bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.win.nbwin .win-x{color:#2b2420;font-family:"Nanum Pen Script",cursive;font-size:30px}
+.win.nbwin .win-x{color:#2b2420;font-family:sea,"Nanum Pen Script",cursive;font-size:34px}
 .win.nbwin .win-body{padding:0;overflow:auto;scrollbar-width:none}
 .nb{position:relative;padding:40px 38px 70px;min-height:min(640px,86vh);perspective:2400px}
-.nb.opening{animation:nbpop 1.6s var(--nbd,0ms) both}
-.nb.opening > .nb-art,.nb.opening > .nb-pages,.nb.opening > .nb-nav{animation:nbclip 1.6s var(--nbd,0ms) both}
-.nb:not(.wide).opening > .nb-art,.nb:not(.wide).opening > .nb-pages,.nb:not(.wide).opening > .nb-nav{animation:none}
-.nb-cover{position:absolute;z-index:5;pointer-events:none;transform-origin:0 50%;transform-style:preserve-3d;animation:nbflip 1.6s var(--nbd,0ms) both}
+.nb.opening{animation:nbpop 1s var(--nbd,0ms) both}
+.nb-cover{position:absolute;z-index:5;pointer-events:none;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;animation:nbflip 1s var(--nbd,0ms) both}
+.nb-blank{position:absolute;z-index:4;pointer-events:none;will-change:opacity;animation:nbblank 1s var(--nbd,0ms) both}
+.nb-blank svg{width:100%;height:100%;display:block}
 .nb:not(.wide) .nb-cover{animation-name:nbflip1}
 .nb-cover svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
 .nb-cover svg.back{transform:rotateY(180deg)}
-@keyframes nbpop{0%{opacity:0;transform:scale(.94) translateY(10px)}18%,100%{opacity:1;transform:none}}
-@keyframes nbclip{0%,83.9%{clip-path:inset(-60px -60px -60px 50%)}84%,100%{clip-path:inset(-60px)}}
-@keyframes nbflip{0%,22%{transform:rotateY(0)}84%{transform:rotateY(-180deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
-@keyframes nbflip1{0%,22%{transform:rotateY(0);opacity:1}62%{opacity:1}84%,100%{transform:rotateY(-150deg);opacity:0}}
+@keyframes nbpop{0%{opacity:0}15%,100%{opacity:1}}
+@keyframes nbblank{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes nbflip{0%,15%{transform:rotateY(0)}80%{transform:rotateY(-180deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
+@keyframes nbflip1{0%,15%{transform:rotateY(0);opacity:1}55%{opacity:1}80%,100%{transform:rotateY(-150deg);opacity:0}}
 .nb-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .nb-pages{position:relative;display:grid;grid-template-columns:1fr;gap:0}
 .nb.wide .nb-pages{grid-template-columns:1fr 1fr;gap:56px}
 .nb-page{display:grid;grid-auto-rows:minmax(62px,auto);align-content:start;position:relative;padding-bottom:34px}
-.nb-page .pno{position:absolute;bottom:0;font-family:"Nanum Pen Script",cursive;font-size:20px;color:#6b625a}
+.nb-page .pno{position:absolute;bottom:0;font-family:sea,"Nanum Pen Script",cursive;font-size:24px;color:#6b625a}
 .nb-page .pno{left:50%;transform:translateX(-50%)}
 .nb .cell{position:relative;display:grid;align-content:end;gap:2px;padding:8px 4px 7px;text-align:left;min-width:0;color:#2b2420;font:inherit;background:none;border:0}
-.nb .cell .rule{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:6px;overflow:visible}
-.nb .cell .rule path{fill:none;stroke:#5e554d;stroke-width:1;stroke-linecap:round}
+.nb .cell .rule{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:14px;overflow:visible}
+.nb .cell .rule path{fill:none;stroke:#4a423b;stroke-width:1.1;stroke-linecap:round}
 .nb .cell.empty{cursor:text}
 .nb .cell.empty:hover{background:linear-gradient(transparent 60%,rgba(43,36,32,.05))}
 .nb .cell.empty:hover::after{content:"✎";position:absolute;left:6px;bottom:8px;font-size:15px;color:#8a8076}
-.nb .msg{margin:0;font-family:"Nanum Pen Script",cursive;font-size:25px;line-height:1.12;overflow-wrap:anywhere;color:#231d1a;transform-origin:0 80%;justify-self:start}
-.nb .rep{transform-origin:0 50%;justify-self:start;margin:0 0 0 14px;font-family:"Nanum Pen Script",cursive;font-size:20px;line-height:1.1;color:#5a514a;overflow-wrap:anywhere}
+.nb .msg{margin:0;font-family:sea,"Nanum Pen Script",cursive;font-size:31px;line-height:1.12;overflow-wrap:anywhere;color:#231d1a;transform-origin:0 80%;justify-self:start}
+.nb .rep{transform-origin:0 50%;justify-self:start;margin:0 0 0 14px;font-family:sea,"Nanum Pen Script",cursive;font-size:24px;line-height:1.1;color:#5a514a;overflow-wrap:anywhere}
 .nb .cens{background:#231d1a;color:transparent;border-radius:2px}
 .nb .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-family:var(--font-text);font-size:11px;color:#6b625a}
-.nb .meta .who{font-family:"Nanum Pen Script",cursive;font-size:18px;color:#3d3530}
+.nb .meta .who{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530}
 .nb .meta .acts{display:inline-flex;gap:8px;opacity:0;transition:opacity .2s}
 .nb .cell.full:hover .acts,.nb .cell.full:focus-within .acts{opacity:1}
-.nb .ink{font-family:"Nanum Pen Script",cursive;font-size:18px;color:#3d3530;background:none;border:0;padding:0 2px;cursor:pointer}
+.nb .ink{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530;background:none;border:0;padding:0 2px;cursor:pointer}
 .nb .ink:hover{color:#000;text-decoration:underline}
 .nb .ink:disabled{opacity:.3;cursor:default;text-decoration:none}
 .nb .like{margin-left:auto}.nb .like[aria-pressed="true"]{color:#b0303a}
-.win.nbwin .nb input:not([type=checkbox]):not([type=radio]){font-family:"Nanum Pen Script",cursive;color:#231d1a;background:transparent;border:0;border-bottom:1px dashed #8a8076;padding:2px 0;width:100%;border-radius:0}
+.win.nbwin .nb input:not([type=checkbox]):not([type=radio]){font-family:sea,"Nanum Pen Script",cursive;color:#231d1a;background:transparent;border:0;border-bottom:1px dashed #8a8076;padding:2px 0;width:100%;border-radius:0}
 .win.nbwin .nb input:focus{outline:none;border-bottom-color:#2b2420}
-.win.nbwin .nb .w-msg{font-size:25px;padding:0}.win.nbwin .nb .w-name{font-size:18px;width:9em;flex:0 1 9em;padding:0}.win.nbwin .nb .rform input{font-size:20px;padding:0}.nb input::placeholder{color:#a39a90}
-.nb .sec{display:inline-flex;gap:4px;align-items:center;font-family:"Nanum Pen Script",cursive;font-size:18px;color:#3d3530;cursor:pointer}
+.win.nbwin .nb .w-msg{font-size:31px;padding:0}.win.nbwin .nb .w-name{font-size:22px;width:9em;flex:0 1 9em;padding:0}.win.nbwin .nb .rform input{font-size:24px;padding:0}.nb input::placeholder{color:#a39a90}
+.nb .sec{display:inline-flex;gap:4px;align-items:center;font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530;cursor:pointer}
 .nb .sec input{accent-color:#2b2420;margin:0}
-.nb .rform{display:flex;gap:8px;align-items:baseline}.nb .rform input{font-size:20px}
+.nb .rform{display:flex;gap:8px;align-items:baseline}.nb .rform input{font-size:24px}
 .nb-nav{position:absolute;left:40px;right:40px;bottom:58px;pointer-events:none;display:flex;justify-content:space-between;align-items:center}
 .nb-nav .ink{font-size:28px;pointer-events:auto;line-height:1}
-.nb-nav .err{font-family:"Nanum Pen Script",cursive;font-size:18px;color:#b0303a}
+.nb-nav .err{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#b0303a}
 @media (max-width:759px){.nb{padding:34px 30px 66px}.win.nbwin .win-bar{right:24px;top:24px}}
 .gb-entry{border-top:1px solid #1c2050;padding:14px 0;display:grid;gap:6px}
 .gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
@@ -836,15 +836,11 @@ const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 let GB = [], DIARY_ROWS = [], me = null, current = null, gbReplying = null, gbPage = null, gbWriting = null;
 const NB = 8; let nbRO = null, nbOpenAt = 0;   // cells on one page of the guestbook
-// five handwritings, fetched only when the guestbook is first opened
-let handsOn = false;
-function loadHands(){ if (handsOn || !window.FontFace) return; handsOn = true;
-  for (let i = 1; i <= 5; i++) new FontFace('hand' + i, `url(fonts/hand${i}.woff2) format("woff2")`).load().then(f => document.fonts.add(f)).catch(() => {}); }
 // how one cell was scribbled: which hand, how tilted, how far in, how big, which pen
 function hand(n){ let x = (n * 7919 + 1013) % 233280; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280; r();
-  const f = 'hand' + (1 + Math.floor(r() * 5)), rot = (r() - .5) * 7, dx = r() * 38, dy = (r() - .5) * 6, size = 24 + r() * 9;
+  r(); const rot = (r() - .5) * 7, dx = r() * 38, dy = (r() - .5) * 6, size = 29 + r() * 10;
   const col = ['#231d1a', '#1d2a52', '#2b2420', '#3b1d1a', '#231d1a'][Math.floor(r() * 5)], rot2 = (r() - .5) * 6, dx2 = 20 + r() * 60;
-  const ff = `${f},"Nanum Pen Script",cursive`;
+  const ff = 'sea,"Nanum Pen Script",cursive';
   return { ff, col, msg: `font-family:${ff};font-size:${size.toFixed(1)}px;color:${col};transform:translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg);max-width:calc(100% - ${dx.toFixed(0)}px)`,
     who: `font-family:${ff};color:${col};display:inline-block;transform:translateX(${dx2.toFixed(0)}px) rotate(${rot2.toFixed(2)}deg);font-size:${(size * .72).toFixed(1)}px` }; }
 let gbState = 'loading', diaryState = 'loading';
@@ -927,13 +923,20 @@ function nbArt(){
         for (let py = 30; py < ch - 26; py += 7 + r() * 3) b += seg(cw - 14 + j(2), py, cw - 8, py + 8, .8); }
       return `<rect x="1" y="1" width="${cw - 2}" height="${ch - 2}" fill="${paper}"/><path d="${b}" fill="none" stroke="#2b2420" stroke-width=".8" opacity=".65" stroke-linecap="round"/><path d="${a}" fill="none" stroke="#231d1a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
         ${k ? `<path d="${sprig(cw / 2, ch * .36, 1.3, -1)}" fill="none" stroke="#231d1a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`; };
-    cov.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}">${face('#ebe2cd', 1)}</svg><svg class="back" viewBox="0 0 ${cw} ${ch}">${face('#f5f1e6', 0)}</svg>`; }
-  // a rule under every cell, drawn freehand: overshooting, sometimes lifted halfway
-  $$('#nb .cell').forEach((c, i) => { if (c.querySelector(':scope > svg.rule')) return; x = 31 + i * 17; const w = 300; let d;
-    if (r() < .3){ const cut = 90 + r() * 120; d = seg(0, 3, cut, 3 + j(2), 1.6) + seg(cut - 4, 3 + j(2), w, 3 + j(2), 1.6); } else d = seg(0, 3, w, 3 + j(3), 1.8);
-    c.insertAdjacentHTML('beforeend', `<svg class="rule" viewBox="0 0 ${w} 6" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`); });
+    const back = face('#f5f1e6', 0);
+    cov.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}">${face('#ebe2cd', 1)}</svg><svg class="back" viewBox="0 0 ${cw} ${ch}">${back}</svg>`;
+    const bl = nb.querySelector('.nb-blank'); if (bl){ Object.assign(bl.style, { left: (M - cw) + 'px', top: T + 'px', width: cw + 'px', height: ch + 'px' }); bl.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}" style="transform:scaleX(-1)">${back}</svg>`; } }
+  // a rule under every cell, drawn freehand at its real width: drifting, waving, trembling, overshooting, sometimes lifted halfway
+  $$('#nb .cell').forEach((c, i) => { if (c.querySelector(':scope > svg.rule')) return; x = 31 + i * 17; const w = Math.max(60, c.clientWidth), h = 14;
+    const ruled = (x0, x1, y0, y1) => { const n = Math.max(3, Math.round((x1 - x0) / 16)), ph = r() * 6, fq = .012 + r() * .02, amp = .6 + r() * 1.4; let d = '';
+      for (let k = 0; k <= n; k++){ const t = k / n, px = x0 + (x1 - x0) * t + j(3), py = y0 + (y1 - y0) * t + Math.sin(px * fq + ph) * amp + j(1.6);
+        d += (k ? ' L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); } return d; };
+    const y0 = h / 2 + j(3), y1 = h / 2 + j(4); let d;
+    if (r() < .35){ const cut = w * (.3 + r() * .4), ym = (y0 + y1) / 2; d = ruled(-2 + j(6), cut + 4, y0, ym + j(2)) + ' ' + ruled(cut - 6, w + 3 + j(6), ym + j(2.5), y1); }
+    else d = ruled(-3 + r() * 8, w - 4 + r() * 10, y0, y1);
+    c.insertAdjacentHTML('beforeend', `<svg class="rule" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`); });
 }
-const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
+const rerender = k => { if (current === k && !veil.hidden){ if (k === 'guestbook' && performance.now() - nbOpenAt < 1000){ nbLate = true; return; } open(k, true); } };
 async function loadGB(){
   if (!sb){ gbState = 'error'; return; }
   const { data, error } = await sb.rpc('guestbook_list', { p_client: cid });
@@ -1046,13 +1049,13 @@ const views = {
           <span class="acts">${admin && gbReplying !== e.id ? `<button class="ink" data-reply="${e.id}">답글</button>` : ''}${e.mine || admin ? `<button class="ink" data-secret="${e.id}">${e.secret ? '공개' : '비밀'}</button>` : ''}${admin ? `<button class="ink" data-del-gb="${e.id}">삭제</button>` : ''}</span>
           <button class="ink like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></div></div>`; };
     const page = (p, side) => `<section class="nb-page ${side}">${Array.from({ length: NB }, (_, k) => cell(p * NB + k)).join('')}<span class="pno">${p + 1}</span></section>`;
-    const since = performance.now() - nbOpenAt, opening = since < 1600;
-    return { title: 'GUESTBOOK', html: `<div class="nb${wide ? ' wide' : ''}${opening ? ' opening' : ''}" id="nb" style="--nbd:${-Math.round(since)}ms"><svg class="nb-art" id="nbArt" aria-hidden="true"></svg>${opening ? '<div class="nb-cover" aria-hidden="true"></div>' : ''}
+    const since = performance.now() - nbOpenAt, opening = since < 1000;
+    return { title: 'GUESTBOOK', html: `<div class="nb${wide ? ' wide' : ''}${opening ? ' opening' : ''}" id="nb" style="--nbd:${-Math.round(since)}ms"><svg class="nb-art" id="nbArt" aria-hidden="true"></svg>${opening ? `<div class="nb-cover" aria-hidden="true"></div>${wide ? '<div class="nb-blank" aria-hidden="true"></div>' : ''}` : ''}
       <div class="nb-pages">${page(gbPage, wide ? 'l' : 'one')}${wide ? page(gbPage + 1, 'r') : ''}</div>
       <nav class="nb-nav"><button type="button" class="ink" id="nbPrev" aria-label="이전 장"${gbPage ? '' : ' disabled'}>←</button>
       ${gbState === 'error' ? '<span class="err">불러오지 못했어요</span>' : ''}<button type="button" class="ink" id="nbNext" aria-label="다음 장">→</button></nav></div>`,
       bind(){
-        loadHands(); nbArt(); const nb = $('#nb'); if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(() => nbArt()); nbRO.disconnect(); nbRO.observe(nb); }
+        nbArt(); const nb = $('#nb'); if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(() => nbArt()); nbRO.disconnect(); nbRO.observe(nb); }
         $('#nbPrev').onclick = () => { gbPage = Math.max(0, gbPage - per); gbWriting = null; rerender('guestbook'); };
         $('#nbNext').onclick = () => { gbPage += per; gbWriting = null; rerender('guestbook'); };
         $$('[data-slot]').forEach(b => b.onclick = () => { gbWriting = { slot: +b.dataset.slot, msg: '', name: me ? me.nickname : (gbWriting && gbWriting.name) || '', secret: false };
@@ -1144,10 +1147,10 @@ const views = {
       } }; }
 };
 const veil = $('#veil'); let opener = null;
-let nbDone = 0;
+let nbDone = 0, nbLate = false;
 function open(k, keep){ current = k;
   if (k === 'guestbook' && !keep && !reduce){ nbOpenAt = performance.now(); clearTimeout(nbDone);
-    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); const c = nb.querySelector('.nb-cover'); c && c.remove(); } }, 1650); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
+    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); nb.querySelectorAll('.nb-cover,.nb-blank').forEach(c => c.remove()); } if (nbLate){ nbLate = false; rerender('guestbook'); } }, 1020); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
 function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true}); }
 $('#winX').onclick = close;
 $('#acct').addEventListener('click', () => { opener = $('#acct'); open('account'); });
@@ -1771,52 +1774,39 @@ function pill(fr, done){
   };
   requestAnimationFrame(step);
 }
-/* the logbook's door: the old web. a search page pops up, "diary" is typed in,
-   the cursor comes in and presses search, it loads, and the page is there */
+/* the logbook's door: over the sky as it is, a search box pops up in the middle, "diary" is typed in,
+   the cursor comes in and presses search, it loads, and the page fades in */
 function web(fr, done){
   fr.style.visibility = 'hidden';
   const ov = document.createElement('div'); ov.className = 'www'; ov.setAttribute('aria-hidden', 'true');
   const mag = '<svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>';
   ov.innerHTML = `<div class="st">
-    <svg class="arc" viewBox="0 0 100 40"><path id="wwwArc" d="M2 40 Q50 -6 98 40" fill="none"/><text font-size="5.7"><textPath href="#wwwArc" startOffset="50%" text-anchor="middle">Welcome to the World Wide Web</textPath></text></svg>
-    <canvas></canvas>
     <div class="q"><div class="in">${mag}<span class="t"></span><i></i></div><ul></ul></div>
-    <div class="bt b1" style="left:24%">Search</div><div class="bt b2" style="left:56%">I'm Feeling Lucky</div>
+    <div class="bts"><div class="bt b1">Search</div><div class="bt b2">I'm Feeling Lucky</div></div>
     <div class="bar">${'<span></span>'.repeat(12)}</div>
     <div class="cur"><svg viewBox="0 0 60 80"><path d="M3 3 L3 62 L17 49 L28 74 L39 69 L28 45 L47 45 Z" fill="#000" stroke="#3d8ee6" stroke-width="4" stroke-linejoin="round"/></svg></div></div>`;
   document.body.appendChild(ov);
-  const st = ov.querySelector('.st'), S = st.offsetWidth; st.style.fontSize = S / 34 + 'px';
-  // the globe: rows of ones and zeros inside a circle, cut by meridians and parallels
-  const cv = ov.querySelector('canvas'), dpr = Math.min(2, devicePixelRatio || 1), D = Math.round(S * .78);
-  cv.width = D * dpr; cv.height = D * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const r = D / 2 - 2, fs = Math.max(7, D / 46);
-  g.save(); g.beginPath(); g.arc(D / 2, D / 2, r, 0, 7); g.clip();
-  g.fillStyle = '#3d8ee6'; g.font = `700 ${fs}px "Courier New", monospace`; g.textBaseline = 'top';
-  for (let y = 0; y < D; y += fs * 1.05){ let t = ''; while (t.length * fs * .6 < D + 20) t += Math.random() < .5 ? '0' : '1'; if (Math.random() < .3) t = t.replace(/^(.{20,40}?)(.{4})/, (m, a) => a + '    '); g.fillText(t, 0, y); }
-  g.strokeStyle = '#000'; g.lineWidth = Math.max(3, D / 70);
-  for (let k = -3; k <= 3; k++){ g.beginPath(); g.ellipse(D / 2, D / 2, Math.abs(k) / 3 * r + .5, r, 0, 0, 7); g.stroke(); }
-  for (let k = -3; k <= 3; k++){ const yy = D / 2 + k / 3.6 * r, hw = Math.sqrt(Math.max(0, r * r - (yy - D / 2) ** 2)); g.beginPath(); g.ellipse(D / 2, yy - k * 2, hw, hw * .12, 0, k < 0 ? Math.PI : 0, k < 0 ? 2 * Math.PI : Math.PI); g.stroke(); }
-  g.restore(); g.lineWidth = Math.max(4, D / 60); g.strokeStyle = '#000'; g.beginPath(); g.arc(D / 2, D / 2, r, 0, 7); g.stroke();
+  const st = ov.querySelector('.st'), S = st.offsetWidth; st.style.fontSize = Math.max(12, Math.min(16, S / 32)) + 'px';
   const wait = ms => new Promise(f => setTimeout(f, ms)), tEl = ov.querySelector('.t'), ul = ov.querySelector('ul'), cur = ov.querySelector('.cur'), b1 = ov.querySelector('.b1');
-  const SUG = [' ', ' of today', ' nobody reads', ' at 3am', ' of a sleepless night', ' entry'];
+  const SUG = [' ', ' of today', ' nobody reads', ' at 3am', ' of a sleepless night'];
   const at = (x, y) => cur.style.transform = `translate(${x}px,${y}px)`;
-  cur.style.transition = 'none'; at(S * 1.05, S * .95); void cur.offsetWidth; cur.style.transition = '';
+  cur.style.transition = 'none'; at(S * .95, st.offsetHeight * 1.3); void cur.offsetWidth; cur.style.transition = '';
   (async () => {
-    await wait(420);
+    await wait(380);
     const q = 'diary';
     for (let i = 1; i <= q.length; i++){ tEl.textContent = q.slice(0, i);
       if (i >= 2) ul.innerHTML = SUG.map(x => `<li>${mag}<span>${q.slice(0, i)}<b>${(q.slice(i) + x).trimEnd()}</b></span></li>`).join('');
-      await wait(130 + Math.random() * 90); }
-    await wait(200);
+      await wait(120 + Math.random() * 80); }
+    await wait(180);
     const bb = b1.getBoundingClientRect(), sb0 = st.getBoundingClientRect();
     at(bb.left - sb0.left + bb.width * .55, bb.top - sb0.top + bb.height * .45);
-    await wait(800);
+    await wait(780);
     cur.classList.add('press'); b1.classList.add('on'); await wait(140); cur.classList.remove('press');
     const bar = ov.querySelector('.bar'), cells = [...bar.children]; bar.classList.add('on');
-    for (const c of cells){ c.style.visibility = 'visible'; await wait(55 + Math.random() * 70); }
-    await wait(120);
-    fr.style.visibility = ''; ov.classList.add('gone'); done();
-    setTimeout(() => ov.remove(), 400);
+    for (const c of cells){ c.style.visibility = 'visible'; await wait(50 + Math.random() * 60); }
+    await wait(100);
+    fr.classList.add('fadein'); fr.style.visibility = ''; ov.classList.add('gone');
+    setTimeout(() => { ov.remove(); fr.classList.remove('fadein'); done(); }, 420);
   })();
 }
 /* the bucket list's door: clouds roll in from every side until there is nothing but cloud,

@@ -153,6 +153,7 @@ const desk = $('#desk'), icons = $('#icons');
 const admin = () => !!(U.me && U.me.is_admin);
 const canMove = r => !!U.me && (r.is_mine || admin());
 const canFolder = k => !!U.me && (k === 'me' || admin());
+const ownPhoto = p => !!p && !!U.me && (admin() || p.owner_id === U.me.id);
 const tasks = () => {};
 
 /* ---------- the wallpaper: a dark galaxy buried under years of downloads ---------- */
@@ -235,7 +236,7 @@ function renderDesk(){
   const W = desk.clientWidth, H = desk.clientHeight;
   icons.innerHTML = '';
   const frag = document.createDocumentFragment(), add = (html, x, y) => { const t = document.createElement('template'); t.innerHTML = html; const el = t.content.firstElementChild; const [cx, cy] = clampPos(x, y); el.style.left = cx + 'px'; el.style.top = cy + 'px'; frag.appendChild(el); return el; };
-  pics.forEach(p => { const el = add(`<div class="ic photo${admin() ? ' can' : ''}${sel === 'p' + p.id ? ' sel' : ''}" data-photo="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="th"></div><span class="nm">${esc(p.name)}</span></div>`, p.pos_x * W, p.pos_y * H);
+  pics.forEach(p => { const el = add(`<div class="ic photo${ownPhoto(p) ? ' can' : ''}${sel === 'p' + p.id ? ' sel' : ''}" data-photo="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="th"></div><span class="nm">${esc(p.name)}</span></div>`, p.pos_x * W, p.pos_y * H);
     el.querySelector('.th').appendChild(thumb(p)); });
   let auto = 0;
   rows.filter(r => !r.folder).forEach(r => { const [x, y] = r.pos_x != null ? [r.pos_x * W, r.pos_y * H] : autoSpot(auto++); add(fileHTML(r), x, y); });
@@ -304,7 +305,7 @@ const target = (x, y) => { const el = document.elementFromPoint(x, y); if (!el) 
   return null; };
 const what = ic => ic.dataset.id ? { kind: 'file', r: rows.find(x => x.id === +ic.dataset.id) }
   : ic.dataset.photo ? { kind: 'photo', p: pics.find(x => x.id === +ic.dataset.photo) } : { kind: 'folder', k: ic.dataset.folder };
-const movable = t => t.kind === 'file' ? t.r && canMove(t.r) : t.kind === 'photo' ? admin() : canFolder(t.k);
+const movable = t => t.kind === 'file' ? t.r && canMove(t.r) : t.kind === 'photo' ? ownPhoto(t.p) : canFolder(t.k);
 document.addEventListener('pointerdown', e => {
   if (ctxEl && !e.target.closest('.ctx')){ ctxEl.remove(); ctxEl = null; }
   if (e.button !== 0) return;
@@ -315,7 +316,7 @@ document.addEventListener('pointerdown', e => {
   const t = what(ic); sel = t.kind === 'file' ? t.r && t.r.id : t.kind === 'photo' ? 'p' + t.p.id : null;
   const b = ic.getBoundingClientRect();
   press = { ic, t, sx: e.clientX, sy: e.clientY, ox: e.clientX - b.left, oy: e.clientY - b.top, moved: false, type: e.pointerType };
-  if (e.pointerType !== 'mouse' && t.kind === 'photo' && admin()){ const x = e.clientX, y = e.clientY; clearTimeout(lp); lp = setTimeout(() => { if (press && !press.moved){ press = null; photoMenu(t.p, x, y); } }, 560); }
+  if (e.pointerType !== 'mouse' && t.kind === 'photo' && ownPhoto(t.p)){ const x = e.clientX, y = e.clientY; clearTimeout(lp); lp = setTimeout(() => { if (press && !press.moved){ press = null; photoMenu(t.p, x, y); } }, 560); }
 });
 addEventListener('pointermove', e => {
   if (!press) return;
@@ -358,7 +359,7 @@ function activate(ic){ const t = what(ic); if (t.kind === 'folder') openFolder(t
 /* right-click: a new diary on the desktop; for me also pictures */
 let newAt = null, phTarget = null;
 desk.addEventListener('contextmenu', e => { e.preventDefault(); const ic = e.target.closest('.ic');
-  if (ic){ const t = what(ic); if (t.kind === 'photo' && admin()) photoMenu(t.p, e.clientX, e.clientY); return; }
+  if (ic){ const t = what(ic); if (t.kind === 'photo' && ownPhoto(t.p)) photoMenu(t.p, e.clientX, e.clientY); return; }
   menu(e.clientX, e.clientY); });
 function popMenu(x, y, html){
   if (ctxEl) ctxEl.remove();
@@ -369,7 +370,7 @@ function popMenu(x, y, html){
 const shut = () => { if (ctxEl){ ctxEl.remove(); ctxEl = null; } };
 function menu(x, y){
   const dr = desk.getBoundingClientRect(), at = [Math.max(0, Math.min(1, (x - 42 - dr.left) / dr.width)), Math.max(0, Math.min(1, (y - 30 - dr.top) / dr.height))];
-  const m = popMenu(x, y, U.me ? `<button type="button" role="menuitem" data-a="new">새 일기</button>${admin() ? '<button type="button" role="menuitem" data-a="pic">사진 추가…</button>' : ''}<hr><button type="button" role="menuitem" data-a="re">새로 고침</button>`
+  const m = popMenu(x, y, U.me ? `<button type="button" role="menuitem" data-a="new">새 일기</button><button type="button" role="menuitem" data-a="pic">사진 추가…</button><hr><button type="button" role="menuitem" data-a="re">새로 고침</button>`
     : '<a role="menuitem" href="./?login&amp;back=diary.html">로그인하고 일기 쓰기</a>');
   const on = (a, f) => { const b = m.querySelector(`[data-a=${a}]`); if (b) b.onclick = () => { shut(); f(); }; };
   on('new', () => { newAt = at; const w = $('#wEdit'); w.hidden = false; place(w); front(w); $('#eTitle').focus(); });
@@ -389,7 +390,7 @@ function photoMenu(p, x, y){
 }
 $('#phFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; const t = phTarget; phTarget = null; if (!f || !t) return;
-  const path = `photos/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(f.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/g, '')}`;
+  const path = `${admin() ? 'photos' : 'u/' + U.me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(f.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/g, '')}`;
   const up = await sb.storage.from('desk').upload(path, f, { contentType: f.type }); if (up.error){ toast('올리지 못했어요.'); return; }
   if (t.p){ const old = t.p.image_path; const { error } = await sb.from('desk_photos').update({ image_path: path, image_url: null }).eq('id', t.p.id);
     if (error){ toast('바꾸지 못했어요.'); sb.storage.from('desk').remove([path]); return; } if (old) sb.storage.from('desk').remove([old]); t.p.image_path = path; renderDesk(); const w = $('#pv-' + t.p.id); if (w) openPhoto(t.p); }
