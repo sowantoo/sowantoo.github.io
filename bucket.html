@@ -13,13 +13,24 @@
 <link rel="stylesheet" href="page.css">
 <style>
 :root{--exit:#F2EBD3}
-#acct{margin-left:auto}
-.wrap{max-width:1000px;position:relative;z-index:4}
-.count{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
-/* the board: open space where the list is written by hand (drag) */
-.board{height:max(110vh,820px);background:radial-gradient(1px 1px at 12% 18%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 68% 9%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 83% 41%,#8E97F2 50%,transparent 51%),radial-gradient(1px 1px at 34% 57%,#2a2f66 50%,transparent 51%),radial-gradient(1px 1px at 57% 78%,#4b5190 50%,transparent 51%),radial-gradient(1px 1px at 21% 88%,#2a2f66 50%,transparent 51%),radial-gradient(1.5px 1.5px at 92% 92%,#4b5190 50%,transparent 51%);background-size:420px 380px}
-#ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:none;background:#000}
+/* the universe: one endless sky you can pan and zoom; the list is written into it */
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#world{position:fixed;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:5;pointer-events:none}
+#ink{position:absolute;left:0;top:0;pointer-events:none}
+.state{position:fixed;left:50%;top:45%;transform:translateX(-50%);margin:0;font-family:var(--font-text);font-size:13px;color:var(--ink-soft);pointer-events:none}
+.zoom{position:fixed;z-index:70;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:2px;align-items:center}
+.zoom button{width:26px;height:26px;font-family:var(--font-pixel);font-size:14px;line-height:1;color:#4b5190}
+.zoom button:hover{color:var(--paper)}
+.keep{margin-left:10px;font-family:var(--font-text);font-size:11px;color:#4b5190;text-decoration:none}
+.keep:hover{color:var(--paper)}
+.newgoal{position:fixed;z-index:75;min-width:160px;background:transparent;border:0;border-bottom:1px dashed #8E97F2;color:var(--paper);font-family:var(--font-text);font-size:18px;padding:2px 0;outline:none;transform:translateY(-60%)}
+.minebtn{position:fixed;z-index:70;right:max(14px,env(safe-area-inset-right,0px));top:12px;font-family:var(--font-pixel);font-size:16px;color:#4b5190;padding:4px 6px}
+.minebtn:hover,.minebtn[aria-expanded="true"]{color:var(--paper)}
+.mine{position:fixed;z-index:72;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;background:rgba(0,0,8,.92);border-left:1px solid #1c2050;padding:52px 20px 80px}
 #ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper);pointer-events:auto;cursor:pointer;transition:color .25s}
+#ink span:hover,#ink span.hi{color:#fff;text-shadow:0 0 8px rgba(142,151,242,.9)}
 #ink span.done{color:#8d8d8d;text-decoration:line-through;text-decoration-color:#cfcfcf;text-decoration-thickness:1.5px}
 body.admin #ink span{cursor:grab}
 body.moving,body.moving *{cursor:grabbing!important}
@@ -28,14 +39,14 @@ body.moving,body.moving *{cursor:grabbing!important}
   box-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff;animation:tw 2.4s ease-in-out infinite}
 #ink i.tw.s{width:2px;height:2px;box-shadow:none;background:#d9d9d9}
 @keyframes tw{0%,100%{opacity:0;scale:.4}45%{opacity:.95;scale:1}60%{opacity:.6}}
-body.stamping{user-select:none;-webkit-user-select:none}
+body{user-select:none;-webkit-user-select:none}
+.mine,.sheet{user-select:text;-webkit-user-select:text;touch-action:auto}
 .inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;align-items:baseline;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
 .inkbar b{font-family:var(--font-text);font-weight:400;font-size:13px;color:var(--paper)}
 .inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
 @media (prefers-reduced-motion:reduce){#ink i.tw{animation:none;opacity:.6}}
 
 /* the list: only for me */
-.mine{margin-top:8px;padding-top:24px;border-top:1px solid #1c2050}
 .add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:22px}
 @media (max-width:640px){.add{grid-template-columns:1fr}}
 .list{list-style:none;margin:0;padding:0}
@@ -83,25 +94,20 @@ body.stamping{user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <span id="acct"></span>
-  </header>
-  <header class="top"><h1>BUCKET LIST</h1><span class="count" id="count"></span></header>
-  <p class="hint" id="state">불러오는 중…</p>
-  <div class="board" id="board"></div>
-
-  <section class="mine" id="mine" hidden>
+<canvas id="sky" aria-label="별을 남길 수 있는 우주"></canvas>
+<div id="world"><div id="ink" aria-hidden="true"></div></div>
+<p class="state" id="state">불러오는 중…</p>
+<div class="zoom"><button type="button" id="zOut" aria-label="축소">−</button><button type="button" id="zIn" aria-label="확대">+</button><a class="keep" id="keep" href="./?login&amp;back=bucket.html" hidden>로그인하면 내가 남긴 별이 저장돼요</a></div>
+<button type="button" class="minebtn" id="mineBtn" aria-label="목록" aria-expanded="false" hidden>✦</button>
+<section class="mine" id="mine" hidden>
     <form class="add" id="add">
       <label class="hint">하고 싶은 것<input id="aTitle" maxlength="80" required></label>
       <label class="hint">메모<input id="aNote" maxlength="500"></label>
       <button class="btn">ADD ✦</button>
     </form>
     <ul class="list" id="list"></ul>
-  </section>
-</div>
+</section>
 
-<div id="ink" aria-hidden="true"></div>
 <div class="inkbar" id="inkbar" hidden><span>✎ <b id="inkPen"></b></span><button type="button" id="inkUndo" hidden>↶ UNDO</button></div>
 
 <div class="sheet" id="sheet" hidden>
@@ -123,17 +129,16 @@ async function load(){
   const { data, error } = await sb.from('bucket_items').select('*').order('created_at');
   if (error){ $('#state').textContent = '불러오지 못했어요.'; return; }
   items = data; items.forEach(i => { if (!Array.isArray(i.ink)) i.ink = []; i.ink = i.ink.slice(0, [...i.title].length); });
-  render(); route();
+  render(); route(); if (!fitted){ fitted = true; fit(); }
 }
 
 /* ---------- my list: tick, rename, write, open, delete right in the row ---------- */
 function render(){
   const a = admin();
   document.body.classList.toggle('admin', a);
-  const lit = items.filter(i => i.done).length;
-  $('#count').textContent = items.length ? `${lit} / ${items.length} LIT` : '';
   $('#state').textContent = items.length ? '' : '아직 버킷리스트가 없어요.';
-  $('#mine').hidden = !a;
+  $('#mineBtn').hidden = !a; if (!a) $('#mine').hidden = true;
+  $('#keep').hidden = !!U.me || !sb;
   if (a){
     $('#list').innerHTML = items.map(it => { const n = [...it.title].length, w = it.ink.length;
       return `<li class="${it.done ? 'done' : ''}" data-id="${it.id}">
@@ -281,26 +286,28 @@ $('#add').onsubmit = async e => { e.preventDefault();
   const title = $('#aTitle').value.trim(); if (!title) return;
   const { data, error } = await sb.from('bucket_items').insert({ title, note: $('#aNote').value.trim() }).select('id').single();
   if (error){ toast('추가하지 못했어요.'); return; }
-  e.target.reset(); if (data) pen = data.id; await load(); toast('보드 위를 드래그하면 적혀요.'); };
+  e.target.reset(); if (data) pen = data.id; await load(); };
+$('#mineBtn').onclick = () => { const m = $('#mine'); m.hidden = !m.hidden; $('#mineBtn').setAttribute('aria-expanded', !m.hidden); };
 
-/* ---------- the board: drag anywhere to write an item along your path ----------
-   ✎ picks which item the next drag writes (by default the next one not yet written);
-   writing an item that is already on the board starts it over in the new spot.
-   grab a written item to move it; click it to open it.
-   positions are saved per letter as [x from the page centre, y from the page top, angle]. */
-let pen = null;
-const ink = $('#ink');
+/* ---------- the universe ----------
+   one sky, panned with the wheel / two fingers / right-drag, zoomed with ctrl+wheel / pinch / − +.
+   the list is written into it letter by letter: [x, y, angle] in sky units.
+   pressing empty sky leaves a small star; dragging draws with stars (kept for people who are logged in).
+   me: click empty sky to write a new wish there, press and hold then drag to write one along a path,
+   grab a written wish to move it. */
+let pen = null, fitted = false;
+const ink = $('#ink'), sky = $('#sky'), sc = sky.getContext('2d'), world = $('#world');
+const V = { x: innerWidth / 2, y: 60, z: 1 };
+const toW = (cx, cy) => [(cx - V.x) / V.z, (cy - V.y) / V.z];
 const chars = it => [...it.title];
 const target = () => items.find(i => i.id === pen) || items.find(i => i.ink.length < chars(i).length) || null;
 const ctxM = document.createElement('canvas').getContext('2d'); ctxM.font = '18px "Gowun Batang", serif';
 const wid = ch => Math.max(ctxM.measureText(ch).width, 6) + 1;
-const mid = () => document.documentElement.clientWidth / 2;
-function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
-function letter(it, k, fresh){
+function letter(it, k){
   const [x, y, a] = it.ink[k], sp = document.createElement('span');
   sp.textContent = chars(it)[k]; sp.dataset.id = it.id;
   sp.className = it.done ? 'done' : '';
-  sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`;
+  sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${a}rad)`;
   ink.appendChild(sp); return sp;
 }
 function sparkles(it){
@@ -308,14 +315,14 @@ function sparkles(it){
   it.ink.forEach(([x, y], k) => { if (k % 2) return;
     for (let j = 0; j < 2; j++){ const t = document.createElement('i'); t.className = 'tw' + (r() < .55 ? ' s' : '');
       const off = (12 + r() * 14) * (r() < .5 ? -1 : 1);
-      t.style.transform = `translate(${(mid() + x + (r() - .3) * 22).toFixed(1)}px,${(y + off).toFixed(1)}px)`;
+      t.style.transform = `translate(${(x + (r() - .3) * 22).toFixed(1)}px,${(y + off).toFixed(1)}px)`;
       t.style.animationDelay = (-r() * 2.4).toFixed(2) + 's'; t.style.animationDuration = (1.8 + r() * 1.6).toFixed(2) + 's';
       ink.appendChild(t); } });
 }
 function drawInk(){
-  ink.innerHTML = ''; sizeInk();
-  items.filter(it => it.done).forEach(sparkles);            // sparkles first so they sit behind the letters
-  items.forEach(it => it.ink.forEach((_, k) => letter(it, k, false)));
+  ink.innerHTML = '';
+  items.filter(it => it.done).forEach(sparkles);
+  items.forEach(it => it.ink.forEach((_, k) => letter(it, k)));
   inkBar();
 }
 function inkBar(){
@@ -324,9 +331,101 @@ function inkBar(){
   $('#inkPen').textContent = t ? t.title + (t.ink.length >= chars(t).length ? ' (다시)' : '') : '모두 적었어요';
   $('#inkUndo').hidden = !history_.length;
 }
-addEventListener('resize', drawInk); addEventListener('load', sizeInk);
-new ResizeObserver(sizeInk).observe(document.body);
-// hovering a written item lights up all of its letters
+// hovering one letter lights the whole wish
+ink.addEventListener('pointerover', e => { const id = e.target.dataset && e.target.dataset.id; if (id) $$(`#ink span[data-id="${id}"]`).forEach(s => s.classList.add('hi')); });
+ink.addEventListener('pointerout', () => $$('#ink span.hi').forEach(s => s.classList.remove('hi')));
+
+/* the sky itself: stars hashed per tile, so it goes on forever and never changes */
+const TILE = 320, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+let stars = [], dirty = true, dpr = 1;
+function size(){ dpr = Math.min(2, devicePixelRatio || 1); sky.width = innerWidth * dpr; sky.height = innerHeight * dpr; dirty = true; }
+function paint(){
+  dirty = false;
+  world.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.z})`;
+  const W = innerWidth, H = innerHeight; sc.setTransform(dpr, 0, 0, dpr, 0, 0); sc.fillStyle = '#000'; sc.fillRect(0, 0, W, H);
+  // far dust: moves at a third of the speed, so the sky has depth
+  [[.35, 900, 10, '#2a2f66'], [1, TILE, 14, null]].forEach(([par, T, n, col], layer) => {
+    const z = layer ? V.z : Math.pow(V.z, .35), ox = V.x * par + W / 2 * (1 - par), oy = V.y * par + H / 2 * (1 - par);
+    const x0 = Math.floor(-ox / z / T), x1 = Math.floor((W - ox) / z / T), y0 = Math.floor(-oy / z / T), y1 = Math.floor((H - oy) / z / T);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 900) return;
+    for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) for (let k = 0; k < n; k++){
+      const h = hash(tx, ty, k + layer * 97), sx = ox + (tx + hash(tx, ty, k + 31)) * T * z, sy = oy + (ty + hash(tx, ty, k + 61)) * T * z;
+      const big = h > .93, c = col || (h > .97 ? '#8E97F2' : h > .8 ? '#4b5190' : '#2a2f66');
+      sc.fillStyle = c; const s = Math.max(1, Math.round((big ? 2 : 1) * Math.min(2, Math.sqrt(z))));
+      sc.fillRect(Math.round(sx), Math.round(sy), s, s);
+      if (big && layer && z > .6){ sc.globalAlpha = .5; sc.fillRect(Math.round(sx) - s, Math.round(sy), s, s); sc.fillRect(Math.round(sx) + s, Math.round(sy), s, s); sc.fillRect(Math.round(sx), Math.round(sy) - s, s, s); sc.fillRect(Math.round(sx), Math.round(sy) + s, s, s); sc.globalAlpha = 1; }
+    }
+  });
+  // the stars people left
+  const meId = U.me && U.me.id, s = Math.max(1, Math.round(2 * Math.min(1.5, V.z)));
+  for (const t of stars){ const x = Math.round(t.x * V.z + V.x), y = Math.round(t.y * V.z + V.y);
+    if (x < -4 || y < -4 || x > W + 4 || y > H + 4) continue;
+    sc.fillStyle = t.mine || (meId && t.user_id === meId) ? '#F2EBD3' : '#8E97F2';
+    sc.fillRect(x - (s >> 1), y - (s >> 1), s, s);
+    if (V.z > .7){ sc.globalAlpha = .45; sc.fillRect(x - (s >> 1) - s, y - (s >> 1), s, s); sc.fillRect(x - (s >> 1) + s, y - (s >> 1), s, s); sc.fillRect(x - (s >> 1), y - (s >> 1) - s, s, s); sc.fillRect(x - (s >> 1), y - (s >> 1) + s, s, s); sc.globalAlpha = 1; }
+  }
+}
+const ask = () => { if (!dirty){ dirty = true; requestAnimationFrame(paint); } };
+function zoomAt(cx, cy, k){
+  const z = Math.max(.2, Math.min(4, V.z * k)); k = z / V.z;
+  V.x = cx - (cx - V.x) * k; V.y = cy - (cy - V.y) * k; V.z = z; ask();
+}
+function fit(){
+  const pts = items.flatMap(i => i.ink); if (!pts.length){ ask(); return; }
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
+  const z = Math.max(.3, Math.min(1, (innerWidth - 80) / Math.max(1, c - a + 40), (innerHeight - 140) / Math.max(1, d - b + 40)));
+  V.z = z; V.x = innerWidth / 2 - (a + c) / 2 * z; V.y = innerHeight / 2 - (b + d) / 2 * z; ask();
+}
+size(); paint();
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { size(); paint(); }, 120); });
+sky.addEventListener('wheel', e => { e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006));
+  else { V.x -= e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX; V.y -= e.shiftKey && !e.deltaX ? 0 : e.deltaY; ask(); } }, { passive: false });
+$('#zIn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.4);
+$('#zOut').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4);
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea') || !$('#sheet').hidden) return;
+  const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+  if (m){ V.x += m[0]; V.y += m[1]; ask(); e.preventDefault(); }
+  if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
+  if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
+
+/* stars: everyone's are shown; mine are saved only when I'm logged in */
+async function loadStars(){
+  if (!sb) return;
+  const { data } = await sb.from('bucket_stars').select('x,y,user_id').order('id', { ascending: false }).limit(20000);
+  stars = (data || []).concat(stars.filter(t => t.mine && !t.saved)); ask();
+}
+let stroke = null;
+function dropStar(cx, cy){
+  const [x, y] = toW(cx, cy), last = stroke.pts[stroke.pts.length - 1], gap = 9 / V.z;
+  const add = (x, y) => { const t = { x: +x.toFixed(1), y: +y.toFixed(1), mine: true }; stroke.pts.push(t); stars.push(t); };
+  if (!last) add(x, y);
+  else { const d = Math.hypot(x - last.x, y - last.y); if (d < gap) return;
+    const n = Math.floor(d / gap), ox = last.x, oy = last.y;          // a quick drag still leaves an unbroken trail
+    for (let i = 1; i <= n; i++) add(ox + (x - ox) * i / n, oy + (y - oy) * i / n); }
+  if (stroke.pts.length > 4000) stroke.pts.length = 4000;
+  ask();
+}
+async function keepStroke(pts){
+  if (!pts.length || !sb || !U.me) return;
+  const { error } = await sb.from('bucket_stars').insert(pts.map(t => ({ x: t.x, y: t.y })));
+  if (!error) pts.forEach(t => t.saved = true);
+}
+
+/* writing a new wish where I clicked: an input appears right there */
+function newGoal(cx, cy){
+  const old = $('.newgoal'); if (old) old.remove();
+  const [wx, wy] = toW(cx, cy), inp = document.createElement('input');
+  inp.className = 'newgoal'; inp.maxLength = 80; inp.style.left = cx + 'px'; inp.style.top = cy + 'px'; inp.style.fontSize = Math.max(10, 18 * V.z) + 'px';
+  inp.setAttribute('aria-label', '하고 싶은 것'); document.body.appendChild(inp); setTimeout(() => inp.focus(), 0);
+  let done = false;
+  const finish = async ok => { if (done) return; done = true; const title = inp.value.trim(); inp.remove(); if (!ok || !title) return;
+    let x = wx; const ink = [...title].map(ch => { const p = [+x.toFixed(1), +wy.toFixed(1), 0]; x += wid(ch); return p; });
+    const { error } = await sb.from('bucket_items').insert({ title, note: '', ink });
+    if (error){ toast('추가하지 못했어요.'); return; } await load(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); e.stopPropagation(); };
+  inp.onblur = () => finish(true);
+}
 
 async function saveInk(list){
   for (const it of list){
@@ -335,91 +434,114 @@ async function saveInk(list){
   }
   return true;
 }
-const history_ = [];                       // undo: the ink each touched item had before the gesture
+const history_ = [];
 let mode = null, cur = null, px = 0, py = 0, carry = 0, before = null, pending = null;
+const touches = new Map(); let pinch = null;
 function snap(it){ if (!before.has(it.id)) before.set(it.id, it.ink.map(p => p.slice())); }
 function stamp(x, y, ang){
   if (!cur) return null;
   if (cur.ink.length >= chars(cur).length){
     if (pen === cur.id) pen = null;
     const nxt = items.find(i => i.ink.length < chars(i).length);
-    if (!nxt) return null;                                   // everything is on the board: stop
+    if (!nxt) return null;
     cur = nxt; snap(cur);
-    return wid(' ') * 3;                                     // a little gap, then the next item
+    return wid(' ') * 3;
   }
-  cur.ink.push([+(x - mid()).toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
-  letter(cur, cur.ink.length - 1, true);
+  cur.ink.push([+x.toFixed(1), +y.toFixed(1), +ang.toFixed(3)]);
+  letter(cur, cur.ink.length - 1);
   return wid(chars(cur)[cur.ink.length - 1]);
 }
-function beginWrite(x, y, ang){
-  pending && clearTimeout(pending.timer); pending = null;
-  cur = target(); if (!cur){ toast(items.length ? '모두 적었어요. 다시 쓰려면 목록에서 ✎를 눌러요.' : '먼저 아래에서 버킷리스트를 추가해 주세요.'); return; }
+function beginWrite(cx, cy, ang){
+  pending && clearTimeout(pending.timer); pending = null; stroke = null;
+  cur = target(); if (!cur){ toast('모두 적었어요.'); return; }
   before = new Map(); snap(cur);
-  if (cur.ink.length >= chars(cur).length){ cur.ink = []; drawInk(); }      // write it again somewhere else
-  mode = 'write'; document.body.classList.add('stamping');
-  px = x; py = y; carry = stamp(px, py, ang); if (carry == null) mode = null;
+  if (cur.ink.length >= chars(cur).length){ cur.ink = []; drawInk(); }
+  mode = 'write'; [px, py] = toW(cx, cy); carry = stamp(px, py, ang); if (carry == null) mode = null;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,form,.sheet,.inkbar,.toast,#acct,.mine');
+const onSky = t => t === sky || (t.closest && t.closest('#ink'));
 addEventListener('pointerdown', e => {
-  if (e.button !== 0 || !$('#sheet').hidden) return;
-  const id = e.target.dataset && e.target.dataset.id && e.target.closest('#ink') ? +e.target.dataset.id : null;
-  if (id){                                       // pressed on a written item: click opens, drag moves (me only)
-    e.preventDefault();
-    pending = { sx: e.pageX, sy: e.pageY, id, move: true };
-    return;
+  if (!$('#sheet').hidden || !onSky(e.target)) return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2){                     // two fingers: pan and pinch, and forget what the first finger started
+    if (stroke){ stars = stars.filter(t => !stroke.pts.includes(t)); stroke = null; ask(); }
+    pending && clearTimeout(pending.timer); pending = null; mode = null;
+    const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; return;
   }
-  if (!admin() || e.pointerType !== 'mouse' || blocked(e.target)) return;
+  if (e.button === 2 || e.button === 1){ e.preventDefault(); mode = 'pan'; px = e.clientX; py = e.clientY; return; }
+  if (e.button !== 0) return;
   e.preventDefault();
-  const sx = e.pageX, sy = e.pageY;
-  pending = { sx, sy, timer: setTimeout(() => pending && beginWrite(sx, sy, 0), 450) };
+  const id = e.target.dataset && e.target.dataset.id ? +e.target.dataset.id : null;
+  if (id){ pending = { sx: e.clientX, sy: e.clientY, id, move: true }; return; }
+  const sx = e.clientX, sy = e.clientY;
+  pending = { sx, sy, timer: admin() && e.pointerType === 'mouse' ? setTimeout(() => pending && beginWrite(sx, sy, 0), 450) : 0 };
 });
+sky.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && touches.size === 2){
+    const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    V.x += cx - pinch.cx; V.y += cy - pinch.cy; zoomAt(cx, cy, d / pinch.d); pinch = { d, cx, cy }; return;
+  }
+  if (mode === 'pan'){ V.x += e.clientX - px; V.y += e.clientY - py; px = e.clientX; py = e.clientY; ask(); return; }
   if (pending){
-    const dx = e.pageX - pending.sx, dy = e.pageY - pending.sy;
+    const dx = e.clientX - pending.sx, dy = e.clientY - pending.sy;
     if (Math.hypot(dx, dy) < 6) return;
     if (pending.move){
-      if (!admin()) return;
+      if (!admin()){ pending = null; return; }
       cur = items.find(i => i.id === pending.id); before = new Map(); snap(cur);
-      mode = 'move'; px = pending.sx; py = pending.sy; pending = null; document.body.classList.add('moving', 'stamping');
-    } else beginWrite(pending.sx, pending.sy, Math.atan2(dy, dx));
+      mode = 'move'; [px, py] = toW(pending.sx, pending.sy); pending = null; document.body.classList.add('moving');
+    } else { clearTimeout(pending.timer); const p = pending; pending = null; mode = 'stars'; stroke = { pts: [] }; dropStar(p.sx, p.sy); }
   }
+  if (mode === 'stars'){ dropStar(e.clientX, e.clientY); return; }
+  const [wx, wy] = toW(e.clientX, e.clientY);
   if (mode === 'move'){
-    const dx = e.pageX - px, dy = e.pageY - py; px = e.pageX; py = e.pageY;
+    const dx = wx - px, dy = wy - py; px = wx; py = wy;
     cur.ink.forEach(p => { p[0] = +(p[0] + dx).toFixed(1); p[1] = +(p[1] + dy).toFixed(1); });
-    $$(`#ink span[data-id="${cur.id}"]`).forEach((sp, k) => { const [x, y, a] = cur.ink[k]; sp.style.transform = `translate(${mid() + x}px,${y - 9}px) rotate(${a}rad)`; });
+    $$(`#ink span[data-id="${cur.id}"]`).forEach((sp, k) => { const [x, y, a] = cur.ink[k]; sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${a}rad)`; });
     return;
   }
   if (mode !== 'write') return;
-  let dx = e.pageX - px, dy = e.pageY - py, dist = Math.hypot(dx, dy);
+  let dx = wx - px, dy = wy - py, dist = Math.hypot(dx, dy);
   if (!dist) return;
   const ang = Math.atan2(dy, dx), ux = dx / dist, uy = dy / dist;
   while (dist >= carry){
     px += ux * carry; py += uy * carry; dist -= carry;
-    carry = stamp(px, py, ang); if (carry == null){ mode = 'done'; return; }      // nothing left to write
+    carry = stamp(px, py, ang); if (carry == null){ mode = 'done'; return; }
   }
-  carry -= dist; px = e.pageX; py = e.pageY;
+  carry -= dist; px = wx; py = wy;
 });
 const endDrag = e => {
+  if (e && e.pointerId != null) touches.delete(e.pointerId);
+  if (pinch){ if (touches.size < 2) pinch = null; return; }
   if (pending){ clearTimeout(pending.timer);
-    if (pending.move && e && e.type === 'pointerup') openItem(pending.id);
-    pending = null; }
-  document.body.classList.remove('stamping', 'moving');
+    const p = pending; pending = null;
+    if (e && e.type === 'pointerup'){
+      if (p.move) openItem(p.id);
+      else if (admin() && e.pointerType === 'mouse') newGoal(p.sx, p.sy);
+      else { stroke = { pts: [] }; dropStar(p.sx, p.sy); keepStroke(stroke.pts); stroke = null; }
+    }
+  }
+  document.body.classList.remove('moving');
   const was = mode; mode = null;
-  if (!was || !before) return;
+  if (was === 'stars'){ keepStroke(stroke ? stroke.pts : []); stroke = null; return; }
+  if (!was || was === 'pan' || !before) return;
   const touched = items.filter(it => before.has(it.id));
   history_.push(before); before = null;
-  if (was !== 'move' && cur && pen === cur.id && cur.ink.length >= chars(cur).length) pen = null;   // done writing this one
+  if (was !== 'move' && cur && pen === cur.id && cur.ink.length >= chars(cur).length) pen = null;
   if (was !== 'move') drawInk();
   render(); saveInk(touched);
 };
-addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', () => endDrag());
 $('#inkUndo').onclick = () => {
   const last = history_.pop(); if (!last) return;
   last.forEach((ink, id) => { const it = items.find(i => i.id === id); if (it) it.ink = ink; });
   render(); saveInk(items.filter(it => last.has(it.id)));
 };
 
-U.onMe(() => { render(); route(); });
+U.onMe(() => { render(); route(); ask();
+  // logging in: the stars I left before are kept now
+  if (U.me){ const loose = stars.filter(t => t.mine && !t.saved); keepStroke(loose); } });
+loadStars();
 load();
 })();
 </script>
