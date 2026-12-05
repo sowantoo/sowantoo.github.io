@@ -28,19 +28,20 @@
   function populate(){
     seeded = W; let s = 4242; rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     specks = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: R(0, W), y: R(0, H), v: R(.04, .22), z: rnd(), w: R(0, 6) }));
-    sparks = Array.from({ length: Math.max(6, Math.round(W / 140)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
-    bubbles = Array.from({ length: 26 }, () => ({ x: R(0, W), y: Y(R(.2, 1)), v: R(.15, .45), r: R(1.5, 3.5), w: R(0, 6) }));
+    sparks = Array.from({ length: Math.max(12, Math.round(W / 70)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
+    bubbles = Array.from({ length: 52 }, () => ({ x: R(0, W), y: Y(R(.2, 1)), v: R(.15, .45), r: R(1.5, 3.5), w: R(0, 6) }));
     const dir = () => rnd() < .5 ? 1 : -1;
     fish = [
       // long slender ones (needlefish / sardines), in loose groups
-      ...Array.from({ length: 9 }, () => ({ k: 'slim', len: R(52, 88), y: Y(R(.14, .96)) })),
-      ...Array.from({ length: 8 }, () => ({ k: 'small', len: R(26, 40), y: Y(R(.14, .96)) })),
+      ...Array.from({ length: 18 }, () => ({ k: 'slim', len: R(52, 88), y: Y(R(.14, .96)) })),
+      ...Array.from({ length: 16 }, () => ({ k: 'small', len: R(26, 40), y: Y(R(.14, .96)) })),
       // big spotted one with scales
-      ...Array.from({ length: 2 }, () => ({ k: 'big', len: R(120, 160), y: Y(R(.2, .9)) })),
+      ...Array.from({ length: 4 }, () => ({ k: 'big', len: R(120, 160), y: Y(R(.2, .9)) })),
       // a striped oarfish winding through
-      { k: 'oar', len: R(240, 310), y: Y(R(.35, .85)) },
+      { k: 'oar', len: R(240, 310), y: Y(R(.3, .5)) },
+      { k: 'oar', len: R(240, 310), y: Y(R(.65, .9)) },
     ].map((f, i, all) => ({ ...f, y: f.k === 'oar' ? f.y : Y(.14 + .82 * (((i * 7) % all.length) + rnd()) / all.length), x: R(-100, W + 100), v: (f.k === 'big' || f.k === 'oar' ? R(.12, .22) : R(.2, .5)) * dir(), ph: R(0, 6), bob: R(0, 6) }));
-    jellies = Array.from({ length: 5 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
+    jellies = Array.from({ length: 10 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
     sharks = Array.from({ length: 16 }, () => ({ a: R(0, Math.PI * 2), rr: R(.15, 1), sz: R(.45, 1), sp: R(.00012, .00025) * (rnd() < .85 ? 1 : -1), ph: R(0, 6) }))
       .sort((a, b) => a.sz - b.sz);
   }
