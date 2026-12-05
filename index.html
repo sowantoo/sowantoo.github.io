@@ -343,56 +343,46 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .curve-note{font-size:12px;line-height:1.7;margin:14px 0 0;color:var(--ink-soft)}
 .gb{display:grid;margin-top:28px}
 @font-face{font-family:sea;src:url(fonts/sea.woff2) format("woff2");font-display:swap}
-.win.nbwin{background:transparent;border:0;width:min(1040px,100%);max-height:94vh;color:#2b2420;position:relative}
-.win.nbwin .win-bar{position:absolute;right:30px;top:30px;z-index:3;padding:0}
-.win.nbwin .win-bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.win.nbwin .win-x{color:#2b2420;font-family:sea,"Nanum Pen Script",cursive;font-size:34px}
-.win.nbwin .win-body{padding:0;overflow:auto;scrollbar-width:none}
-.nb{position:relative;padding:40px 38px 70px;min-height:min(640px,86vh);perspective:2400px}
-.nb.opening{animation:nbpop 1s var(--nbd,0ms) both}
-.nb-cover{position:absolute;z-index:5;pointer-events:none;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;animation:nbflip 1s var(--nbd,0ms) both}
-.nb-blank{position:absolute;z-index:4;pointer-events:none;will-change:opacity;animation:nbblank 1s var(--nbd,0ms) both}
-.nb-blank svg{width:100%;height:100%;display:block}
-.nb:not(.wide) .nb-cover{animation-name:nbflip1}
-.nb-cover svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
-.nb-cover svg.back{transform:rotateY(180deg)}
-@keyframes nbpop{0%{opacity:0}15%,100%{opacity:1}}
-@keyframes nbblank{0%,80%{opacity:1}100%{opacity:0}}
-@keyframes nbflip{0%,15%{transform:rotateY(0)}80%{transform:rotateY(-180deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
-@keyframes nbflip1{0%,15%{transform:rotateY(0);opacity:1}55%{opacity:1}80%,100%{transform:rotateY(-150deg);opacity:0}}
-.nb-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.nb-pages{position:relative;display:grid;grid-template-columns:1fr;gap:0}
-.nb.wide .nb-pages{grid-template-columns:1fr 1fr;gap:56px}
-.nb-page{display:grid;grid-auto-rows:minmax(62px,auto);align-content:start;position:relative;padding-bottom:34px}
-.nb-page .pno{position:absolute;bottom:0;font-family:sea,"Nanum Pen Script",cursive;font-size:24px;color:#6b625a}
-.nb-page .pno{left:50%;transform:translateX(-50%)}
-.nb .cell{position:relative;display:grid;align-content:end;gap:2px;padding:8px 4px 7px;text-align:left;min-width:0;color:#2b2420;font:inherit;background:none;border:0}
-.nb .cell .rule{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:14px;overflow:visible}
-.nb .cell .rule path{fill:none;stroke:#4a423b;stroke-width:1.1;stroke-linecap:round}
-.nb .cell.empty{cursor:text}
-.nb .cell.empty:hover{background:linear-gradient(transparent 60%,rgba(43,36,32,.05))}
-.nb .cell.empty:hover::after{content:"✎";position:absolute;left:6px;bottom:8px;font-size:15px;color:#8a8076}
-.nb .msg{margin:0;font-family:sea,"Nanum Pen Script",cursive;font-size:31px;line-height:1.12;overflow-wrap:anywhere;color:#231d1a;transform-origin:0 80%;justify-self:start}
-.nb .rep{transform-origin:0 50%;justify-self:start;margin:0 0 0 14px;font-family:sea,"Nanum Pen Script",cursive;font-size:24px;line-height:1.1;color:#5a514a;overflow-wrap:anywhere}
-.nb .cens{background:#231d1a;color:transparent;border-radius:2px}
-.nb .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-family:var(--font-text);font-size:11px;color:#6b625a}
-.nb .meta .who{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530}
-.nb .meta .acts{display:inline-flex;gap:8px;opacity:0;transition:opacity .2s}
-.nb .cell.full:hover .acts,.nb .cell.full:focus-within .acts{opacity:1}
-.nb .ink{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530;background:none;border:0;padding:0 2px;cursor:pointer}
-.nb .ink:hover{color:#000;text-decoration:underline}
-.nb .ink:disabled{opacity:.3;cursor:default;text-decoration:none}
-.nb .like{margin-left:auto}.nb .like[aria-pressed="true"]{color:#b0303a}
-.win.nbwin .nb input:not([type=checkbox]):not([type=radio]){font-family:sea,"Nanum Pen Script",cursive;color:#231d1a;background:transparent;border:0;border-bottom:1px dashed #8a8076;padding:2px 0;width:100%;border-radius:0}
-.win.nbwin .nb input:focus{outline:none;border-bottom-color:#2b2420}
-.win.nbwin .nb .w-msg{font-size:31px;padding:0}.win.nbwin .nb .w-name{font-size:22px;width:9em;flex:0 1 9em;padding:0}.win.nbwin .nb .rform input{font-size:24px;padding:0}.nb input::placeholder{color:#a39a90}
-.nb .sec{display:inline-flex;gap:4px;align-items:center;font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#3d3530;cursor:pointer}
-.nb .sec input{accent-color:#2b2420;margin:0}
-.nb .rform{display:flex;gap:8px;align-items:baseline}.nb .rform input{font-size:24px}
-.nb-nav{position:absolute;left:40px;right:40px;bottom:58px;pointer-events:none;display:flex;justify-content:space-between;align-items:center}
-.nb-nav .ink{font-size:28px;pointer-events:auto;line-height:1}
-.nb-nav .err{font-family:sea,"Nanum Pen Script",cursive;font-size:22px;color:#b0303a}
-@media (max-width:759px){.nb{padding:34px 30px 66px}.win.nbwin .win-bar{right:24px;top:24px}}
+.win.phonewin{background:transparent;border:0;width:auto;max-height:none;overflow:visible}
+.win.phonewin .win-bar{display:none}
+.win.phonewin .win-body{padding:0;overflow:visible}
+/* the guestbook comes up as a phone: only bubbles, visitors on the right, my answers on the left */
+.phone,.phone *{box-sizing:border-box}
+.phone{position:relative;width:min(370px,calc(100vw - 32px));height:min(740px,calc(100vh - 40px));border-radius:52px;padding:11px;background:#111;
+  box-shadow:inset 0 0 0 2px #2b2b33,inset 0 0 0 5px #0a0a0d,0 30px 80px rgba(0,0,0,.7)}
+.phone::before{content:"";position:absolute;right:-3px;top:150px;width:3px;height:70px;border-radius:0 2px 2px 0;background:#2b2b33}
+.ph-scr{position:relative;height:100%;border-radius:42px;overflow:hidden;background:#000 radial-gradient(ellipse at 50% 120%,#0d1250 0,#000 60%);display:flex;flex-direction:column;font-family:var(--font-ui)}
+.ph-top{flex:none;position:relative;display:flex;justify-content:space-between;align-items:center;height:50px;padding:4px 30px 0 34px;font:600 14px var(--font-ui);color:#fff}
+.ph-top::after{content:"";position:absolute;left:50%;top:11px;transform:translateX(-50%);width:100px;height:29px;border-radius:15px;background:#000;box-shadow:0 0 0 1px #111}
+.ph-log{flex:1;overflow-y:auto;padding:6px 14px 10px;display:flex;flex-direction:column;gap:5px;scrollbar-width:none}
+.ph-log::-webkit-scrollbar{display:none}
+.ph-day{align-self:center;margin:12px 0 6px;font:10px var(--font-mono);color:#5b62b8}
+.ph-b{max-width:78%;padding:9px 13px 10px;border-radius:18px;font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+.ph-b.you{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.ph-b.me{align-self:flex-start;background:var(--paper);color:#151515;border-bottom-left-radius:6px}
+.ph-b.shut{background:repeating-linear-gradient(45deg,#1a2290 0 6px,#1d27a6 6px 12px);color:transparent;text-shadow:0 0 9px rgba(255,255,255,.6);user-select:none}
+.ph-b.sec::before{content:"🔒 ";font-size:11px;color:#fff;text-shadow:none}
+.phone.admin .ph-b.you{cursor:pointer}
+.ph-b.sel{outline:2px solid var(--paper);outline-offset:2px}
+.ph-empty{margin:auto;color:#4f57b0;font-size:12px}
+.ph-bar{flex:none;padding:8px 12px 26px;display:flex;flex-direction:column;gap:7px}
+.ph-meta{display:flex;align-items:center;gap:10px;padding:0 8px;font-size:11px;color:var(--ink-soft)}
+.phone .ph-meta input[type=text]{flex:0 1 130px;min-width:0;background:transparent;border:0;border-bottom:1px dashed #343ca0;border-radius:0;color:var(--paper);font:12px var(--font-ui);padding:2px 0;outline:none}
+.ph-lock{margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.ph-lock input{position:absolute;opacity:0;pointer-events:none}
+.ph-lock i{width:26px;height:14px;border-radius:7px;background:#232a78;position:relative}
+.ph-lock i::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ink-soft);transition:transform .15s}
+.ph-lock input:checked + i{background:var(--ink)}.ph-lock input:checked + i::after{transform:translateX(12px);background:#fff}
+.ph-meta .link{background:none;border:0;color:var(--ink-soft);font:11px var(--font-ui);cursor:pointer;padding:0}
+.ph-meta .link:hover{color:var(--paper)}
+.ph-say{display:flex;gap:8px;align-items:flex-end}
+.phone .ph-say textarea{flex:1;resize:none;height:42px;min-height:0;max-height:110px;border-radius:21px;border:1px solid #343ca0;background:#05082a;color:var(--paper);font:14px/1.4 var(--font-ui);padding:11px 16px;outline:none;scrollbar-width:none}
+.phone .ph-say textarea:focus{border-color:var(--ink-soft)}
+.phone .ph-say textarea::placeholder{color:#4f57b0}
+.ph-say button{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.ph-say button:disabled{opacity:.5}
+.ph-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:128px;height:5px;padding:0;border:0;border-radius:3px;background:rgba(255,255,255,.75);cursor:pointer}
+.ph-home::before{content:"";position:absolute;inset:-10px -10px}
 .gb-entry{border-top:1px solid #1c2050;padding:14px 0;display:grid;gap:6px}
 .gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 .gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
@@ -833,6 +823,8 @@ $$('.thing[data-bye]').forEach(b => b.addEventListener('click', () => {
   setTimeout(() => { b.style.visibility = 'hidden'; }, 1900);
 }));
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing')) toast(b.dataset.decoy); }));
+// the other icons say something too, once a line has been written for them in EDIT
+$$('.thing:not([data-decoy])').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing') && b.dataset.say) toast(b.dataset.say); }));
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
   if (PAGES[k]){ setTimeout(() => openPage(PAGES[k]), 350); return; }
@@ -867,112 +859,15 @@ const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨
 const SB_URL = 'https://pauevgilcdmjiksygqlp.supabase.co';
 const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-let GB = [], DIARY_ROWS = [], me = null, current = null, gbReplying = null, gbPage = null, gbWriting = null;
-const NB = 8; let nbRO = null, nbOpenAt = 0;   // cells on one page of the guestbook
-// how one cell was scribbled: which hand, how tilted, how far in, how big, which pen
-function hand(n){ let x = (n * 7919 + 1013) % 233280; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280; r();
-  r(); const rot = (r() - .5) * 7, dx = r() * 38, dy = (r() - .5) * 6, size = 29 + r() * 10;
-  const col = ['#231d1a', '#1d2a52', '#2b2420', '#3b1d1a', '#231d1a'][Math.floor(r() * 5)], rot2 = (r() - .5) * 6, dx2 = 20 + r() * 60;
-  const ff = 'sea,"Nanum Pen Script",cursive';
-  return { ff, col, msg: `font-family:${ff};font-size:${size.toFixed(1)}px;color:${col};transform:translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg);max-width:calc(100% - ${dx.toFixed(0)}px)`,
-    who: `font-family:${ff};color:${col};display:inline-block;transform:translateX(${dx2.toFixed(0)}px) rotate(${rot2.toFixed(2)}deg);font-size:${(size * .72).toFixed(1)}px` }; }
+let GB = [], DIARY_ROWS = [], me = null, current = null, gbSel = null, gbDraft = '';
 let gbState = 'loading', diaryState = 'loading';
 const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); store.set('cid', v); return v; })();
-let liked = new Set(store.get('liked', []));
-// a sealed message shows as black bars, as long as the words it hides
-function censor(n, seed){
-  n = Math.max(4, n || 12); let x = (seed * 9301 + 49297) % 233280, out = [], left = n;
-  const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
-  while (left > 0){ const w = Math.min(left, 2 + Math.floor(rnd() * 5)); out.push(`<span class="cens">${'█'.repeat(w)}</span>`); left -= w + 1; }
-  return out.join(' ');
-}
 const fmt = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`; };
-function nbArt(){
-  const nb = $('#nb'), svg = $('#nbArt'); if (!nb || !svg) return;
-  const W = nb.clientWidth, H = nb.clientHeight; if (!W || !H) return;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  let x = 7; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280, j = k => (r() - .5) * k;
-  // one pen stroke along a quadratic curve: overshoots its ends a little, bows, trembles, smoothed through midpoints
-  const stroke = (x1, y1, cx, cy, x2, y2, k = 2.4) => {
-    const len = Math.hypot(x2 - x1, y2 - y1) || 1, o1 = 1 + r() * 5, o2 = 1 + r() * 5, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-    const n = Math.max(3, Math.round(len / 34)), pts = [];
-    for (let i = 0; i <= n; i++){ const t = i / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
-      let px = a * x1 + b * cx + c * x2, py = a * y1 + b * cy + c * y2;
-      if (i === 0){ px -= ux * o1; py -= uy * o1; } if (i === n){ px += ux * o2; py += uy * o2; }
-      pts.push([px + j(k), py + j(k)]); }
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length - 1; i++){ const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }
-    const z = pts[pts.length - 1]; return d + ` L${z[0].toFixed(1)} ${z[1].toFixed(1)}`; };
-  const seg = (x1, y1, x2, y2, k) => { const bow = j(Math.hypot(x2 - x1, y2 - y1) * .02); return stroke(x1, y1, (x1 + x2) / 2 - (y2 - y1) * bow / 100, (y1 + y2) / 2 + bow, x2, y2, k); };
-  const T = 26, B = H - 56, L = 22, R = W - 22, M = W / 2, wide = nb.classList.contains('wide');
-  let a = '', b = '', hatch = '', fill;
-  // the same line gone over twice: a firm one and a lighter, looser one
-  const twice = (x1, y1, cx, cy, x2, y2) => { a += stroke(x1, y1, cx, cy, x2, y2, 2.6); b += stroke(x1, y1, cx + j(6), cy + j(6), x2, y2, 4.2); };
-  const twiceL = (x1, y1, x2, y2) => twice(x1, y1, (x1 + x2) / 2 + j(8), (y1 + y2) / 2 + j(8), x2, y2);
-  // scribbled shadow down and to the right of the book
-  for (let px = L + 40; px < R + 26; px += 4.2 + r() * 2.4){ const l = 10 + r() * 14 + (px > R - 60 ? 8 : 0); hatch += seg(px, B + 8 + j(4), px - l * .7, B + 8 + l, 1.2); }
-  for (let py = T + 40; py < B + 10; py += 5 + r() * 3){ hatch += seg(R + 10 + j(3), py, R + 24 + j(5), py + 12, 1); }
-  if (wide){
-    const lt = T + 16, ld = B + 2;
-    fill = `M${L} ${lt} Q${M / 2} ${T - 10} ${M} ${T + 14} Q${M * 1.5} ${T - 10} ${R} ${lt} L${R} ${ld} Q${M * 1.5} ${B - 10} ${M} ${B + 8} Q${M / 2} ${B - 10} ${L} ${ld} Z`;
-    twice(L, lt, M / 2, T - 10, M, T + 14); twice(M, T + 14, M * 1.5, T - 10, R, lt);
-    twice(L, ld, M / 2, B - 10, M, B + 8); twice(M, B + 8, M * 1.5, B - 10, R, ld);
-    twiceL(L, lt, L - 2, ld); twiceL(R, lt, R + 2, ld);
-    // the spine sinking in
-    twiceL(M, T + 14, M, B + 8); b += seg(M - 6, T + 24, M - 4, B - 4, 1.6) + seg(M + 6, T + 24, M + 4, B - 4, 1.6);
-    // page edges stacked under both pages and down the outer sides
-    for (let i = 1; i <= 4; i++){ const d = i * 3.4;
-      b += stroke(L + d * .4, ld + d, M / 2, B - 10 + d, M, B + 8 + d * .6, 1.8) + stroke(M, B + 8 + d * .6, M * 1.5, B - 10 + d, R - d * .4, ld + d, 1.8);
-      b += seg(L - d, lt + d * 1.6, L - d - 1, ld + d * .8, 1.6) + seg(R + d, lt + d * 1.6, R + d + 1, ld + d * .8, 1.6); }
-  } else {
-    fill = `M${L} ${T} L${R} ${T + 4} L${R} ${B} L${L} ${B + 3} Z`;
-    twiceL(L, T, R, T + 4); twiceL(R, T + 4, R, B); twiceL(R, B, L, B + 3); twiceL(L, B + 3, L, T);
-    for (let i = 1; i <= 4; i++){ const d = i * 3.2; b += seg(R + d, T + 6 + d, R + d, B + d * .6, 1.6) + seg(L + 6 + d, B + 3 + d, R + d, B + d * .6, 1.6); }
-  }
-  // a little sprig leaning on the corner, as in a margin doodle
-  const loop = (cx, cy, rx, ry, rot) => { let d = ''; const n = 9, s0 = r() * 6;
-    for (let i = 0; i <= n + 1; i++){ const t = s0 + i / n * Math.PI * 2, px = Math.cos(t) * rx, py = Math.sin(t) * ry, X = cx + px * Math.cos(rot) - py * Math.sin(rot) + j(1.2), Y = cy + px * Math.sin(rot) + py * Math.cos(rot) + j(1.2);
-      d += (i ? ' L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); } return d; };
-  const sprig = (fx, fy, s, lean) => { let d = stroke(fx, fy, fx + 8 * s * lean, fy + 40 * s, fx + 2 * s * lean, fy + 86 * s, 1.4);
-    d += loop(fx + 9 * s * lean, fy + 46 * s, 9 * s, 3.4 * s, .6 * lean) + loop(fx - 4 * s * lean, fy + 62 * s, 8 * s, 3 * s, -.5 * lean);
-    for (let p = 0; p < 6; p++){ const t = p / 6 * Math.PI * 2; d += loop(fx + Math.cos(t) * 8 * s, fy + Math.sin(t) * 8 * s, 7.5 * s, 4 * s, t); }
-    return d + loop(fx, fy, 3.4 * s, 3.4 * s, 0); };
-  const fl = sprig(L + 2, T - 4, .9, -1) + (wide ? sprig(R + 6, B - 70, .8, 1) : '');
-  // on the night sky the pen's own marks outside the paper show in pale ink; on the paper in dark
-  svg.innerHTML = `<path d="${hatch}" fill="none" stroke="#bdb4a3" stroke-width=".9" stroke-linecap="round" opacity=".75"/>
-    <path d="${b}" fill="none" stroke="#cfc6b4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-    <path d="${fill}" fill="#f5f1e6"/>
-    <path d="${b}" fill="none" stroke="#2b2420" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-    <path d="${a}" fill="none" stroke="#f5f1e6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${a}" fill="none" stroke="#231d1a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${fl}" fill="none" stroke="#f5f1e6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${fl}" fill="none" stroke="#231d1a" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>`;
-  // the cover, while the book is still opening
-  const cov = nb.querySelector('.nb-cover');
-  if (cov){ const cl = wide ? M : L, cw = R - cl, ch = B - T;
-    Object.assign(cov.style, { left: cl + 'px', top: T + 'px', width: cw + 'px', height: ch + 'px' });
-    const face = (paper, k) => { a = ''; b = ''; const s0 = x; twiceL(2, 2, cw - 2, 6); twiceL(cw - 2, 6, cw - 4, ch - 2); twiceL(cw - 4, ch - 2, 2, ch); twiceL(2, ch, 2, 2);
-      if (k){ twiceL(16, 18, cw - 18, 20); twiceL(cw - 18, 20, cw - 20, ch - 18); twiceL(cw - 20, ch - 18, 16, ch - 16); twiceL(16, ch - 16, 16, 18);
-        for (let py = 30; py < ch - 26; py += 7 + r() * 3) b += seg(cw - 14 + j(2), py, cw - 8, py + 8, .8); }
-      return `<rect x="1" y="1" width="${cw - 2}" height="${ch - 2}" fill="${paper}"/><path d="${b}" fill="none" stroke="#2b2420" stroke-width=".8" opacity=".65" stroke-linecap="round"/><path d="${a}" fill="none" stroke="#231d1a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-        ${k ? `<path d="${sprig(cw / 2, ch * .36, 1.3, -1)}" fill="none" stroke="#231d1a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`; };
-    const back = face('#f5f1e6', 0);
-    cov.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}">${face('#ebe2cd', 1)}</svg><svg class="back" viewBox="0 0 ${cw} ${ch}">${back}</svg>`;
-    const bl = nb.querySelector('.nb-blank'); if (bl){ Object.assign(bl.style, { left: (M - cw) + 'px', top: T + 'px', width: cw + 'px', height: ch + 'px' }); bl.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}" style="transform:scaleX(-1)">${back}</svg>`; } }
-  // a rule under every cell, drawn freehand at its real width: drifting, waving, trembling, overshooting, sometimes lifted halfway
-  $$('#nb .cell').forEach((c, i) => { if (c.querySelector(':scope > svg.rule')) return; x = 31 + i * 17; const w = Math.max(60, c.clientWidth), h = 14;
-    const ruled = (x0, x1, y0, y1) => { const n = Math.max(3, Math.round((x1 - x0) / 16)), ph = r() * 6, fq = .012 + r() * .02, amp = .6 + r() * 1.4; let d = '';
-      for (let k = 0; k <= n; k++){ const t = k / n, px = x0 + (x1 - x0) * t + j(3), py = y0 + (y1 - y0) * t + Math.sin(px * fq + ph) * amp + j(1.6);
-        d += (k ? ' L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); } return d; };
-    const y0 = h / 2 + j(3), y1 = h / 2 + j(4); let d;
-    if (r() < .35){ const cut = w * (.3 + r() * .4), ym = (y0 + y1) / 2; d = ruled(-2 + j(6), cut + 4, y0, ym + j(2)) + ' ' + ruled(cut - 6, w + 3 + j(6), ym + j(2.5), y1); }
-    else d = ruled(-3 + r() * 8, w - 4 + r() * 10, y0, y1);
-    c.insertAdjacentHTML('beforeend', `<svg class="rule" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`); });
-}
-const rerender = k => { if (current === k && !veil.hidden){ if (k === 'guestbook' && performance.now() - nbOpenAt < 1000){ nbLate = true; return; } open(k, true); } };
+const rerender = k => { if (current !== k || veil.hidden) return; const a = document.activeElement && document.activeElement.closest('#winBody') && document.activeElement.id;
+  open(k, true); const n = a && document.getElementById(a); if (n){ n.focus({ preventScroll: true }); if (n.setSelectionRange && n.value) n.setSelectionRange(n.value.length, n.value.length); } };
 async function loadGB(){
   if (!sb){ gbState = 'error'; return; }
-  const { data, error } = await sb.rpc('guestbook_list', { p_client: cid });
+  const { data, error } = await sb.rpc('guestbook_feed', { p_client: cid });
   if (error){ gbState = 'error'; } else { GB = data; gbState = 'ok'; }
   rerender('guestbook');
 }
@@ -1062,74 +957,53 @@ const views = {
         <path d="${area}" fill="url(#hd)" opacity=".55"/><path d="${d}" fill="none" stroke="${PAPER}" stroke-width="3" stroke-linecap="round"/>${ev}${xT}
       </svg></div>
       <p class="curve-note">점선이 평온(0)이에요. 칠해진 점은 오르막의 기억, 빈 점은 내리막의 기억이에요.</p>`}; },
-  guestbook: () => { const admin = !!(me && me.is_admin), wide = innerWidth >= 760, per = wide ? 2 : 1;
-    const bySlot = new Map(GB.filter(e => e.slot != null).map(e => [e.slot, e]));
-    if (gbPage == null){ const top = Math.max(-1, ...bySlot.keys()); const p = Math.floor(Math.max(0, top) / NB) ; gbPage = p - p % per; }
-    gbPage -= gbPage % per;
-    const cell = n => { const e = bySlot.get(n);
-      if (gbWriting && gbWriting.slot === n) return `<form class="cell write" data-wslot="${n}">
-          <input class="w-msg" maxlength="80" value="${esc(gbWriting.msg)}" aria-label="남길 말" autocomplete="off" style="font-family:${hand(n).ff};color:${hand(n).col}">
-          <div class="meta"><input class="w-name" maxlength="24" value="${esc(gbWriting.name)}" placeholder="이름" aria-label="이름">
-          <label class="sec"><input type="checkbox" class="w-sec"${gbWriting.secret ? ' checked' : ''}>비밀</label>
-          <button class="ink">쓰기</button><button type="button" class="ink" data-wcancel aria-label="취소">×</button></div></form>`;
-      if (!e) return `<button type="button" class="cell empty" data-slot="${n}" aria-label="${n + 1}번째 칸에 쓰기"></button>`;
-      const open = e.message != null, h = hand(e.slot != null ? e.slot : e.id);
-      return `<div class="cell full">
-        <p class="msg" style="${h.msg}">${open ? esc(e.message) : censor(e.msg_len, e.id)}</p>
-        ${e.replied_at && gbReplying !== e.id ? `<p class="rep" style="font-family:${hand(n + 3).ff}">↳ ${e.reply ? esc(e.reply) : e.reply_len ? censor(e.reply_len, e.id * 7 + 3) : ''}</p>` : ''}
-        ${admin && gbReplying === e.id ? `<form class="rform" data-rform="${e.id}"><input maxlength="300" value="${esc(e.reply || '')}" aria-label="답글"><button class="ink">저장</button>${e.reply ? '<button type="button" class="ink" data-rclear>지우기</button>' : ''}<button type="button" class="ink" data-rcancel>×</button></form>` : ''}
-        <div class="meta"><span class="who" style="${h.who}">— ${esc(e.name)}${e.secret ? ' · 비밀' : ''}</span><span>${fmt(e.created_at)}</span>
-          <span class="acts">${admin && gbReplying !== e.id ? `<button class="ink" data-reply="${e.id}">답글</button>` : ''}${e.mine || admin ? `<button class="ink" data-secret="${e.id}">${e.secret ? '공개' : '비밀'}</button>` : ''}${admin ? `<button class="ink" data-del-gb="${e.id}">삭제</button>` : ''}</span>
-          <button class="ink like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></div></div>`; };
-    const page = (p, side) => `<section class="nb-page ${side}">${Array.from({ length: NB }, (_, k) => cell(p * NB + k)).join('')}<span class="pno">${p + 1}</span></section>`;
-    const since = performance.now() - nbOpenAt, opening = since < 1000;
-    return { title: 'GUESTBOOK', html: `<div class="nb${wide ? ' wide' : ''}${opening ? ' opening' : ''}" id="nb" style="--nbd:${-Math.round(since)}ms"><svg class="nb-art" id="nbArt" aria-hidden="true"></svg>${opening ? `<div class="nb-cover" aria-hidden="true"></div>${wide ? '<div class="nb-blank" aria-hidden="true"></div>' : ''}` : ''}
-      <div class="nb-pages">${page(gbPage, wide ? 'l' : 'one')}${wide ? page(gbPage + 1, 'r') : ''}</div>
-      <nav class="nb-nav"><button type="button" class="ink" id="nbPrev" aria-label="이전 장"${gbPage ? '' : ' disabled'}>←</button>
-      ${gbState === 'error' ? '<span class="err">불러오지 못했어요</span>' : ''}<button type="button" class="ink" id="nbNext" aria-label="다음 장">→</button></nav></div>`,
+  guestbook: () => { const admin = !!(me && me.is_admin), rows = GB.slice(0, 300).reverse(), today = fmt(Date.now());
+    const now = new Date(), clock = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+    let day = '', log = '';
+    rows.forEach(e => { const d = fmt(e.created_at); if (d !== day){ log += `<p class="ph-day">${d === today ? 'TODAY' : d}</p>`; day = d; }
+      const open = e.message != null;
+      log += `<div class="ph-b you${e.secret ? ' sec' : ''}${open ? '' : ' shut'}${gbSel === e.id ? ' sel' : ''}" data-gb="${e.id}">${open ? esc(e.message) : '비밀 '.repeat(Math.max(2, Math.min(12, Math.round((e.msg_len || 8) / 3))))}</div>`;
+      if (e.replied_at && e.reply) log += `<div class="ph-b me">${esc(e.reply)}</div>`; });
+    if (!rows.length) log = `<p class="ph-empty">${gbState === 'error' ? '불러오지 못했어요' : gbState === 'loading' ? '' : '첫 말풍선을 보내 주세요'}</p>`;
+    const sel = admin && gbSel != null ? GB.find(e => e.id === gbSel) : null;
+    const name = me ? me.nickname : store.get('gbName', '');
+    return { title: 'GUESTBOOK', html: `<div class="phone${admin ? ' admin' : ''}"><div class="ph-scr">
+      <div class="ph-top" aria-hidden="true"><span>${clock}</span><span>●●● ▮</span></div>
+      <div class="ph-log" id="phLog">${log}</div>
+      <form class="ph-bar" id="phForm">
+        ${sel ? `<div class="ph-meta"><span>↳ 답장</span><button type="button" class="link" id="phDel">삭제</button><button type="button" class="link" id="phUnsel" style="margin-left:auto">×</button></div>`
+              : `<div class="ph-meta"><input type="text" id="phName" maxlength="24" placeholder="이름" aria-label="이름" value="${esc(name)}"><label class="ph-lock"><input type="checkbox" id="phSec"><i></i>🔒</label></div>`}
+        <div class="ph-say"><textarea id="phMsg" maxlength="300" aria-label="${sel ? '답장' : '보낼 말'}">${esc(sel ? (sel.reply || '') : gbDraft)}</textarea><button id="phSend" aria-label="보내기">↑</button></div>
+      </form>
+      <button type="button" class="ph-home" id="phHome" aria-label="닫기"></button></div></div>`,
       bind(){
-        nbArt(); const nb = $('#nb'); nb._wh = nb.clientWidth + 'x' + nb.clientHeight; if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(es => es.forEach(en => { const t = en.target, k = t.clientWidth + 'x' + t.clientHeight; if (t._wh !== k){ t._wh = k; nbArt(); } })); nbRO.disconnect(); nbRO.observe(nb); }
-        $('#nbPrev').onclick = () => { gbPage = Math.max(0, gbPage - per); gbWriting = null; rerender('guestbook'); };
-        $('#nbNext').onclick = () => { gbPage += per; gbWriting = null; rerender('guestbook'); };
-        $$('[data-slot]').forEach(b => b.onclick = () => { gbWriting = { slot: +b.dataset.slot, msg: '', name: me ? me.nickname : (gbWriting && gbWriting.name) || '', secret: false };
-          rerender('guestbook'); const m = $('.w-msg'); m && m.focus(); });
-        const f = $('[data-wslot]');
-        if (f){
-          const keep = () => { gbWriting.msg = f.querySelector('.w-msg').value; gbWriting.name = f.querySelector('.w-name').value; gbWriting.secret = f.querySelector('.w-sec').checked; };
-          f.oninput = keep; f.onchange = keep;
-          f.querySelector('[data-wcancel]').onclick = () => { gbWriting = null; rerender('guestbook'); };
-          f.onsubmit = async ev => { ev.preventDefault(); keep();
-            const name = gbWriting.name.trim(), message = gbWriting.msg.trim(), secret = gbWriting.secret, slot = gbWriting.slot;
-            if (!message){ f.querySelector('.w-msg').focus(); return; } if (!name){ f.querySelector('.w-name').focus(); return; }
-            if (!sb) return; const btn = f.querySelector('button.ink'); btn.disabled = true;
-            const { data, error } = await sb.rpc('sign_guestbook', { p_name: name, p_message: message, p_secret: secret, p_client: cid, p_slot: slot });
-            btn.disabled = false;
-            if (error || !data || !data[0]){ if (error && /slot taken/.test(error.message)){ toast('방금 누가 그 칸에 썼어요.'); gbWriting = null; loadGB(); } else toast('남기지 못했어요.'); return; }
-            gbWriting = null; GB.unshift(data[0]); rerender('guestbook');
-            if (secret) toast('비밀로 남겼어요.'); else { window.__stampNext && window.__stampNext({ n: name, m: message }); } };
+        const lg = $('#phLog'); lg.scrollTop = lg.scrollHeight;
+        $('#phHome').onclick = close;
+        const msg = $('#phMsg'), fit = () => { msg.style.height = '42px'; msg.style.height = Math.min(110, msg.scrollHeight + 2) + 'px'; }; fit();
+        msg.addEventListener('input', () => { if (!sel) gbDraft = msg.value; fit(); });
+        msg.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#phForm').requestSubmit(); } });
+        const nm = $('#phName'); if (nm) nm.addEventListener('input', () => store.set('gbName', nm.value));
+        if (admin) $$('[data-gb]').forEach(b => b.onclick = () => { const id = +b.dataset.gb; gbSel = gbSel === id ? null : id; rerender('guestbook'); $('#phMsg').focus(); });
+        if (sel){
+          $('#phUnsel').onclick = () => { gbSel = null; rerender('guestbook'); };
+          $('#phDel').onclick = async () => { if (!confirm('이 말풍선을 지울까요?')) return;
+            const { error } = await sb.from('guestbook').delete().eq('id', sel.id);
+            if (error){ toast('지우지 못했어요.'); return; } GB = GB.filter(e => e.id !== sel.id); gbSel = null; rerender('guestbook'); };
         }
-        $$('[data-secret]').forEach(b => b.onclick = async () => { const id = +b.dataset.secret, row = GB.find(x => x.id === id); if (!row) return;
-          b.disabled = true;
-          const { data, error } = await sb.rpc('set_guestbook_secret', { p_id: id, p_secret: !row.secret, p_client: cid });
-          if (error || !data){ b.disabled = false; toast('바꾸지 못했어요.'); return; }
-          loadGB(); });
-        $$('[data-reply]').forEach(b => b.onclick = () => { gbReplying = +b.dataset.reply; rerender('guestbook'); const t = $(`[data-rform="${gbReplying}"] input`); t && t.focus(); });
-        $$('[data-rform]').forEach(f => {
-          const id = +f.dataset.rform, send = async text => {
-            const { data, error } = await sb.rpc('reply_guestbook', { p_id: id, p_reply: text });
-            if (error || !data){ toast('답글을 저장하지 못했어요.'); return; }
-            gbReplying = null; loadGB(); };
-          f.onsubmit = ev => { ev.preventDefault(); send(f.querySelector('input').value.trim()); };
-          f.querySelector('[data-rcancel]').onclick = () => { gbReplying = null; rerender('guestbook'); };
-          const c = f.querySelector('[data-rclear]'); if (c) c.onclick = () => send(''); });
-        $$('[data-like]').forEach(b => b.onclick = async () => { const id = +b.dataset.like; b.disabled = true;
-          const { data, error } = await sb.rpc('toggle_like', { p_entry: id, p_client: cid }); b.disabled = false;
-          if (error || !data || !data[0]) { toast('좋아요를 누르지 못했어요.'); return; }
-          const r = data[0]; r.liked ? liked.add(id) : liked.delete(id); store.set('liked', [...liked]);
-          const row = GB.find(x => x.id === id); if (row) row.like_count = r.like_count; rerender('guestbook'); });
-        $$('[data-del-gb]').forEach(b => b.onclick = async () => { if (!confirm('이 방명록을 삭제할까요?')) return;
-          const { error } = await sb.from('guestbook').delete().eq('id', +b.dataset.delGb);
-          if (error) toast('삭제하지 못했어요.'); else loadGB(); });
+        $('#phForm').onsubmit = async ev => { ev.preventDefault(); if (!sb) return;
+          const text = msg.value.trim(), btn = $('#phSend');
+          if (sel){ btn.disabled = true;
+            const { data, error } = await sb.rpc('reply_guestbook', { p_id: sel.id, p_reply: text }); btn.disabled = false;
+            if (error || !data){ toast('답장을 보내지 못했어요.'); return; }
+            sel.reply = text || null; sel.replied_at = text ? new Date().toISOString() : null; gbSel = null; rerender('guestbook'); return; }
+          const who = (nm ? nm.value : '').trim(), secret = $('#phSec').checked;
+          if (!text){ msg.focus(); return; } if (!who){ nm.focus(); return; }
+          btn.disabled = true;
+          const { data, error } = await sb.rpc('sign_guestbook_at', { p_name: who, p_message: text, p_secret: secret, p_client: cid, p_place: 'post' });
+          btn.disabled = false;
+          if (error || !data || !data[0]){ toast(error && /too many/.test(error.message) ? '조금 있다가 다시 보내 주세요.' : '보내지 못했어요.'); return; }
+          GB.unshift(data[0]); gbDraft = ''; rerender('guestbook'); $('#phMsg').focus();
+          if (!secret) window.__stampNext && window.__stampNext({ n: who, m: text }); };
       } }; },
   account: () => { const mode = views.account.mode || 'login';
     if (me) return { title:'ACCOUNT', html: `
@@ -1183,10 +1057,8 @@ const views = {
       } }; }
 };
 const veil = $('#veil'); let opener = null;
-let nbDone = 0, nbLate = false;
 function open(k, keep){ current = k;
-  if (k === 'guestbook' && !keep && !reduce){ nbOpenAt = performance.now(); clearTimeout(nbDone);
-    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); nb.querySelectorAll('.nb-cover,.nb-blank').forEach(c => c.remove()); } if (nbLate){ nbLate = false; rerender('guestbook'); } }, 1020); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; document.documentElement.classList.add('veiled'); v.bind && v.bind(); if (!keep) $('#winX').focus(); }
+  $('.win').classList.toggle('phonewin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; document.documentElement.classList.add('veiled'); v.bind && v.bind(); if (!keep) (k === 'guestbook' ? $('#phMsg') : $('#winX')).focus(); }
 function close(){ veil.hidden = true; document.documentElement.classList.remove('veiled'); opener && opener.focus({preventScroll:true}); }
 $('#winX').onclick = close;
 $('#acct').addEventListener('click', () => { opener = $('#acct'); open('account'); });
@@ -1521,10 +1393,11 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   const rl = $('.rings-label'); if (rl) texts.push(Object.assign(rl, { _tkey: 'surface:rings-label', _tel: rl }));
   $$('.marquee span[data-t]').forEach((sp, i) => texts.push(Object.assign(sp, { _tkey: `end:marquee:${i}`, _tel: sp })));
   texts.forEach(el => el.dataset.tk = el._tkey);
-  // icons that say something when clicked (the warning sign, the floppy disk…): double-click in EDIT to rewrite what they say
-  items.filter(el => el.dataset.decoy != null).forEach(el => texts.push(Object.assign(el, { _tkey: el._key + ':say', _tel: {
-    dataset: { get t(){ return el.dataset.decoy; }, set t(v){ el.dataset.decoy = v; } },
-    style: {}, getBoundingClientRect: () => el.getBoundingClientRect() } })));
+  // every floating icon can say something when clicked: double-click it in EDIT to write (or rewrite) what it says
+  items.filter(el => el.classList.contains('thing')).forEach(el => { const k = el.dataset.decoy != null ? 'decoy' : 'say';
+    texts.push(Object.assign(el, { _tkey: el._key + ':say', _tel: {
+      dataset: { get t(){ return el.dataset[k] || ''; }, set t(v){ el.dataset[k] = v; } },
+      style: {}, getBoundingClientRect: () => el.getBoundingClientRect() } })); });
   const setText = (el, t, c) => { if (t != null && t !== '') el._tel.dataset.t = t; if (c) el._tel.style.color = c; };
   // place an element by its centre, in % of the section it now lives in
   function place(el, sec, x, y){
@@ -1812,14 +1685,15 @@ core.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){
 addEventListener('pointerdown', e => { if (cats.classList.contains('on') && !e.target.closest('#cats, #coreStar')) setCats(false); });
 $$('[data-cat]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.cat; setCats(false);
-  opener = core; open(k); if (k === 'guestbook') loadGB();
+  if (k === 'guestbook'){ openPage('guestbook.html'); return; }
+  opener = core; open(k);
 }));
 
 if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); open('account'); }
 
 /* ---------- other pages open on top of this one, so the music never stops ----------
    the page sits in a full-screen frame; the address shows ?p=memo.html so reload / back / sharing still work */
-const PAGE_RE = /^(diary|memo|bucket|writing|project)\.html$/;
+const PAGE_RE = /^(diary|memo|bucket|writing|project|guestbook)\.html$/;
 function pageOf(u){
   try { const x = new URL(u, location.href); if (x.origin !== location.origin) return null;
     const f = x.pathname.split('/').pop(); return PAGE_RE.test(f) ? f + x.search + x.hash : null; } catch { return null; }
