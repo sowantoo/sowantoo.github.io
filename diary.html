@@ -95,6 +95,7 @@
 .rc{display:inline-flex;gap:6px;align-items:center;height:30px;padding:0 10px;background:#090b22;font-size:15px;line-height:1;transition:background .15s}
 .rc b{font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--ink-soft)}
 .rc:hover{background:#141838}
+.rc[aria-pressed="true"]{background:#1a2060;box-shadow:inset 0 0 0 1px #3a43a8}
 .rc.pop{animation:pop .35s ease}
 @keyframes pop{40%{transform:scale(1.18)}}
 .add{width:30px;height:30px;color:#4b5190;font-size:16px;line-height:1;border:1px dashed #2a2f66}
@@ -168,7 +169,10 @@ U.onMe(me => {
 
 /* ---------- feed ---------- */
 let rows = [];
-const q = { p_author: null, p_dow: null, p_title: null };
+// one id per browser (shared with the main page): a reaction is a toggle, and a view counts once
+const cid = (() => { const k = 'sowon:cid'; try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v) return v; } catch (e) {}
+  const v = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return v; })();
+const q = { p_author: null, p_dow: null, p_title: null, p_client: cid };
 let text = '', all = [];
 $('#q').addEventListener('input', e => { text = e.target.value.trim().toLowerCase(); applyText(); });
 function applyText(){ rows = text ? all.filter(r => r.title.toLowerCase().includes(text) || r.nickname.toLowerCase().includes(text)) : all; render(); }
@@ -236,14 +240,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !reader.hidden) clo
 function closeEntry(){ history.length > 1 && /^#d-/.test(location.hash) ? history.back() : (location.hash = ''); }
 function reactsHTML(r){
   const left = EMOJI.filter(e => r.reactions[e]).concat(Object.keys(r.reactions).filter(e => !EMOJI.includes(e) && r.reactions[e]));
-  return left.map(e => `<button class="rc" data-react="${e}" aria-label="${e} 하나 더">${e}<b>${r.reactions[e]}</b></button>`).join('') +
+  const mine = new Set(r.my_reacts || []);
+  return left.map(e => `<button class="rc" data-react="${e}" aria-pressed="${mine.has(e)}" aria-label="${e}">${e}<b>${r.reactions[e]}</b></button>`).join('') +
     `<button class="add" aria-expanded="false" aria-label="이모티콘 남기기">+</button><span class="picker" hidden>${EMOJI.map(e => `<button data-react="${e}" aria-label="${e}">${e}</button>`).join('')}</span>`;
 }
 function openEntry(r){
   const me = U.me;
   reader.innerHTML = `<article>
     <div class="bar"><button class="back" id="rBack">← LIST</button></div>
-    <div class="meta"><span>${day(r.created_at)}</span><b>${esc(r.nickname)}</b></div>
+    <div class="meta"><span>${day(r.created_at)}</span><b>${esc(r.nickname)}</b><span class="views" id="rViews">${r.views || 0} VIEWS</span></div>
     <h2>${esc(r.title)}</h2>
     ${r.body ? `<div class="body">${bodyHTML(r)}</div>` : ''}
     ${r.photos.length ? `<div class="imgs">${r.photos.map((p, i) => `<img alt="" loading="lazy" data-i="${i}" src="${SB_URL}/storage/v1/object/public/diary-public/${p.public_path.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>` : ''}
@@ -257,6 +262,7 @@ function openEntry(r){
     const { data } = await sb.storage.from('diary-private').createSignedUrl(p.private_path, 3600);
     const img = reader.querySelector(`img[data-i="${i}"]`); if (data && img) img.src = data.signedUrl; });
   bindReacts(r);
+  if (sb) sb.rpc('view_diary', { p_diary: r.id, p_client: cid }).then(({ data }) => { if (typeof data === 'number'){ r.views = data; const v = $('#rViews'); if (v) v.textContent = `${data} VIEWS`; } });
   const del = $('#rDel'); if (del) del.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
     const { data, error } = await sb.rpc('delete_diary', { p_id: r.id });
     if (error || !data){ toast('삭제하지 못했어요.'); return; }
@@ -273,9 +279,13 @@ function bindReacts(r, keepOpen){
   add.onclick = () => { pk.hidden = !pk.hidden; add.setAttribute('aria-expanded', !pk.hidden); };
   box.querySelectorAll('[data-react]').forEach(b => b.onclick = async () => {
     const e = b.dataset.react, fromPicker = !!b.closest('.picker');
-    const { data, error } = await sb.rpc('react_diary', { p_diary: r.id, p_emoji: e });
-    if (error){ toast('남기지 못했어요.'); return; }
-    r.reactions[e] = data;
+    b.disabled = true;
+    const { data, error } = await sb.rpc('react_diary', { p_diary: r.id, p_emoji: e, p_client: cid });
+    b.disabled = false;
+    if (error || !data || !data[0]){ toast('남기지 못했어요.'); return; }
+    const res = data[0], mine = new Set(r.my_reacts || []);
+    res.reacted ? mine.add(e) : mine.delete(e); r.my_reacts = [...mine];
+    r.reactions[e] = res.count;
     box.innerHTML = reactsHTML(r); bindReacts(r, false);
     const chip = box.querySelector(`.rc[data-react="${e}"]`); if (chip){ chip.classList.add('pop'); if (!fromPicker) chip.focus(); }
   });

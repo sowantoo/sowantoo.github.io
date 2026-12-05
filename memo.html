@@ -18,15 +18,39 @@
 .bar{display:flex;gap:18px;align-items:center;margin-bottom:12px;font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em}
 .bar button{color:var(--ink-soft)}
 .bar button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
-.field{position:relative;height:var(--h,70vh);min-height:420px;border-top:1px solid #1c2050;border-bottom:1px solid #1c2050;overflow:hidden}
-.field canvas.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.obj{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:6px;transition:opacity .3s}
-.obj canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-.obj:hover canvas,.obj:focus-visible canvas{animation:jig .4s steps(2) infinite}
-@keyframes jig{50%{transform:translate(2px,-2px)}}
-.obj.marked::after{content:"";position:absolute;inset:-4px;border:1px dashed var(--paper);border-radius:50%}
-.field.only-marked .obj:not(.marked){opacity:.12;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.obj:hover canvas{animation:none}}
+.field{position:relative;height:var(--h,86vh);min-height:620px;overflow:hidden;background:linear-gradient(#010306,#02090d 55%,#041318);border-top:1px solid #0d2228;border-bottom:1px solid #0d2228}
+.field canvas.sky,.field canvas.ghost,.field canvas.pile{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.field canvas.ghost{filter:blur(8px) saturate(.4);opacity:.3}
+.obj{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);padding:0;transition:opacity .3s,filter .3s;-webkit-tap-highlight-color:transparent}
+.obj canvas{display:block;width:100%;height:100%;transition:transform .25s ease}
+.obj:hover canvas,.obj:focus-visible canvas{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 10px rgba(170,230,255,.45))}
+.obj.open canvas{filter:drop-shadow(0 0 12px rgba(255,255,255,.55))}
+.obj.marked::after{content:"★";position:absolute;right:8%;top:4%;font-size:11px;color:var(--paper)}
+.field.only-marked .obj:not(.marked),.field.only-tag .obj:not(.tagged){opacity:.12;pointer-events:none;filter:grayscale(1)}
+/* an unfolded memo: a label in a clear plastic sleeve, pinned onto the background */
+.cards{position:absolute;inset:0;pointer-events:none}
+.sleeve{position:absolute;width:min(300px,calc(100% - 24px));padding:12px;pointer-events:auto;border-radius:8px;
+  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 30%,rgba(190,230,255,.08) 55%,rgba(255,255,255,.18) 78%,rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 1px rgba(220,240,255,.35),inset 0 0 22px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.sleeve::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.28) 22%,transparent 27%,transparent 60%,rgba(255,255,255,.16) 63%,transparent 68%)}
+.label{position:relative;background:#eef0ea;color:#111;padding:0 0 10px;display:grid;gap:8px}
+.label .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111;color:#eef0ea;padding:5px 6px 5px 10px;font-family:var(--font-pixel);font-size:13px;letter-spacing:.08em}
+.label .lh button{color:#eef0ea;font-size:15px;line-height:1;padding:0 4px}
+.label .sub{padding:0 10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #111;padding-bottom:6px}
+.label p{margin:0;padding:0 10px;font-family:var(--font-text);font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.label .ptags{padding:0 10px}
+.label .ptags .chip{background:#111;color:#eef0ea}
+.label .tagin{border-bottom-color:#999}.label .tagin input{color:#111}
+.label .chip button{color:#bbb}
+.label .lf{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 10px}
+.label .bc{display:grid;gap:2px;font-family:var(--font-mono);font-size:9px;letter-spacing:.12em}
+.label .bc svg{display:block;height:26px;width:120px}
+.label .acts{display:flex;gap:12px;align-items:center}
+.label .acts button,.label .acts a{font-family:var(--font-mono);font-size:11px;color:#444}
+.label .acts button:hover,.label .acts a:hover{color:#000}
+.label .mark[aria-pressed="true"]{color:#000;font-weight:700}
+@media (prefers-reduced-motion:reduce){.obj canvas{transition:none}}
 .pop{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .card{background:#000;border:1px solid #2a2f66;width:min(440px,100%);padding:22px;display:grid;gap:14px}
 .card p{margin:0;font-family:var(--font-text);font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -113,7 +137,7 @@
   <div class="tagrow" id="tagrow" hidden></div>
 
   <p class="hint" id="state">불러오는 중…</p>
-  <div class="field" id="field"><canvas class="sky" id="sky"></canvas></div>
+  <div class="field" id="field"><canvas class="sky" id="sky"></canvas><canvas class="ghost" id="ghost"></canvas><canvas class="pile" id="pileCv"></canvas><div class="cards" id="cards"></div></div>
 
   <section class="saved" id="saved" hidden>
     <h2 id="savedTitle">★ BOOKMARKS</h2>
@@ -129,35 +153,109 @@
   </div>
 </div>
 
-<div class="pop" id="pop" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-label="메모">
-    <div class="row"><span id="pDate"></span><button class="x" id="pClose" aria-label="닫기">×</button></div>
-    <p id="pBody"></p>
-    <div class="ptags" id="pTags"></div>
-    <div class="row"><span></span><span class="acts" id="pActs"></span></div>
-  </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shared.js"></script>
 <script>
 (() => {
 const { sb, $, $$, esc, day, toast } = U;
-const PAL = { b:'#F2EBD3', d:'#D3D3F0', s:'#8E97F2', p:'#141B8C' };
-const SPR = [
-  ["...b...","...b...","..bbb..","bbbbbbb","..bbb..","...b...","...b..."],                     // star
-  ["..bbb..",".bbsbb.","bbsbbbb","bbbbbsb","bsbbbbb",".bbbsb.","..bbb.."],                     // planet
-  ["....bbb....","...bbsbb...","ddddddddddd","...bbbbb...","....bbb...."],                      // ringed planet
-  [".b.","bbb",".b."],                                                                          // small star
-  ["...sss...",".ssbbbss.","ssbbbbbss","sbbpbbbbs","sbbbbbpbs","ssbbbbbss",".ssbbbss.","...sss..."] // big planet
-];
-function paint(cv, rows){
-  cv.width = rows[0].length; cv.height = rows.length; const c = cv.getContext('2d');
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (PAL[ch]){ c.fillStyle = PAL[ch]; c.fillRect(x, y, 1, 1); } }));
-}
-const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rand = seed => { seed = Math.abs(Math.floor(seed)) % 2147483646 + 1; return () => (seed = (seed * 16807) % 2147483647) / 2147483647; };
+const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
 
-let memos = [], marks = new Set(), view = 'all', curTag = null, openId = null;
+/* things lying on the floor, drawn glossy: eyeballs, capsules, mushrooms, pills, glass rods.
+   each draws centred on (0,0) at size s */
+const DRAW = {
+  eye(c, s, rnd){
+    const r = s / 2, g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#e4eaee'); g.addColorStop(.86, '#a3b3be'); g.addColorStop(1, '#3d4c58');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(190,40,55,.32)'; c.lineWidth = Math.max(.6, s * .012);
+    for (let i = 0; i < 5; i++){ const a = rnd() * 7; c.beginPath(); c.moveTo(Math.cos(a) * r * .97, Math.sin(a) * r * .97);
+      c.quadraticCurveTo(Math.cos(a + .3) * r * .7, Math.sin(a + .3) * r * .7, Math.cos(a + .1) * r * .5, Math.sin(a + .1) * r * .5); c.stroke(); }
+    const a = rnd() * 7, d = r * (.1 + rnd() * .25), ix = Math.cos(a) * d, iy = Math.sin(a) * d, ir = r * .46;
+    const hue = pickOf(rnd, ['#5fb0c2', '#4d84c8', '#7fb08e', '#b48a4c', '#6f7fd8']);
+    const ig = c.createRadialGradient(ix, iy, ir * .2, ix, iy, ir);
+    ig.addColorStop(0, '#d9f0f2'); ig.addColorStop(.38, hue); ig.addColorStop(.82, '#173341'); ig.addColorStop(1, '#050d12');
+    c.fillStyle = ig; c.beginPath(); c.arc(ix, iy, ir, 0, 7); c.fill();
+    c.lineWidth = Math.max(.5, s * .006);
+    for (let i = 0; i < 46; i++){ const t = i / 46 * Math.PI * 2 + rnd() * .1, r0 = ir * (.4 + rnd() * .15), r1 = ir * (.75 + rnd() * .22);
+      c.strokeStyle = rnd() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(0,10,20,.3)';
+      c.beginPath(); c.moveTo(ix + Math.cos(t) * r0, iy + Math.sin(t) * r0); c.lineTo(ix + Math.cos(t) * r1, iy + Math.sin(t) * r1); c.stroke(); }
+    c.fillStyle = '#020405'; c.beginPath(); c.arc(ix, iy, ir * .4, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.ellipse(-r * .34, -r * .4, r * .17, r * .11, -.6, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(ix + ir * .3, iy - ir * .34, ir * .1, 0, 7); c.fill();
+  },
+  capsule(c, s, rnd){
+    const L = s, D = s * .42, R = D / 2, x0 = -L / 2 + R, x1 = L / 2 - R;
+    const half = (left, fill) => { c.beginPath();
+      if (left){ c.moveTo(0, -R); c.lineTo(x0, -R); c.arc(x0, 0, R, -Math.PI / 2, Math.PI / 2, true); c.lineTo(0, R); }
+      else { c.moveTo(0, -R); c.lineTo(x1, -R); c.arc(x1, 0, R, -Math.PI / 2, Math.PI / 2); c.lineTo(0, R); }
+      c.closePath(); fill(); };
+    const COLS = ['#ff2d3a', '#3b6cff', '#ffd43b', '#2fe0a5', '#ff6fd0', '#f4f4f4'];
+    const glassSide = rnd() < .6 ? (rnd() < .5 ? 0 : 1) : -1;
+    [true, false].forEach((left, i) => {
+      if (i === glassSide){
+        half(left, () => { c.fillStyle = 'rgba(190,225,255,.10)'; c.fill(); c.strokeStyle = 'rgba(220,240,255,.6)'; c.lineWidth = Math.max(.7, s * .012); c.stroke(); });
+        const bx = left ? x0 * .55 : x1 * .55, br = R * .62;
+        for (let k = 0; k < 26; k++){ c.fillStyle = `rgba(230,255,120,${.25 + rnd() * .4})`; c.fillRect(bx + (rnd() - .5) * R * 1.8, (rnd() - .5) * R * 1.4, 1, 1); }
+        const bg = c.createRadialGradient(bx - br * .3, -br * .35, br * .1, bx, 0, br);
+        bg.addColorStop(0, '#fff7a0'); bg.addColorStop(.6, '#e8de1e'); bg.addColorStop(1, '#8a8a08');
+        c.fillStyle = bg; c.beginPath(); c.arc(bx, 0, br, 0, 7); c.fill();
+        c.strokeStyle = '#1a1a08'; c.lineWidth = Math.max(.6, s * .008); const e = br * .32;
+        if (rnd() < .5){ [-1, 1].forEach(sg => { c.beginPath(); c.moveTo(bx + sg * e - e * .3, -e * .9); c.lineTo(bx + sg * e + e * .3, -e * .3); c.moveTo(bx + sg * e + e * .3, -e * .9); c.lineTo(bx + sg * e - e * .3, -e * .3); c.stroke(); });
+          c.beginPath(); c.arc(bx, e * .1, e * 1.2, .3, Math.PI - .3); c.stroke(); }
+        else { [-1, 1].forEach(sg => { c.beginPath(); c.arc(bx + sg * e, -e * .6, e * .28, 0, 7); c.stroke(); });
+          c.beginPath(); c.arc(bx, e * 1.6, e * 1.1, Math.PI + .5, -.5); c.stroke(); }
+      } else {
+        const col = pickOf(rnd, COLS), g = c.createLinearGradient(0, -R, 0, R);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.18, col); g.addColorStop(.75, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
+        half(left, () => { c.fillStyle = g; c.fill(); c.globalAlpha = .35; c.fillStyle = '#000'; c.fill(); c.globalAlpha = 1; c.fillStyle = g; c.globalAlpha = .8; c.fill(); c.globalAlpha = 1; });
+      }
+    });
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(.6, s * .01); c.beginPath(); c.moveTo(0, -R); c.lineTo(0, R); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(0, -R * .55, L * .36, R * .14, 0, 0, 7); c.fill();
+  },
+  mushroom(c, s, rnd){
+    const glow = rnd() < .35, cap = glow ? pickOf(rnd, ['#7ee6ff', '#c69bff', '#9dffcf']) : pickOf(rnd, ['#d9303b', '#e9e1cf', '#b4552f', '#d9303b']);
+    const sg = c.createLinearGradient(-s * .12, 0, s * .12, 0); sg.addColorStop(0, '#bfae8e'); sg.addColorStop(.45, '#f6eedc'); sg.addColorStop(1, '#a8977a');
+    c.fillStyle = sg; c.beginPath(); c.moveTo(-s * .1, 0); c.quadraticCurveTo(-s * .14, s * .3, -s * .12, s * .42); c.lineTo(s * .12, s * .42); c.quadraticCurveTo(s * .14, s * .3, s * .1, 0); c.fill();
+    if (glow){ c.shadowColor = cap; c.shadowBlur = s * .35; }
+    const g = c.createRadialGradient(-s * .15, -s * .3, s * .04, 0, -s * .05, s * .55);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.25, cap); g.addColorStop(1, glow ? '#0c2a40' : 'rgba(30,8,8,1)');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, s * .02, s * .5, s * .48, 0, Math.PI, 0); c.quadraticCurveTo(0, s * .12, -s * .5, s * .02); c.fill();
+    c.shadowBlur = 0;
+    if (!glow && cap !== '#e9e1cf'){ c.fillStyle = 'rgba(255,250,240,.9)';
+      for (let i = 0; i < 6; i++){ const a = Math.PI + .3 + rnd() * (Math.PI - .6), d = s * (.18 + rnd() * .22); c.beginPath(); c.ellipse(Math.cos(a) * d, s * .02 + Math.sin(a) * d * .95, s * .045, s * .03, a, 0, 7); c.fill(); } }
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-s * .18, -s * .3, s * .12, s * .05, -.5, 0, 7); c.fill();
+  },
+  pill(c, s, rnd){
+    const col = pickOf(rnd, ['#f1f3f7', '#ffc2d6', '#bfe9ff', '#d7ffb8', '#ffe08a', '#f1f3f7']), w = s / 2, h = s * .21, th = s * .12;
+    c.fillStyle = '#5c6470'; c.beginPath(); c.ellipse(0, th, w, h, 0, 0, 7); c.fill();
+    c.fillRect(-w, 0, w * 2, th);
+    const g = c.createRadialGradient(-w * .3, -h * .4, 1, 0, 0, w); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, col); g.addColorStop(1, '#8b93a0');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, w, h, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = Math.max(.6, s * .015); c.beginPath(); c.moveTo(-w * .7, 0); c.lineTo(w * .7, 0); c.stroke();
+  },
+  rod(c, s, rnd){
+    const w = s * .2, h = s * .9, g = c.createLinearGradient(-w, -h / 2, w, h / 2);
+    ['#ff6fa8', '#ffe066', '#6fffd2', '#6fa8ff', '#d06fff'].forEach((col, i) => g.addColorStop(i / 4, col));
+    c.fillStyle = 'rgba(200,230,255,.08)'; c.fillRect(-w / 2, -h / 2, w, h);
+    c.strokeStyle = 'rgba(230,245,255,.65)'; c.lineWidth = Math.max(.6, s * .012); c.strokeRect(-w / 2, -h / 2, w, h);
+    c.globalAlpha = .55; c.fillStyle = g; c.fillRect(-w / 2 + w * .62, -h / 2 + 2, w * .14, h - 4); c.globalAlpha = 1;
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-w / 2 + w * .15, -h / 2 + 3, w * .1, h - 6);
+  }
+};
+const KINDS = ['eye', 'capsule', 'mushroom', 'pill', 'eye', 'capsule'];
+const SIZE = { eye: 1, capsule: 1.45, mushroom: 1.1, pill: .85, rod: 1.15 };
+function drawThing(c, kind, s, rot, seed){ c.save(); c.rotate(rot); DRAW[kind](c, s, rand(seed)); c.restore(); }
+function barcode(n){
+  const r = rand(n * 31 + 5); let x = 0, bars = '';
+  while (x < 116){ const w = 1 + Math.floor(r() * 3); if (r() < .6) bars += `<rect x="${x}" y="0" width="${w}" height="26"/>`; x += w + (r() < .5 ? 1 : 2); }
+  return `<svg viewBox="0 0 120 26" aria-hidden="true" fill="#111">${bars}</svg>`;
+}
+
+let memos = [], marks = new Set(), view = 'all', curTag = null, pileTop = 400;
+const opened = new Map();   // memo id -> its pinned label
 const allTags = () => { const n = new Map(); memos.forEach(m => (m.tags || []).forEach(t => n.set(t, (n.get(t) || 0) + 1)));
   return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 const cleanTag = t => t.replace(/^#+/, '').replace(/[,\s]+/g, ' ').trim().slice(0, 24);
@@ -216,13 +314,29 @@ async function loadMarks(){
 }
 
 /* ---------- sky + objects ---------- */
+const DPR = Math.min(2, devicePixelRatio || 1);
 function sky(){
-  const cv = $('#sky'), r = cv.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
-  const c = cv.getContext('2d'), rnd = rand(7);
-  for (let i = 0; i < r.width * r.height / 2600; i++){
-    c.fillStyle = ['#2a2f66','#4b5190','#8E97F2'][Math.floor(rnd() * 3)];
-    const z = rnd() < .85 ? 1 : 2; c.fillRect(Math.round(rnd() * r.width), Math.round(rnd() * r.height), z, z);
-  }
+  const cv = $('#sky'), r = cv.getBoundingClientRect(), W = r.width, H = r.height;
+  cv.width = W * DPR; cv.height = H * DPR; const c = cv.getContext('2d'); c.scale(DPR, DPR);
+  const rnd = rand(7);
+  const hz = c.createRadialGradient(W * .5, H * .78, 10, W * .5, H * .78, Math.max(W, H) * .7);
+  hz.addColorStop(0, 'rgba(120,200,215,.16)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = hz; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < W * H / 9000; i++){ c.fillStyle = `rgba(190,230,240,${.05 + rnd() * .2})`; c.fillRect(rnd() * W, rnd() * H * .8, 1, 1); }
+  // smeared, rippling ghost eyes far behind (drawn sharp, the canvas itself is blurred)
+  const g = $('#ghost'); g.width = W; g.height = H; const gc = g.getContext('2d');
+  const one = document.createElement('canvas'), es = Math.min(W, H) * .3; one.width = one.height = Math.ceil(es * 1.1);
+  const oc = one.getContext('2d'); oc.translate(one.width / 2, one.height / 2); DRAW.eye(oc, es, rand(3));
+  [[.64, .22, 1, 0], [.62, .42, 1.05, 1]].forEach(([fx, fy, sc, wavy]) => {
+    const w = one.width * 1.7 * sc, h = one.height * sc, x0 = W * fx - w / 2, y0 = H * fy - h / 2;
+    for (let y = 0; y < one.height; y += 2){
+      const k = y / one.height, dx = Math.sin(y * .09 + fx * 9) * (wavy ? 26 * k : 6) - k * (wavy ? 30 : 0);
+      gc.globalAlpha = wavy ? .55 - k * .35 : .6;
+      gc.drawImage(one, 0, y, one.width, 2, x0 + dx, y0 + y * sc, w, 2 * sc + .5);
+    }
+  });
+  gc.globalAlpha = .18; gc.fillStyle = '#cfe8ee';
+  for (let i = 0; i < 26; i++){ const y = rnd() * H * .7; gc.fillRect(rnd() * W * .3, y, W * (.3 + rnd() * .5), 1 + rnd() * 2); }
+  gc.globalAlpha = 1;
 }
 function render(){
   const admin = U.me && U.me.is_admin, field = $('#field');
@@ -238,23 +352,11 @@ function render(){
   $('#tagrow').innerHTML = tagsNow.map(([t, n]) => `<button type="button" data-tag="${esc(t)}" aria-pressed="${t === curTag}">#${esc(t)}<small>${n}</small></button>`).join('');
   $$('#tagrow [data-tag]').forEach(b => b.onclick = () => { curTag = curTag === b.dataset.tag ? null : b.dataset.tag; render(); });
   $('#state').textContent = memos.length ? '' : '아직 메모가 없어요.';
-  field.style.setProperty('--h', `max(70vh, ${Math.ceil(memos.length / 6) * 160}px)`);
+  field.style.setProperty('--h', `max(86vh, ${560 + Math.ceil(memos.length / 10) * 90}px)`);
   field.classList.toggle('only-marked', view === 'marked');
   field.classList.toggle('only-tag', view === 'tag' && !!curTag);
   $$('.obj').forEach(o => o.remove());
-  memos.forEach(m => {
-    const rnd = rand(m.id * 9973 + 17);
-    const kind = m.body.length > 120 ? 4 : Math.floor(rnd() * 4);
-    const b = document.createElement('button');
-    b.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '');
-    b.style.setProperty('--x', (6 + rnd() * 88).toFixed(2) + '%');
-    b.style.setProperty('--y', (8 + rnd() * 84).toFixed(2) + '%');
-    b.setAttribute('aria-label', '메모 ' + day(m.created_at));
-    const cv = document.createElement('canvas'); paint(cv, SPR[kind]);
-    cv.style.width = (cv.width * (kind === 3 ? 5 : 4)) + 'px';
-    b.appendChild(cv); b.onclick = () => openMemo(m.id);
-    field.appendChild(b);
-  });
+  pile();
   sky();
   const byTag = view === 'tag' && curTag;
   const saved = (byTag ? memos.filter(m => (m.tags || []).includes(curTag)) : memos.filter(m => marks.has(m.id))).slice().reverse();
@@ -265,38 +367,121 @@ function render(){
     : '<li class="hint">아직 북마크한 메모가 없어요.</li>';
   $$('[data-open]').forEach(x => x.onclick = () => openMemo(+x.dataset.open));
 }
-addEventListener('resize', () => memos.length && sky());
+function pile(){
+  const field = $('#field'), cv = $('#pileCv'), W = field.clientWidth, H = field.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR; const c = cv.getContext('2d'); c.scale(DPR, DPR);
+  const u = Math.max(34, Math.min(62, W / 17)), rnd = rand(4242), floor = H - 14;
+  const bins = new Array(Math.ceil(W / 6) + 1).fill(0), cap = H * .3;
+  const things = [];
+  const decoys = Math.max(30, Math.round(W / 22)) ;
+  for (let i = 0; i < decoys; i++) things.push({ kind: rnd() < .12 ? 'rod' : pickOf(rnd, KINDS), seed: 1000 + i });
+  memos.forEach(m => { const r = rand(m.id * 9973 + 17); things.push({ kind: pickOf(r, KINDS), seed: m.id * 131 + 7, memo: m }); });
+  // memos go on last, so they lie on top of the heap
+  const order = things.filter(t => !t.memo).concat(things.filter(t => t.memo));
+  // floor shadow
+  const fg = c.createLinearGradient(0, floor - 40, 0, H); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = fg; c.fillRect(0, floor - 40, W, H);
+  order.forEach((t, i) => {
+    const r = rand(t.seed * 7 + 3), s = u * SIZE[t.kind] * (.85 + r() * .3) * (t.memo ? 1.12 : 1);
+    const gx = (r() + r() + r() - 1.5) / 1.5, x = Math.max(s * .6, Math.min(W - s * .6, W / 2 + gx * W * .62));
+    const a = Math.max(0, Math.floor((x - s * .4) / 6)), b = Math.min(bins.length - 1, Math.ceil((x + s * .4) / 6));
+    let top = 0; for (let k = a; k <= b; k++) top = Math.max(top, bins[k]);
+    top = Math.min(top, cap);
+    const y = floor - top - s * .28, rot = t.kind === 'mushroom' ? (r() - .5) * .9 : (r() - .5) * Math.PI * 1.2;
+    for (let k = a; k <= b; k++) bins[k] = Math.max(bins[k], top + s * .3 * (1 - Math.abs(k * 6 - x) / (s * .9)));
+    if (!t.memo){
+      c.save(); c.translate(x, y); c.globalAlpha = .55 + Math.min(.4, i / order.length * .5);
+      c.filter = i < order.length * .35 ? 'brightness(.55) blur(.6px)' : 'brightness(.8)';
+      drawThing(c, t.kind, s, rot, t.seed); c.restore(); c.filter = 'none';
+    } else {
+      const m = t.memo, box = Math.ceil(s * 1.5), b2 = document.createElement('button');
+      b2.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
+      b2.style.setProperty('--x', x + 'px'); b2.style.setProperty('--y', y + 'px'); b2.style.setProperty('--s', box + 'px');
+      b2.dataset.id = m.id; b2.setAttribute('aria-label', '메모 ' + day(m.created_at));
+      const oc = document.createElement('canvas'); oc.width = oc.height = Math.ceil(box * DPR);
+      const cx = oc.getContext('2d'); cx.scale(DPR, DPR); cx.translate(box / 2, box / 2); drawThing(cx, t.kind, s, rot, t.seed);
+      b2.appendChild(oc); b2.onclick = () => openMemo(m.id);
+      field.insertBefore(b2, $('#cards'));
+    }
+  });
+  pileTop = floor - Math.max(...bins);
+}
+// a canvas can be wiped while the page sits in the background: draw again when it comes back
+let lastVis = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden || !memos.length || Date.now() - lastVis < 1000) return; lastVis = Date.now(); const c = $('#pileCv').getContext('2d'); if (c.isContextLost && c.isContextLost()) render(); else { const d = c.getImageData(0, c.canvas.height - 2, 1, 1).data; if (!d[3]) render(); } });
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (memos.length){ render(); $$('.sleeve').forEach(place); } }, 150); });
 
-/* ---------- popup ---------- */
-function openMemo(id){
-  const m = memos.find(x => x.id === id); if (!m) return; openId = id;
-  $('#pDate').textContent = day(m.created_at);
-  $('#pBody').textContent = m.body;
+/* ---------- a memo unfolds out of the thing you clicked and stays pinned on the background ---------- */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(el){
+  const field = $('#field'), W = field.clientWidth, r = rand(+el.dataset.id * 577 + 11), w = el.offsetWidth, h = el.offsetHeight;
+  const maxY = Math.max(16, Math.min(pileTop - h * .55, field.clientHeight - h - 16));
+  let best = null;
+  for (let k = 0; k < 14 && !best; k++){
+    const x = 12 + r() * Math.max(0, W - w - 24), y = 16 + r() * Math.max(0, maxY - 16);
+    const hit = [...opened.values()].some(o => o !== el && o.isConnected && Math.abs(o.offsetLeft - x) < w * .8 && Math.abs(o.offsetTop - y) < Math.min(h, o.offsetHeight) * .7);
+    if (!hit || k === 13) best = [x, y];
+  }
+  el.style.left = best[0] + 'px'; el.style.top = best[1] + 'px';
+}
+function labelHTML(m){
   const me = U.me;
-  if (me && me.is_admin){            // edit this memo's tags right here; saved as you change them
-    $('#pTags').innerHTML = '<div class="tagin"></div>';
-    tagInput($('#pTags .tagin'), m.tags || [], async tags => {
+  return `<div class="label"><div class="lh"><span>MEMO #${String(m.id).padStart(3, '0')}</span><button class="x" aria-label="접기">×</button></div>
+    <div class="sub"><span>${day(m.created_at)}</span><span>HANDLE WITH CARE</span></div>
+    <p>${esc(m.body)}</p><div class="ptags"></div>
+    <div class="lf"><div class="bc">${barcode(m.id)}<span>${String(820000000000 + m.id * 7919).slice(0, 12)}</span></div>
+      <span class="acts">${me ? `<button class="mark" aria-pressed="${marks.has(m.id)}">${marks.has(m.id) ? '★' : '☆'}</button>` : `<a href="./?login&back=memo.html" aria-label="로그인하고 북마크">☆</a>`}${me && me.is_admin ? `<button class="del">삭제</button>` : ''}</span></div></div>`;
+}
+function fillLabel(el, m){
+  el.innerHTML = labelHTML(m);
+  const tg = el.querySelector('.ptags'), me = U.me;
+  if (me && me.is_admin){
+    tg.innerHTML = '<div class="tagin"></div>';
+    tagInput(tg.querySelector('.tagin'), m.tags || [], async tags => {
       const prev = m.tags; m.tags = [...tags];
       const { error } = await sb.from('memo').update({ tags: m.tags }).eq('id', m.id);
       if (error){ m.tags = prev; toast('태그를 저장하지 못했어요.'); }
       render();
     });
   } else {
-    $('#pTags').innerHTML = (m.tags || []).map(t => `<button type="button" class="chip" data-go="${esc(t)}">#${esc(t)}</button>`).join('');
-    $$('#pTags [data-go]').forEach(b => b.onclick = () => { view = 'tag'; curTag = b.dataset.go; closeMemo(); render(); $('#bar').scrollIntoView({ behavior: 'smooth' }); });
+    tg.innerHTML = (m.tags || []).map(t => `<button type="button" class="chip" data-go="${esc(t)}">#${esc(t)}</button>`).join('');
+    tg.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = 'tag'; curTag = b.dataset.go; render(); $('#bar').scrollIntoView({ behavior: 'smooth' }); });
   }
-  $('#pActs').innerHTML =
-    (me ? `<button class="mark" id="pMark" aria-pressed="${marks.has(id)}">${marks.has(id) ? '★ 북마크됨' : '☆ 북마크'}</button>`
-        : `<a href="./?login&back=memo.html" aria-label="로그인하고 북마크" style="font-size:15px">☆</a>`) +
-    (me && me.is_admin ? `<button id="pDel">삭제</button>` : '');
-  const mk = $('#pMark'); if (mk) mk.onclick = () => toggleMark(id);
-  const dl = $('#pDel'); if (dl) dl.onclick = () => delMemo(id);
-  $('#pop').hidden = false; $('#pClose').focus();
+  el.querySelector('.x').onclick = () => closeMemo(m.id);
+  const mk = el.querySelector('.mark'); if (mk) mk.onclick = () => toggleMark(m.id);
+  const dl = el.querySelector('.del'); if (dl) dl.onclick = () => delMemo(m.id);
 }
-function closeMemo(){ $('#pop').hidden = true; openId = null; }
-$('#pClose').onclick = closeMemo;
-$('#pop').addEventListener('click', e => { if (e.target.id === 'pop') closeMemo(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pop').hidden) closeMemo(); });
+function objOf(id){ return $(`.obj[data-id="${id}"]`); }
+function openMemo(id){
+  const m = memos.find(x => x.id === id); if (!m) return;
+  let el = opened.get(id);
+  if (el){ $('#cards').appendChild(el); el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }); el.querySelector('.x').focus({ preventScroll: true }); return; }
+  el = document.createElement('section'); el.className = 'sleeve'; el.dataset.id = id; el.setAttribute('aria-label', '메모');
+  fillLabel(el, m); $('#cards').appendChild(el); opened.set(id, el); place(el);
+  const o = objOf(id); if (o) o.classList.add('open');
+  if (!still && o){
+    const a = o.getBoundingClientRect(), b = el.getBoundingClientRect();
+    const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+    el.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(.06) rotate(-14deg)`, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+      { transform: `translate(${dx * .3}px,${dy * .3}px) scale(.7) rotate(3deg)`, opacity: 1, clipPath: 'inset(0 0 55% 0)', offset: .55 },
+      { transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0)' }
+    ], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  el.querySelector('.x').focus({ preventScroll: true });
+}
+function closeMemo(id){
+  const el = opened.get(id); if (!el) return; opened.delete(id);
+  const o = objOf(id); if (o) o.classList.remove('open');
+  if (still || !o){ el.remove(); return; }
+  const a = o.getBoundingClientRect(), b = el.getBoundingClientRect();
+  const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+  el.animate([{ transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0)' },
+    { transform: `translate(${dx}px,${dy}px) scale(.06) rotate(10deg)`, opacity: 0, clipPath: 'inset(0 0 100% 0)' }],
+    { duration: 450, easing: 'cubic-bezier(.6,0,.8,.4)' }).onfinish = () => el.remove();
+  o.focus({ preventScroll: true });
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && opened.size && $('#needLogin').hidden){ const last = [...$('#cards').children].pop(); if (last) closeMemo(+last.dataset.id); } });
 
 async function toggleMark(id){
   const on = marks.has(id);
@@ -305,13 +490,13 @@ async function toggleMark(id){
     : await sb.from('memo_bookmarks').insert({ memo_id: id });
   if (error){ toast('북마크하지 못했어요.'); return; }
   on ? marks.delete(id) : marks.add(id);
-  render(); openMemo(id);
+  render(); const el = opened.get(id), m = memos.find(x => x.id === id); if (el && m) fillLabel(el, m);
 }
 async function delMemo(id){
   if (!confirm('이 메모를 삭제할까요?')) return;
   const { error } = await sb.from('memo').delete().eq('id', id);
   if (error){ toast('삭제하지 못했어요.'); return; }
-  closeMemo(); load();
+  const el = opened.get(id); if (el){ opened.delete(id); el.remove(); } load();
 }
 
 /* ---------- toolbar + admin form ---------- */

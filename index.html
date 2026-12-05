@@ -300,7 +300,8 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 .gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
 .gb-entry footer{display:flex;gap:14px;align-items:center;justify-content:flex-end}
-.gb-entry .sealed{color:var(--ink-soft);font-size:13px;font-family:var(--font-ui)}
+.gb-entry .sealed{user-select:none}
+.gb-entry .cens{background:#000;color:transparent;box-shadow:inset 0 0 0 1px #2a2f66;border-radius:1px;letter-spacing:-.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .gb-entry .lock{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:var(--ink-soft);margin-left:8px}
 .gb-entry .reply{margin:4px 0 0 14px;padding-left:12px;border-left:1px solid #2a2f66;display:grid;gap:2px}
 .gb-entry .reply b{font-family:var(--font-pixel);font-weight:400;font-size:10px;letter-spacing:.08em;color:var(--ink-soft)}
@@ -760,6 +761,13 @@ let GB = [], DIARY_ROWS = [], me = null, current = null, gbReplying = null;
 let gbState = 'loading', diaryState = 'loading';
 const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); store.set('cid', v); return v; })();
 let liked = new Set(store.get('liked', []));
+// a sealed message shows as black bars, as long as the words it hides
+function censor(n, seed){
+  n = Math.max(4, n || 12); let x = (seed * 9301 + 49297) % 233280, out = [], left = n;
+  const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  while (left > 0){ const w = Math.min(left, 2 + Math.floor(rnd() * 5)); out.push(`<span class="cens">${'█'.repeat(w)}</span>`); left -= w + 1; }
+  return out.join(' ');
+}
 const fmt = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`; };
 const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
 async function loadGB(){
@@ -865,8 +873,8 @@ const views = {
       ${gbState === 'loading' ? '<p class="hint">불러오는 중…</p>' : gbState === 'error' ? '<p class="err">방명록을 불러오지 못했어요.</p>' : ''}
       <div class="gb">${GB.map(e=>{ const admin = !!(me && me.is_admin), open = e.message != null;
         return `<article class="gb-entry"><header><span>✦ ${esc(e.name)}${e.secret ? '<span class="lock">🔒 SECRET</span>' : ''}</span><span>${fmt(e.created_at)}</span></header>
-        ${open ? `<p>${esc(e.message)}</p>` : '<p class="sealed">비밀 방명록이에요.</p>'}
-        ${e.replied_at && gbReplying !== e.id ? `<div class="reply"><b>↳ REPLY · ${fmt(e.replied_at)}</b>${e.reply ? `<p>${esc(e.reply)}</p>` : ''}</div>` : ''}
+        ${open ? `<p>${esc(e.message)}</p>` : `<p class="sealed" aria-label="비밀">${censor(e.msg_len, e.id)}</p>`}
+        ${e.replied_at && gbReplying !== e.id ? `<div class="reply"><b>↳ REPLY · ${fmt(e.replied_at)}</b>${e.reply ? `<p>${esc(e.reply)}</p>` : e.reply_len ? `<p class="sealed" aria-label="비밀">${censor(e.reply_len, e.id * 7 + 3)}</p>` : ''}</div>` : ''}
         ${admin && gbReplying === e.id ? `<form class="rform" data-rform="${e.id}"><textarea maxlength="500" placeholder="답글" aria-label="답글">${esc(e.reply || '')}</textarea>
           <div><button type="button" class="del" data-rcancel>취소</button>${e.reply ? '<button type="button" class="del" data-rclear>답글 지우기</button>' : ''}<button class="del">저장</button></div></form>` : ''}
         <footer>${admin && gbReplying !== e.id ? `<button class="del" data-reply="${e.id}">${e.reply ? '답글 고치기' : '답글'}</button>` : ''}${e.mine || admin ? `<button class="del" data-secret="${e.id}">${e.secret ? '공개로 바꾸기' : '비밀로 바꾸기'}</button>` : ''}${admin ? `<button class="del" data-del-gb="${e.id}">삭제</button>` : ''}<button class="like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></footer></article>`; }).join('')}</div>`,
