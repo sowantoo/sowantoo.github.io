@@ -12,17 +12,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
-:root{--exit:#e7e7ec}
-html,body{height:100%;overflow:hidden;background:#000}
-/* the whole town lives inside one grey message bubble */
-.bubble{position:fixed;inset:max(28px,env(safe-area-inset-top,0px)) 28px 52px;background:#e7e7ec;border-radius:34px;overflow:hidden}
-.tail{position:fixed;left:14px;bottom:32px;width:46px;height:40px;background:#e7e7ec;border-bottom-right-radius:40px 34px;clip-path:polygon(0 100%,100% 0,100% 100%)}
-.tail::after{content:"";position:absolute;left:-14px;bottom:0;width:28px;height:28px;background:#000;border-bottom-right-radius:22px}
-.town{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:root{--exit:#18181c}
+html,body{height:100%;overflow:hidden;background:#e7e7ec}
+/* the whole screen is the town */
+.town{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .town.held{cursor:grabbing}
-.strip{position:absolute;left:0;top:0;width:2700px;height:670px;transform-origin:0 0}
-.strip svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.count{position:absolute;left:36px;top:22px;font:12px var(--font-pixel);color:#8b8b95;letter-spacing:1px;pointer-events:none;z-index:3}
+.strip{position:absolute;left:0;top:0;width:0;height:670px;transform-origin:0 0}
+.tile{position:absolute;top:0;width:2700px;height:670px}
+.tile svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.count{position:fixed;left:max(48px,calc(env(safe-area-inset-left,0px) + 40px));top:20px;font:12px var(--font-pixel);color:#8b8b95;letter-spacing:1px;pointer-events:none;z-index:3}
 /* every emoji in the town is somewhere you can leave a word */
 .e{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .e .n{position:absolute;right:-10px;top:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font:10px/18px var(--font-pixel);text-align:center}
@@ -53,11 +51,8 @@ html,body{height:100%;overflow:hidden;background:#000}
 </style>
 </head>
 <body>
-<div class="bubble">
-  <div class="count" id="count"></div>
-  <div class="town" id="town"><div class="strip" id="strip"><svg class="lines" id="lines" aria-hidden="true"></svg></div></div>
-</div>
-<div class="tail" aria-hidden="true"></div>
+<div class="town" id="town"><div class="strip" id="strip"></div></div>
+<div class="count" id="count"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shared.js?v=3"></script>
@@ -85,26 +80,33 @@ const THINGS = [
   ['cow', 150, 460, '🐄', 40], ['sign', 620, 480, '🚸', 32], ['cat', 1660, 470, '🐈', 32], ['duck', 2420, 450, '🦆', 30], ['tulip', 940, 460, '🌷', 26], ['daisy', 1000, 510, '🌼', 26], ['cactus', 1880, 510, '🌵', 34],
   ['dog', 760, 580, '🐕', 32], ['bench', 1100, 590, '🪑', 30], ['fountain', 1520, 580, '⛲', 38], ['snail', 2000, 610, '🐌', 26], ['mushroom', 2560, 570, '🍄', 30]
 ];
-const strip = $('#strip'), town = $('#town');
+const W = 2700, H = 670, strip = $('#strip'), town = $('#town');
 let L = '';
 const line = THINGS.filter(t => t[2] === B).map(t => t[1]);
 for (let i = 0; i < line.length - 1; i++){ const a = line[i] + 26, b = line[i + 1] - 26; if (b > a) L += `<line x1="${a}" y1="${HZ}" x2="${b}" y2="${HZ}"/>`; }
-L += `<line x1="0" y1="${ROAD1}" x2="2700" y2="${ROAD1}"/><line x1="0" y1="${ROAD2}" x2="2700" y2="${ROAD2}"/>`;
+// the building line runs on into the next copy of the town
+L += `<line x1="${line[line.length - 1] + 26}" y1="${HZ}" x2="${W + line[0] - 26}" y2="${HZ}"/>`;
+L += `<line x1="0" y1="${ROAD1}" x2="${W}" y2="${ROAD1}"/><line x1="0" y1="${ROAD2}" x2="${W}" y2="${ROAD2}"/>`;
 [[360, 530], [1310, 1390], [2050, 2210]].forEach(([a, b]) => { const m = (a + b) / 2;
   L += `<line x1="${a+40}" y1="${HZ+20}" x2="${a+28}" y2="${ROAD1-4}" stroke-dasharray="14 10"/><line x1="${b-40}" y1="${HZ+20}" x2="${b-28}" y2="${ROAD1-4}" stroke-dasharray="14 10"/><line x1="${m}" y1="${HZ+20}" x2="${m}" y2="${ROAD1-4}" stroke-dasharray="12 12"/>`;
   L += `<line x1="${a+10}" y1="${ROAD2+18}" x2="${a-110}" y2="${BOTTOM}" stroke-dasharray="26 18"/><line x1="${b-10}" y1="${ROAD2+18}" x2="${b+110}" y2="${BOTTOM}" stroke-dasharray="26 18"/><line x1="${m}" y1="${ROAD2+18}" x2="${m}" y2="${BOTTOM}" stroke-dasharray="22 30"/>`; });
-$('#lines').innerHTML = `<g stroke="#111" stroke-width="2.4" stroke-linecap="round" fill="none">${L}</g>`;
-const EL = {};
-THINGS.forEach(([id, x, y, ch, size]) => { const d = document.createElement('div'); d.className = 'e'; d.dataset.place = id; d.setAttribute('role', 'button'); d.setAttribute('aria-label', ch);
-  d.style.cssText = `left:${x}px;top:${y}px;font-size:${size}px`; d.textContent = ch; strip.appendChild(d); EL[id] = d; });
+const TILE_HTML = `<svg class="lines" aria-hidden="true"><g stroke="#111" stroke-width="2.4" stroke-linecap="round" fill="none">${L}</g></svg>` +
+  THINGS.map(([id, x, y, ch, size]) => `<div class="e" data-place="${id}" role="button" aria-label="${ch}" style="left:${x}px;top:${y}px;font-size:${size}px">${ch}</div>`).join('');
+const tiles = new Map();
+function tile(i){
+  let t = tiles.get(i); if (t) return t;
+  t = document.createElement('div'); t.className = 'tile'; t.dataset.i = i; t.style.left = i * W + 'px'; t.innerHTML = TILE_HTML;
+  strip.appendChild(t); tiles.set(i, t); badges(t); return t;
+}
 
 /* ---------- words left in the town ---------- */
 let ROWS = [];
 const at = id => ROWS.filter(r => (r.place || 'post') === id);
 const md = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}`; };
-function badges(){
-  THINGS.forEach(([id]) => { const n = at(id).length, d = EL[id]; let b = d.querySelector('.n');
-    if (!n){ b && b.remove(); return; } if (!b){ b = document.createElement('span'); b.className = 'n'; d.appendChild(b); } b.textContent = n; });
+function badges(root){
+  (root ? [root] : [...tiles.values()]).forEach(t => t.querySelectorAll('.e').forEach(d => { const n = at(d.dataset.place).length; let b = d.querySelector('.n');
+    if (!n){ b && b.remove(); return; } if (!b){ b = document.createElement('span'); b.className = 'n'; d.appendChild(b); } b.textContent = n; }));
+  if (root) return;
   $('#count').textContent = ROWS.length ? `GUESTBOOK TOWN · ${ROWS.length}` : 'GUESTBOOK TOWN';
 }
 function items(id){
@@ -113,12 +115,12 @@ function items(id){
     return `<li class="${r.secret ? 'sec' : ''} ${open ? '' : 'shut'}"><small><b>${esc(r.name)}</b>${md(r.created_at)}</small><span>${open ? esc(r.message) : '비밀 편지예요 '.repeat(Math.max(1, Math.min(4, Math.round((r.msg_len || 10) / 10))))}</span></li>`; }).join('')}</ul>`
     : '<p class="first">아직 아무도 안 남겼어요</p>';
 }
-function openSay(id){
-  const d = EL[id]; if (!d || strip.querySelector(`.say[data-place="${id}"]`)) return;
+function openSay(d){
+  const id = d.dataset.place, home = d.parentElement;
   const t = document.createElement('div'); t.className = 'say'; t.dataset.place = id;
   t.style.left = d.style.left; t.style.top = (parseFloat(d.style.top) - parseFloat(d.style.fontSize) / 2) + 'px';
   t.innerHTML = `<div class="its">${items(id)}</div><form><input type="text" class="nm" maxlength="24" placeholder="이름" aria-label="이름" value="${esc(U.me ? U.me.nickname : getName())}"><input type="text" class="tx" maxlength="300" placeholder="여기에 한마디" aria-label="남길 말"><label class="lk" title="비밀"><input type="checkbox">🔒</label><button aria-label="남기기">↑</button></form>`;
-  strip.appendChild(t); d.classList.add('open');
+  home.appendChild(t); d.classList.add('open');
   // too near the top: the bubble hangs below instead
   if (t.offsetTop - t.offsetHeight - 14 < 8){ t.classList.add('down'); t.style.top = (parseFloat(d.style.top) + parseFloat(d.style.fontSize) / 2) + 'px'; }
   const ul = t.querySelector('ul'); if (ul) ul.scrollTop = ul.scrollHeight;
@@ -131,10 +133,10 @@ function openSay(id){
     const { data, error } = await sb.rpc('sign_guestbook_at', { p_name: name, p_message: message, p_secret: secret, p_client: cid, p_place: id });
     btn.disabled = false;
     if (error || !data || !data[0]){ toast(error && /too many/.test(error.message) ? '조금 있다가 다시 남겨 주세요.' : '남기지 못했어요.'); return; }
-    ROWS.unshift(data[0]); tx.value = ''; t.querySelector('.its').innerHTML = items(id); const u = t.querySelector('ul'); if (u) u.scrollTop = u.scrollHeight; badges(); tx.focus(); };
+    ROWS.unshift(data[0]); tx.value = ''; $$(`.say[data-place="${id}"] .its`).forEach(x => x.innerHTML = items(id)); const u = t.querySelector('ul'); if (u) u.scrollTop = u.scrollHeight; badges(); tx.focus(); };
   setTimeout(() => tx.focus({ preventScroll: true }), 0);
 }
-function closeSay(id){ const t = strip.querySelector(`.say[data-place="${id}"]`); if (t) t.remove(); EL[id] && EL[id].classList.remove('open'); }
+function closeSay(d){ const t = d.parentElement.querySelector(`:scope > .say[data-place="${d.dataset.place}"]`); if (t) t.remove(); d.classList.remove('open'); }
 async function load(){
   if (!sb) return;
   const { data, error } = await sb.rpc('guestbook_feed', { p_client: cid });
@@ -146,18 +148,24 @@ U.onMe(() => load());
 
 /* ---------- the town moves only by dragging; a tap on an emoji opens or closes its bubble ---------- */
 let x0 = 0, k = 1, dn = null, moved = false;
-const fit = () => { k = Math.max(.62, Math.min(1.25, town.clientHeight / 670)); setX(x0); };
-const clamp = v => Math.max(Math.min(0, town.clientWidth - 2700 * k), Math.min(0, v));
-const setX = v => { x0 = clamp(v); strip.style.transform = `translateX(${x0}px) scale(${k})`; };
+function setX(v){
+  x0 = v; strip.style.transform = `translateX(${x0}px) scale(${k})`;
+  const a = Math.floor(-x0 / (W * k)) - 1, b = Math.floor((-x0 + innerWidth) / (W * k)) + 1;
+  for (let i = a; i <= b; i++) tile(i);
+  tiles.forEach((t, i) => { if (i < a - 1 || i > b + 1){ t.remove(); tiles.delete(i); } });
+}
+const fit = () => { k = Math.max(.62, Math.min(1.4, innerHeight / H)); setX(x0); };
 town.addEventListener('pointerdown', e => { if (e.target.closest('.say') || (e.pointerType === 'mouse' && e.button !== 0)) return; dn = { x: e.clientX, v: x0, id: e.pointerId }; moved = false; });
 addEventListener('pointermove', e => { if (!dn || e.pointerId !== dn.id) return; const dx = e.clientX - dn.x;
   if (!moved && Math.abs(dx) > 5){ moved = true; town.classList.add('held'); } if (moved) setX(dn.v + dx); });
 const end = () => { if (!dn) return; dn = null; town.classList.remove('held'); setTimeout(() => moved = false, 0); };
 addEventListener('pointerup', end); addEventListener('pointercancel', end);
 town.addEventListener('dragstart', e => e.preventDefault());
+// a trackpad's sideways swipe moves along too
+town.addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0; if (!d || e.target.closest('.say ul')) return; e.preventDefault(); setX(x0 - d); }, { passive: false });
 strip.addEventListener('click', e => { if (moved) return; const d = e.target.closest('.e'); if (!d) return;
-  const id = d.dataset.place; strip.querySelector(`.say[data-place="${id}"]`) ? closeSay(id) : openSay(id); });
-addEventListener('keydown', e => { if (e.key === 'Escape') $$('.say').forEach(t => closeSay(t.dataset.place)); });
+  d.parentElement.querySelector(`:scope > .say[data-place="${d.dataset.place}"]`) ? closeSay(d) : openSay(d); });
+addEventListener('keydown', e => { if (e.key === 'Escape') $$('.e.open').forEach(closeSay); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
 fit(); setX(0);
 </script>

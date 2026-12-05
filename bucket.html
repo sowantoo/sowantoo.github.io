@@ -23,8 +23,10 @@ body{touch-action:none;background:#2f6fc4}
 .zoom{position:fixed;z-index:70;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:2px;align-items:center}
 .zoom button{width:30px;height:30px;font-family:var(--font-text);font-size:18px;line-height:1;color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(20,50,110,.5)}
 .zoom button:hover{color:#fff}
-.keep{margin-left:10px;font-family:var(--font-text);font-size:11px;color:rgba(255,255,255,.85);text-decoration:none;text-shadow:0 1px 6px rgba(20,50,110,.6)}
-.keep:hover{color:#fff}
+.keep{position:fixed;z-index:70;left:0;top:0;font-family:var(--font-text);font-size:15px;color:#fff;text-decoration:none;white-space:nowrap;text-shadow:0 1px 8px rgba(20,50,110,.75);
+  opacity:0;pointer-events:none;transition:opacity .45s ease}
+.keep.on{opacity:1;pointer-events:auto}
+.keep:hover{text-decoration:underline}
 .newgoal{position:fixed;z-index:75;min-width:160px;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.8);color:#fff;font-family:var(--font-text);font-size:18px;padding:2px 0;outline:none;transform:translateY(-60%);text-shadow:0 1px 8px rgba(20,50,110,.6)}
 .minebtn{position:fixed;z-index:70;right:max(14px,env(safe-area-inset-right,0px));top:12px;font-size:18px;color:rgba(255,255,255,.8);padding:4px 6px;text-shadow:0 1px 6px rgba(20,50,110,.5)}
 .minebtn:hover,.minebtn[aria-expanded="true"]{color:#fff}
@@ -100,7 +102,8 @@ body{user-select:none;-webkit-user-select:none}
 <canvas id="sky" aria-label="별을 남길 수 있는 우주"></canvas>
 <div id="world"><div id="ink" aria-hidden="true"></div></div>
 <p class="state" id="state">불러오는 중…</p>
-<div class="zoom"><a class="keep" id="keep" href="./?login&amp;back=bucket.html" hidden>로그인하면 내가 남긴 별이 저장돼요</a></div>
+<div class="zoom"></div>
+<a class="keep" id="keep" href="./?login&amp;back=bucket.html" aria-hidden="true" tabindex="-1">로그인하면 내가 남긴 별이 저장돼요</a>
 <button type="button" class="minebtn" id="mineBtn" aria-label="목록" aria-expanded="false" hidden>✦</button>
 <section class="mine" id="mine" hidden>
     <form class="add" id="add">
@@ -141,7 +144,7 @@ function render(){
   document.body.classList.toggle('admin', a);
   $('#state').textContent = items.length ? '' : '아직 버킷리스트가 없어요.';
   $('#mineBtn').hidden = !a; if (!a) $('#mine').hidden = true;
-  $('#keep').hidden = !!U.me || !sb;
+  if (U.me) $('#keep').classList.remove('on');
   if (a){
     $('#list').innerHTML = items.map(it => { const n = [...it.title].length, w = it.ink.length;
       return `<li class="${it.done ? 'done' : ''}" data-id="${it.id}">
@@ -518,7 +521,9 @@ async function loadStars(){
   stars = (data || []).concat(stars.filter(t => t.mine && !t.saved)); ask();
 }
 let stroke = null;
+let lastAt = [0, 0];
 function dropStar(cx, cy){
+  lastAt = [cx, cy];
   const [x, y] = toW(cx, cy), last = stroke.pts[stroke.pts.length - 1], gap = 17 / V.z;
   const add = (x, y) => { const t = { x: +x.toFixed(1), y: +y.toFixed(1), mine: true }; stroke.pts.push(t); stars.push(t); };
   if (!last) add(x, y);
@@ -528,7 +533,17 @@ function dropStar(cx, cy){
   if (stroke.pts.length > 4000) stroke.pts.length = 4000;
   ask();
 }
+// not logged in: right beside the star I just left, a line says logging in would keep it, then fades
+let keepT = 0, keepAt = 0;
+function keepHint(){
+  const k = $('#keep'), now = Date.now(); if (now - keepAt < 6000) return; keepAt = now;
+  const [x, y] = lastAt, w = k.offsetWidth, right = x + 18 + w < innerWidth - 12;
+  k.style.left = (right ? x + 18 : Math.max(12, x - 18 - w)) + 'px'; k.style.top = Math.max(12, y - k.offsetHeight / 2) + 'px';
+  k.classList.add('on'); k.removeAttribute('aria-hidden'); k.tabIndex = 0;
+  clearTimeout(keepT); keepT = setTimeout(() => { k.classList.remove('on'); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; }, 2800);
+}
 async function keepStroke(pts){
+  if (pts.length && sb && !U.me) keepHint();
   if (!pts.length || !sb || !U.me) return;
   const { error } = await sb.from('bucket_stars').insert(pts.map(t => ({ x: t.x, y: t.y })));
   if (!error) pts.forEach(t => t.saved = true);
