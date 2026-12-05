@@ -1418,6 +1418,7 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     if (el && r.x != null && r.y != null) place(el, (r.sec && document.getElementById(r.sec)) || el.closest('.layer'), r.x, r.y);
     const te = texts.find(x => x._tkey === r.key);
     if (te) setText(te, r.text, r.color);
+    const jm = /^sea:jelly:(\d+)$/.exec(r.key); if (jm && window.__seaJelly && r.text != null) __seaJelly.set(+jm[1], r.text);
   }));
 
   const btn = document.createElement('button'); btn.className = 'editbtn'; btn.hidden = true;
@@ -1471,7 +1472,7 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
     panel.querySelector('[data-a=x]').onclick = cancel;
     panel.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); cancel(); } if (e.key === 'Enter' && e.target === inp && (!multi || e.metaKey || e.ctrlKey)) save(); });
     const save = async () => {
-      const t = (multi ? inp.value.replace(/\s+$/, '') : inp.value.trim()) || cur; el._tel.dataset.t = t; el._tel.style.color = pick || '';
+      const t = (multi ? inp.value.replace(/\s+$/, '') : inp.value.trim()) || (el._blankOk ? '' : cur); el._tel.dataset.t = t; el._tel.style.color = pick || '';
       closeT();
       if (!sb) return;
       const { error } = await sb.from('layout').upsert({ key: el._tkey, text: t, updated_at: new Date().toISOString() });
@@ -1481,6 +1482,14 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   }
   function rgbHex(c){ const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : ''; }
   texts.forEach(el => el.addEventListener('dblclick', e => { if (!editing) return; e.preventDefault(); e.stopPropagation(); openT(el); }));
+  // jellyfish in the sea: double-click one in EDIT to write what it says (leave it empty and it stays quiet)
+  document.addEventListener('dblclick', e => {
+    if (!editing || !window.__seaJelly) return; const i = __seaJelly.at(e.clientX, e.clientY); if (i == null) return;
+    e.preventDefault(); e.stopPropagation(); const x = e.clientX, y = e.clientY;
+    openT({ _tkey: `sea:jelly:${i}`, _blankOk: true, classList: { contains: () => false }, _tel: {
+      dataset: { get t(){ return __seaJelly.get(i); }, set t(v){ __seaJelly.set(i, v); } }, style: {},
+      getBoundingClientRect: () => ({ left: x - 20, right: x + 20, top: y - 30, bottom: y + 30, width: 40, height: 60 }) } });
+  }, true);   // before the poem, which lies over the sea in EDIT
   addEventListener('pointerdown', e => { if (panel && !panel.contains(e.target)) closeT(); }, true);
 
   /* ---- songs list ---- */
@@ -1923,6 +1932,6 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=20"></script>
+<script src="sea.js?v=21"></script>
 <script src="glow.js?v=3"></script>
 </body></html>

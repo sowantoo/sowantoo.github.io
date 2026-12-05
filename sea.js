@@ -193,6 +193,7 @@
     g.restore();
   }
   // x-ray jellyfish: glowing rim, see-through body, four loops inside, trailing threads
+  // what each jellyfish says when pressed ('' or null: it says nothing); the admin can rewrite them in EDIT
   const JELLY_SAYS = [
     '방명록으로 우주를 꾸밀 수 있어', '너만의 메모를 찾아봐', '일기는 비밀 일기로도 쓸 수 있어', null,
     '경고 표지판은 두 번 눌러 봐', null, '버킷리스트 하늘에 별을 남겨 줘', '상어는 건드리지 않는 게 좋아', null, '나는 그냥 떠다니는 중이야'];
@@ -325,9 +326,16 @@
     return best;
   }
   // only the jellyfish that have something to say answer a press
-  function hitJelly(p, t){
-    return jellies.find(j => JELLY_SAYS[j.i] && Math.abs(p.x - jellyX(j, t)) < j.r + 8 && p.y > j.y - j.r * .8 - 8 && p.y < j.y + j.r * 1.2) || null;
+  function hitJelly(p, t, any){
+    return jellies.find(j => (any || JELLY_SAYS[j.i]) && Math.abs(p.x - jellyX(j, t)) < j.r + 8 && p.y > j.y - j.r * .8 - 8 && p.y < j.y + j.r * 1.2) || null;
   }
+  // for EDIT on the main page: which jellyfish is under a point, and what it says
+  window.__seaJelly = {
+    at(cx, cy){ const r = abyss.getBoundingClientRect(); if (cy < r.top - TOP || cy > r.bottom) return null; const j = hitJelly(seaPt(cx, cy), performance.now(), true); return j ? j.i : null; },
+    get: i => JELLY_SAYS[i] || '',
+    set(i, v){ if (i >= 0 && i < JELLY_SAYS.length) JELLY_SAYS[i] = v || null; },
+    say(i){ const j = jellies.find(x => x.i === i); if (j && JELLY_SAYS[i]){ j.said = performance.now(); kick(); } }
+  };
   function hitShark(p){
     if (mode !== 'roam') return null;
     return sharks.find(s => !s.out && Math.hypot(p.x - s.x, p.y - s.y) < (W < 600 ? 80 : 135) * s.sz * .4 + 10) || null;
