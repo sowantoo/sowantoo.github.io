@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>welcome</title>
-<meta name="description" content="bucket list"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="BUCKET LIST · welcome"><meta property="og:description" content="bucket list"><meta property="og:url" content="https://sowantoo.github.io/bucket.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000">
+<meta name="description" content="bucket list"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="BUCKET LIST · welcome"><meta property="og:description" content="bucket list"><meta property="og:url" content="https://sowantoo.github.io/bucket.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#2f6fc4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,32 +12,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
-:root{--exit:#F2EBD3}
+:root{--exit:#ffffff}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{touch-action:none;background:#000}
+body{touch-action:none;background:#2f6fc4}
 /* the universe: one endless sky you can pan and zoom; the list is written into it */
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 #world{position:fixed;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:5;pointer-events:none}
 #ink{position:absolute;left:0;top:0;pointer-events:none}
 .state{position:fixed;left:50%;top:45%;transform:translateX(-50%);margin:0;font-family:var(--font-text);font-size:13px;color:var(--ink-soft);pointer-events:none}
 .zoom{position:fixed;z-index:70;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:2px;align-items:center}
-.zoom button{width:26px;height:26px;font-family:var(--font-pixel);font-size:14px;line-height:1;color:#4b5190}
-.zoom button:hover{color:var(--paper)}
-.keep{margin-left:10px;font-family:var(--font-text);font-size:11px;color:#4b5190;text-decoration:none}
-.keep:hover{color:var(--paper)}
-.newgoal{position:fixed;z-index:75;min-width:160px;background:transparent;border:0;border-bottom:1px dashed #8E97F2;color:var(--paper);font-family:var(--font-text);font-size:18px;padding:2px 0;outline:none;transform:translateY(-60%)}
-.minebtn{position:fixed;z-index:70;right:max(14px,env(safe-area-inset-right,0px));top:12px;font-family:var(--font-pixel);font-size:16px;color:#4b5190;padding:4px 6px}
-.minebtn:hover,.minebtn[aria-expanded="true"]{color:var(--paper)}
-.mine{position:fixed;z-index:72;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;background:rgba(0,0,8,.92);border-left:1px solid #1c2050;padding:52px 20px 80px}
-#ink span{position:absolute;left:0;top:0;font-family:var(--font-text);font-size:18px;line-height:1;white-space:pre;transform-origin:0 50%;color:var(--paper);pointer-events:auto;cursor:pointer;transition:color .25s}
-#ink span:hover,#ink span.hi{color:#fff;text-shadow:0 0 8px rgba(142,151,242,.9)}
-#ink span.done{color:#8d8d8d;text-decoration:line-through;text-decoration-color:#cfcfcf;text-decoration-thickness:1.5px}
+.zoom button{width:30px;height:30px;font-family:var(--font-text);font-size:18px;line-height:1;color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(20,50,110,.5)}
+.zoom button:hover{color:#fff}
+.keep{margin-left:10px;font-family:var(--font-text);font-size:11px;color:rgba(255,255,255,.85);text-decoration:none;text-shadow:0 1px 6px rgba(20,50,110,.6)}
+.keep:hover{color:#fff}
+.newgoal{position:fixed;z-index:75;min-width:160px;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.8);color:#fff;font-family:var(--font-text);font-size:18px;padding:2px 0;outline:none;transform:translateY(-60%);text-shadow:0 1px 8px rgba(20,50,110,.6)}
+.minebtn{position:fixed;z-index:70;right:max(14px,env(safe-area-inset-right,0px));top:12px;font-size:18px;color:rgba(255,255,255,.8);padding:4px 6px;text-shadow:0 1px 6px rgba(20,50,110,.5)}
+.minebtn:hover,.minebtn[aria-expanded="true"]{color:#fff}
+.mine{position:fixed;z-index:72;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;background:rgba(8,28,70,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-left:1px solid rgba(255,255,255,.25);padding:52px 20px 80px}
+#ink span{position:absolute;left:0;top:0;font-family:"Gowun Batang",serif;font-size:19px;line-height:1;white-space:pre;transform-origin:0 50%;color:#fff;text-shadow:0 1px 3px rgba(18,52,120,.55),0 0 14px rgba(18,52,120,.35);pointer-events:auto;cursor:pointer;transition:color .25s,text-shadow .25s}
+#ink span:hover,#ink span.hi{color:#fffbe6;text-shadow:0 0 6px #fff,0 0 16px rgba(255,246,200,.9)}
+#ink span.done{color:rgba(255,255,255,.62);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.8);text-decoration-thickness:1.5px}
 body.admin #ink span{cursor:grab}
 body.moving,body.moving *{cursor:grabbing!important}
 /* done items twinkle behind their letters */
-#ink i.tw{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;pointer-events:none;opacity:0;
-  box-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff;animation:tw 2.4s ease-in-out infinite}
-#ink i.tw.s{width:2px;height:2px;box-shadow:none;background:#d9d9d9}
+#ink i.tw{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#fff;pointer-events:none;opacity:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 3px #fff);animation:tw 2.4s ease-in-out infinite}
+#ink i.tw.s{left:-4px;top:-4px;width:8px;height:8px;background:#fff6d8}
 @keyframes tw{0%,100%{opacity:0;scale:.4}45%{opacity:.95;scale:1}60%{opacity:.6}}
 body{user-select:none;-webkit-user-select:none}
 .mine,.sheet{user-select:text;-webkit-user-select:text;touch-action:auto}
@@ -62,35 +61,39 @@ body{user-select:none;-webkit-user-select:none}
 .list .acts button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
 .list .acts .x:hover{color:#ff6b7a}
 
-/* detail: a full-height sheet so it reads like its own page */
-.sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
-.paper{background:#000;border:1px solid #2a2f66;width:min(560px,100%);max-height:min(86vh,900px);overflow:auto;padding:24px 26px 32px}
-.paper .close{font-family:var(--font-mono);font-size:18px;line-height:1;color:var(--ink-soft)}
-.paper .close:hover{color:var(--paper)}
-.quote{margin:6px 0 8px;font-family:var(--font-text);font-size:clamp(24px,4.5vw,34px);font-weight:700;line-height:1.35}
-.quote::before{content:"“";color:var(--ink-soft)}
-.quote::after{content:"”";color:var(--ink-soft)}
-.status{font-family:var(--font-pixel);font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
-.status.on{color:var(--paper)}
-.note{margin:14px 0 0;font-family:var(--font-text);font-size:15px;line-height:1.8;color:#b9bde6;white-space:pre-wrap}
-.adm{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
-.adm button{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);text-decoration:underline}
-.adm button:hover{color:var(--paper)}
-.proofs{margin-top:40px;display:grid;gap:36px}
-.proofs h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:12px;letter-spacing:.12em;color:var(--ink-soft)}
-.proof{display:grid;gap:12px}
-.proof blockquote{margin:0;padding:2px 0 2px 12px;border-left:2px solid var(--ink-soft);font-family:var(--font-text);font-size:13px;color:var(--ink-soft)}
-.proof p{margin:0;font-family:var(--font-text);font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
-.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+/* detail: a pale card floating in the blue, like a piece of sky cut out */
+.sheet{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,rgba(190,225,255,.35),rgba(10,40,100,.45));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:skyin .35s ease}
+@keyframes skyin{from{opacity:0}}
+.paper{--paper:#123a78;--ink-soft:#5d86c2;position:relative;color:#123a78;background:linear-gradient(170deg,#ffffff 0%,#eef6ff 45%,#d7e9ff 100%);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 30px 80px rgba(10,50,120,.35),inset 0 1px 0 #fff;width:min(560px,100%);max-height:min(86vh,900px);overflow:auto;padding:30px 30px 34px;animation:float .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes float{from{transform:translateY(18px) scale(.97);opacity:0}}
+.paper::before{content:"";position:absolute;right:30px;top:62px;width:46px;height:46px;background:linear-gradient(#fff8d6,#ffe27a);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 2px 6px rgba(255,200,60,.5));opacity:.25}
+.paper.lit::before{opacity:1}
+.paper .close{position:relative;z-index:1;font-family:var(--font-text);font-size:22px;line-height:1;color:#5d86c2}
+.paper .close:hover{color:#123a78}
+.quote{margin:18px 0 12px;font-family:"Gowun Batang",serif;font-size:clamp(26px,5vw,36px);font-weight:700;line-height:1.35;color:#0f2f66;overflow-wrap:anywhere}
+.status{display:inline-block;font-family:var(--font-text);font-size:12px;letter-spacing:.02em;color:#5d86c2;border:1px solid #b9d3f3;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.7)}
+.status.on{color:#8a5a00;border-color:#ffd970;background:#fff6cf}
+.note{margin:16px 0 0;font-family:var(--font-text);font-size:15px;line-height:1.85;color:#2c4f86;white-space:pre-wrap}
+.adm{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+.adm button{font-family:var(--font-text);font-size:12px;color:#5d86c2;text-decoration:underline;text-underline-offset:3px}
+.adm button:hover{color:#123a78}
+.proofs{margin-top:34px;display:grid;gap:22px}
+.proofs h2{margin:0;font-family:var(--font-text);font-weight:600;font-size:12px;letter-spacing:.14em;color:#7fa3d6}
+.proof{display:grid;gap:12px;padding:16px;border-radius:16px;background:rgba(255,255,255,.75);box-shadow:0 8px 24px rgba(40,90,170,.12)}
+.proof blockquote{margin:0;font-family:"Gowun Batang",serif;font-size:13px;color:#7fa3d6}
+.proof p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.85;color:#1d3f78;white-space:pre-wrap;overflow-wrap:anywhere}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .media.one{grid-template-columns:1fr}
-.media img,.media video{width:100%;display:block;background:#05051a}
-.proof footer{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
-.proof footer button{text-decoration:underline;color:var(--ink-soft)}
-.pform{display:grid;gap:12px;margin-top:36px;padding-top:20px;border-top:1px solid #1c2050}
-.pform textarea{background:transparent;border:0;border-bottom:1px solid #2a2f66;min-height:90px}
+.media img,.media video{width:100%;display:block;background:#dbe9fb;border-radius:10px}
+.proof footer{display:flex;justify-content:space-between;font-family:var(--font-text);font-size:11px;color:#7fa3d6}
+.proof footer button{text-decoration:underline;color:#7fa3d6}
+.paper .hint{color:#7fa3d6}
+.pform{display:grid;gap:12px;margin-top:30px;padding-top:20px;border-top:1px dashed #b9d3f3}
+.pform textarea{background:rgba(255,255,255,.7);border:1px solid #cfe0f6;border-radius:12px;padding:10px;min-height:90px;color:#123a78}
 .pform .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.paper .btn{border-color:#123a78;color:#123a78;border-radius:999px}.paper .btn:hover{background:#123a78;color:#fff}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}
-.thumbs span{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);border:1px solid #2a2f66;padding:2px 6px}
+.thumbs span{font-family:var(--font-mono);font-size:11px;color:#5d86c2;border:1px solid #cfe0f6;border-radius:6px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -206,10 +209,11 @@ function mediaHTML(list){
 }
 function drawItem(it, ps){
   const a = admin();
+  $('#paper').classList.toggle('lit', !!it.done);
   $('#paper').innerHTML = `
     <button class="close" id="dClose" aria-label="닫기" style="float:right">×</button>
     <h1 class="quote" id="dTitle">${esc(it.title)}</h1>
-    <span class="status ${it.done ? 'on' : ''}">${it.done ? '✦ DONE · ' + esc(day(it.done_at)) : '○ NOT YET'}</span>
+    <span class="status ${it.done ? 'on' : ''}">${it.done ? '★ 이뤘어요 · ' + esc(day(it.done_at)) : '☆ 아직'}</span>
     ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
     ${a ? `<div class="adm"><button id="dToggle">${it.done ? '완료 취소' : '완료로 표시'}</button>${(it.ink || []).length ? '<button id="dInk">글자 지우기</button>' : ''}<button id="dDel">항목 삭제</button></div>` : ''}
     <section class="proofs">
@@ -223,7 +227,7 @@ function drawItem(it, ps){
         </div>`).join('') : '<p class="hint">아직 인증이 없어요.</p>'}
     </section>
     ${a ? `<form class="pform" id="pform">
-      <blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ink-soft);font-family:var(--font-text);font-size:13px;color:var(--ink-soft)">“${esc(it.title)}” 인증하기</blockquote>
+      <blockquote style="margin:0;font-family:'Gowun Batang',serif;font-size:13px;color:#7fa3d6">“${esc(it.title)}” 인증하기</blockquote>
       <textarea id="pBody" maxlength="2000" placeholder="어땠는지"></textarea>
       <div class="row"><label class="btn ghost" style="cursor:pointer">+ 사진 / 영상<input type="file" id="pFiles" accept="image/*,video/*" multiple hidden></label><span class="thumbs" id="pThumbs"></span></div>
       <div class="row"><button class="btn" id="pSubmit">PROOF ✦ 올리기</button></div>
@@ -336,34 +340,57 @@ ink.addEventListener('pointerover', e => { const id = e.target.dataset && e.targ
 ink.addEventListener('pointerout', () => $$('#ink span.hi').forEach(s => s.classList.remove('hi')));
 
 /* the sky itself: stars hashed per tile, so it goes on forever and never changes */
-const TILE = 320, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const TILE = 360, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 let stars = [], dirty = true, dpr = 1;
 function size(){ dpr = Math.min(2, devicePixelRatio || 1); sky.width = innerWidth * dpr; sky.height = innerHeight * dpr; dirty = true; }
+// sprites, drawn once: a soft white star, and a few clouds
+function starSprite(n, col){
+  const c = document.createElement('canvas'), S = 64; c.width = c.height = S; const g = c.getContext('2d');
+  g.translate(S / 2, S / 2); g.beginPath();
+  for (let i = 0; i < n * 2; i++){ const a = -Math.PI / 2 + i * Math.PI / n, r = i % 2 ? S * (n === 4 ? .12 : .2) : S * .42; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.closePath(); g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 6; g.fillStyle = col; g.fill();
+  g.shadowBlur = 0; g.lineWidth = 1.2; g.strokeStyle = 'rgba(150,170,200,.55)'; g.stroke();
+  return c;
+}
+const STAR5 = starSprite(5, '#ffffff'), STAR4 = starSprite(4, '#ffffff'), STARME = starSprite(5, '#fff6cf'), STARTHEM = starSprite(5, '#e9f3ff');
+const CLOUDS = [0, 1, 2, 3].map(i => { const c = document.createElement('canvas'), w = 360, h = 160; c.width = w; c.height = h; const g = c.getContext('2d'), r = rand(i * 977 + 13);
+  for (let k = 0; k < 16; k++){ const x = w * (.18 + r() * .64), y = h * (.45 + (r() - .5) * .35), rr = 26 + r() * 42, gr = g.createRadialGradient(x, y - rr * .2, 0, x, y, rr);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.6, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+  const sh = g.createLinearGradient(0, h * .4, 0, h); sh.addColorStop(0, 'rgba(160,190,230,0)'); sh.addColorStop(1, 'rgba(150,180,225,.35)');
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0, 0, w, h); return c; });
+// colour of the sky at a height in the world: deep space far up, clear blue in the middle, pale near the bottom
+const SKY = [[-2600, [8, 16, 52]], [-1300, [22, 52, 128]], [-200, [43, 105, 196]], [700, [96, 160, 228]], [1700, [198, 228, 252]]];
+const skyAt = wy => { if (wy <= SKY[0][0]) return SKY[0][1]; for (let i = 1; i < SKY.length; i++) if (wy <= SKY[i][0]){ const [y0, a] = SKY[i - 1], [y1, b] = SKY[i], t = (wy - y0) / (y1 - y0); return a.map((v, k) => Math.round(v + (b[k] - v) * t)); } return SKY[SKY.length - 1][1]; };
+const night = wy => Math.max(0, Math.min(1, (-wy - 200) / 1600));        // 0 = day, 1 = space
 function paint(){
   dirty = false;
   world.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.z})`;
-  const W = innerWidth, H = innerHeight; sc.setTransform(dpr, 0, 0, dpr, 0, 0); sc.fillStyle = '#000'; sc.fillRect(0, 0, W, H);
-  // far dust: moves at a third of the speed, so the sky has depth
-  [[.35, 900, 10, '#2a2f66'], [1, TILE, 14, null]].forEach(([par, T, n, col], layer) => {
-    const z = layer ? V.z : Math.pow(V.z, .35), ox = V.x * par + W / 2 * (1 - par), oy = V.y * par + H / 2 * (1 - par);
-    const x0 = Math.floor(-ox / z / T), x1 = Math.floor((W - ox) / z / T), y0 = Math.floor(-oy / z / T), y1 = Math.floor((H - oy) / z / T);
-    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 900) return;
-    for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) for (let k = 0; k < n; k++){
-      const h = hash(tx, ty, k + layer * 97), sx = ox + (tx + hash(tx, ty, k + 31)) * T * z, sy = oy + (ty + hash(tx, ty, k + 61)) * T * z;
-      const big = h > .93, c = col || (h > .97 ? '#8E97F2' : h > .8 ? '#4b5190' : '#2a2f66');
-      sc.fillStyle = c; const s = Math.max(1, Math.round((big ? 2 : 1) * Math.min(2, Math.sqrt(z))));
-      sc.fillRect(Math.round(sx), Math.round(sy), s, s);
-      if (big && layer && z > .6){ sc.globalAlpha = .5; sc.fillRect(Math.round(sx) - s, Math.round(sy), s, s); sc.fillRect(Math.round(sx) + s, Math.round(sy), s, s); sc.fillRect(Math.round(sx), Math.round(sy) - s, s, s); sc.fillRect(Math.round(sx), Math.round(sy) + s, s, s); sc.globalAlpha = 1; }
-    }
-  });
+  const W = innerWidth, H = innerHeight; sc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const gr = sc.createLinearGradient(0, 0, 0, H);
+  for (let i = 0; i <= 6; i++){ const c = skyAt((H * i / 6 - V.y) / V.z); gr.addColorStop(i / 6, `rgb(${c})`); }
+  sc.fillStyle = gr; sc.fillRect(0, 0, W, H);
+  const tiles = (par, T, f) => { const z = Math.pow(V.z, par), ox = V.x * par + W / 2 * (1 - par), oy = V.y * par + H / 2 * (1 - par);
+    const x0 = Math.floor(-ox / z / T) - 1, x1 = Math.floor((W - ox) / z / T), y0 = Math.floor(-oy / z / T) - 1, y1 = Math.floor((H - oy) / z / T);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 700) return;
+    for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) f(tx, ty, ox, oy, z, T); };
+  // little white stars, many more where the sky turns to space
+  tiles(1, TILE, (tx, ty, ox, oy, z, T) => { const wyc = (ty + .5) * T, n = Math.round(6 + night(wyc) * 10);
+    for (let k = 0; k < n; k++){ const h = hash(tx, ty, k), sx = ox + (tx + hash(tx, ty, k + 31)) * T * z, sy = oy + (ty + hash(tx, ty, k + 61)) * T * z;
+      const sz = (h > .9 ? 14 : h > .6 ? 9 : 5) * Math.min(1.6, Math.max(.5, Math.sqrt(z)));
+      sc.globalAlpha = .35 + .65 * Math.max(night(wyc), h > .6 ? .7 : .25);
+      sc.drawImage(h > .75 ? STAR5 : STAR4, sx - sz / 2, sy - sz / 2, sz, sz); } });
+  sc.globalAlpha = 1;
+  // clouds drift at their own depth, only in the day part of the sky
+  [[.55, 1100, .5], [1, 800, .85]].forEach(([par, T, al]) => tiles(par, T, (tx, ty, ox, oy, z) => {
+    const h = hash(tx, ty, 501 + par * 10); if (h < .3) return; const day = 1 - night((ty + .5) * T); if (day <= .05) return;
+    const img = CLOUDS[Math.floor(hash(tx, ty, 77) * 4)], w = (260 + hash(tx, ty, 9) * 300) * z, hh = w * img.height / img.width;
+    sc.globalAlpha = al * day; sc.drawImage(img, ox + (tx + hash(tx, ty, 3)) * T * z - w / 2, oy + (ty + hash(tx, ty, 5)) * T * z - hh / 2, w, hh); }));
+  sc.globalAlpha = 1;
   // the stars people left
-  const meId = U.me && U.me.id, s = Math.max(1, Math.round(2 * Math.min(1.5, V.z)));
-  for (const t of stars){ const x = Math.round(t.x * V.z + V.x), y = Math.round(t.y * V.z + V.y);
-    if (x < -4 || y < -4 || x > W + 4 || y > H + 4) continue;
-    sc.fillStyle = t.mine || (meId && t.user_id === meId) ? '#F2EBD3' : '#8E97F2';
-    sc.fillRect(x - (s >> 1), y - (s >> 1), s, s);
-    if (V.z > .7){ sc.globalAlpha = .45; sc.fillRect(x - (s >> 1) - s, y - (s >> 1), s, s); sc.fillRect(x - (s >> 1) + s, y - (s >> 1), s, s); sc.fillRect(x - (s >> 1), y - (s >> 1) - s, s, s); sc.fillRect(x - (s >> 1), y - (s >> 1) + s, s, s); sc.globalAlpha = 1; }
-  }
+  const meId = U.me && U.me.id, sz = Math.max(7, 15 * Math.min(1.4, V.z));
+  for (const t of stars){ const x = t.x * V.z + V.x, y = t.y * V.z + V.y;
+    if (x < -sz || y < -sz || x > W + sz || y > H + sz) continue;
+    sc.drawImage(t.mine || (meId && t.user_id === meId) ? STARME : STARTHEM, x - sz / 2, y - sz / 2, sz, sz); }
 }
 const ask = () => { if (!dirty){ dirty = true; requestAnimationFrame(paint); } };
 function zoomAt(cx, cy, k){
@@ -397,7 +424,7 @@ async function loadStars(){
 }
 let stroke = null;
 function dropStar(cx, cy){
-  const [x, y] = toW(cx, cy), last = stroke.pts[stroke.pts.length - 1], gap = 9 / V.z;
+  const [x, y] = toW(cx, cy), last = stroke.pts[stroke.pts.length - 1], gap = 17 / V.z;
   const add = (x, y) => { const t = { x: +x.toFixed(1), y: +y.toFixed(1), mine: true }; stroke.pts.push(t); stars.push(t); };
   if (!last) add(x, y);
   else { const d = Math.hypot(x - last.x, y - last.y); if (d < gap) return;
