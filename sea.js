@@ -67,7 +67,7 @@
   function monologue(t, c, dy){
     if (!line || !c) return;
     const g = c;
-    const k = (t - line.t0) / 1000, a = k < .5 ? k / .5 : k < 2.6 ? 1 : Math.max(0, 1 - (k - 2.6) / 1.1);
+    const k = Math.max(0, (t - line.t0) / 1000), a = k < .5 ? k / .5 : k < 2.6 ? 1 : Math.max(0, 1 - (k - 2.6) / 1.1);
     if (k > 3.8){ line = null; return; }
     g.save(); g.globalAlpha = a * .9; g.fillStyle = '#dbeef2'; g.font = '15px "Gowun Batang", serif'; g.textAlign = 'center';
     g.fillText('어지러워, 우리끼리 놀래', line.x, line.y - k * 6); g.restore();
@@ -199,9 +199,11 @@
     '경고 표지판은 두 번 눌러 봐', null, '버킷리스트 하늘에 별을 남겨 줘', '상어는 건드리지 않는 게 좋아', null, '나는 그냥 떠다니는 중이야'];
   const jellyX = (j, t) => j.x + Math.sin(t / 4000 + j.ph) * 14;
   // a pressed jellyfish's words surface above it and follow it up, then fade
+  // the words' typeface is fetched ahead, so the first line never shows in a stand-in font
+  if (document.fonts && document.fonts.load){ document.fonts.load('16px "Gowun Batang"', '해파리'); document.fonts.load('15px "Gowun Batang"', '해파리'); }
   function jellyTalk(j, t){
     if (!j.said) return;
-    const k = (t - j.said) / 1000; if (k > 3.6){ j.said = 0; return; }
+    const k = Math.max(0, (t - j.said) / 1000); if (k > 3.6){ j.said = 0; return; }
     const a = k < .4 ? k / .4 : k < 2.5 ? 1 : Math.max(0, 1 - (k - 2.5) / 1.1);
     g.save(); g.globalAlpha = a * .92; g.fillStyle = '#dbeef2'; g.font = `${W < 600 ? 14 : 16}px "Gowun Batang", serif`; g.textAlign = 'center';
     g.shadowColor = 'rgba(79,216,255,.55)'; g.shadowBlur = 10;
