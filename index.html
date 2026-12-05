@@ -652,6 +652,8 @@ $$('canvas.scan').forEach(cv => {
 
 /* ---------- star fields ---------- */
 const fields = $$('canvas.stars').map(cv => ({cv, ctx: cv.getContext('2d'), stars: []}));
+const fieldOn = new Set();
+if (window.IntersectionObserver){ const fio = new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? fieldOn.add(en.target) : fieldOn.delete(en.target))); fields.forEach(f => fio.observe(f.cv)); } else fields.forEach(f => fieldOn.add(f.cv));
 function sizeFields(){
   fields.forEach(f => {
     const r = f.cv.getBoundingClientRect(); f.cv.width = r.width; f.cv.height = r.height;
@@ -663,10 +665,11 @@ function sizeFields(){
       spark: rnd() < .12, c: cols[Math.floor(rnd()*3)]
     }));
   });
-  drawFields(0);
+  drawFields(0, true);
 }
-function drawFields(t){
+function drawFields(t, all){
   fields.forEach(f => {
+    if (!all && !fieldOn.has(f.cv)) return;
     const {ctx, cv} = f; ctx.clearRect(0,0,cv.width,cv.height);
     for (const s of f.stars){
       ctx.fillStyle = s.c;
@@ -678,10 +681,9 @@ function drawFields(t){
     }
   });
 }
-let lastT = 0;
 // nothing to draw while another page covers this one or the tab is hidden
 const covered = () => document.hidden || document.documentElement.classList.contains('paged') || document.documentElement.classList.contains('veiled');
-function loop(t){ if (t - lastT > 160 && !covered()){ drawFields(t); lastT = t; } requestAnimationFrame(loop); }
+function loop(t){ const idle = covered() || !fieldOn.size; if (!idle) drawFields(t); setTimeout(() => requestAnimationFrame(loop), idle ? 400 : 160); }
 addEventListener('resize', sizeFields); sizeFields(); if (!reduce) requestAnimationFrame(loop);
 
 /* ---------- pixel egg ---------- */
@@ -743,7 +745,8 @@ function drawEgg(){
   }
   if (wob) wob--;
 }
-setInterval(() => { if (covered()) return; frame++; drawEgg(); }, 180); drawEgg();
+let eggOn = true; if (window.IntersectionObserver) new IntersectionObserver(es => { eggOn = es.some(e => e.isIntersecting); }).observe(EGG);
+setInterval(() => { if (covered() || !eggOn) return; frame++; drawEgg(); }, 180); drawEgg();
 
 /* ---------- egg talk + water ---------- */
 const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
@@ -980,7 +983,7 @@ const views = {
       <form class="ph-bar" id="phForm">
         ${sel ? `<div class="ph-meta"><span>↳ 답장</span><button type="button" class="link" id="phDel">삭제</button><button type="button" class="link" id="phUnsel" style="margin-left:auto">×</button></div>`
               : `<div class="ph-meta"><input type="text" id="phName" maxlength="24" placeholder="이름" aria-label="이름" value="${esc(name)}"><label class="ph-lock"><input type="checkbox" id="phSec"><i></i>🔒</label></div>`}
-        <div class="ph-say"><textarea id="phMsg" maxlength="300" aria-label="${sel ? '답장' : '보낼 말'}">${esc(sel ? (sel.reply || '') : gbDraft)}</textarea><button id="phSend" aria-label="보내기">↑</button></div>
+        <div class="ph-say"><textarea id="phMsg" maxlength="300" placeholder="${sel ? '' : '방명록을 입력해주세요.'}" aria-label="${sel ? '답장' : '보낼 말'}">${esc(sel ? (sel.reply || '') : gbDraft)}</textarea><button id="phSend" aria-label="보내기">↑</button></div>
       </form>
       <button type="button" class="ph-home" id="phHome" aria-label="닫기"></button></div></div>`,
       bind(){
@@ -1154,8 +1157,8 @@ mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstT
     const ac = ad.querySelector('.ac'); ac.appendChild(cv);
     ac.insertAdjacentHTML('beforeend', `<b>${esc(pick(SHOUT))}</b><small>${esc(pick(SMALL))}</small>`);
     // flicker like a cheap gif
-    if (!reduce){ let on = false; blinkers.push(setInterval(() => { if (covered()) return; on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260)); }
-    ad.querySelector('.ab button').onclick = e => { e.stopPropagation(); ad.remove(); if (layer && !layer.children.length) clearAll(); };
+    let iv = 0; if (!reduce){ let on = false; iv = setInterval(() => { if (covered()) return; on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260); blinkers.push(iv); }
+    ad.querySelector('.ab button').onclick = e => { e.stopPropagation(); clearInterval(iv); ad.remove(); if (layer && !layer.children.length) clearAll(); };
     ac.onclick = () => burst(8);                                   // clicking an ad only brings more ads
     layer.appendChild(ad);
     const r = ad.getBoundingClientRect();
@@ -1213,7 +1216,9 @@ async function saveStroke(st){
   if (error || !data) return;
   st.els.forEach(sp => { sp.dataset.trail = data; sp.classList.add('mine'); });
 }
-if (sb) sb.rpc('ink_trails_list', { p_client: cid }).then(({ data }) => { if (data) data.slice().reverse().forEach(inkTrail); });
+if (sb) sb.rpc('ink_trails_list', { p_client: cid }).then(({ data }) => { if (!data) return; let room = 8000; const keep = [];
+  for (const t of data){ const n = (t.chars || []).length; if (n > room) break; room -= n; keep.push(t); }
+  keep.reverse().forEach(inkTrail); });
 window.__inkClear = () => { $$('#inkLayer span[data-trail]').forEach(sp => sp.remove()); };
 ink.addEventListener('click', async e => {
   const sp = e.target.closest('span.mine'); if (!sp || document.body.classList.contains('editing')) return;

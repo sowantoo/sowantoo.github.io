@@ -190,10 +190,11 @@ function drawSky(t){
   g.clearRect(0, 0, W, H); const sy = scrollY;
   for (const s of stars){
     const x = ((s.x - mx * 30 * s.z + CAM.x * .12 * s.z) % W + W) % W, y = ((s.y - my * 30 * s.z + CAM.y * .12 * s.z) % H + H) % H;
-    const a = .25 + .55 * s.z * (.6 + .4 * Math.sin(t / 900 + s.t));
-    g.fillStyle = `rgba(${s.z > .8 ? '242,235,211' : '142,151,242'},${a})`;
+    g.globalAlpha = .25 + .55 * s.z * (.6 + .4 * Math.sin(t / 900 + s.t));
+    g.fillStyle = s.z > .8 ? '#f2ebd3' : '#8e97f2';
     const k = s.z > .85 ? 2 : 1; g.fillRect(Math.round(x), Math.round(y), k, k);
   }
+  g.globalAlpha = 1;
   if (!still) requestAnimationFrame(drawSky);
 }
 requestAnimationFrame(drawSky);
