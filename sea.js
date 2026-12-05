@@ -294,7 +294,8 @@
     for (let i = fish.length - 1; i >= 0; i--){
       const f = fish[i];
       if (f.pop != null){ f.fade = 1 - (t - f.pop) / 450; if (f.fade <= 0){ fish.splice(i, 1); if (!fish.length) allPopped(); continue; } }
-      else if (!still){ f.x += f.v; const m = f.len + 60; if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; }
+      else if (!still){ const k = 1 + (f.rush || 0); f.x += f.v * k; if (f.rush){ f.rush *= .985; if (f.rush < .05) f.rush = 0; }
+        const m = f.len + 60 + (f.rush ? W * .3 : 0); if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; }
       if (vis(f.y, f.len * .4 + 20)) lineFish(f, t);
     }
     sparks.forEach(s => { if (vis(s.y, 20)) sparkle(s, t); });
@@ -347,8 +348,9 @@
       setTimeout(() => {
         p.classList.remove('show');
         setTimeout(() => { if (!p.classList.contains('show')){ p.querySelectorAll('.pl').forEach(x => x.remove()); p.classList.remove('lined'); } }, 1200);
-        fish = makeFish().map(f => ({ ...f, x: f.v > 0 ? -f.len - R(0, W * .7) : W + f.len + R(0, W * .7) }));
-      }, 600);
+        // just off the edges, rushing in, slowing to their own pace once they are in
+        fish = makeFish().map(f => ({ ...f, x: f.v > 0 ? -f.len * .6 - R(0, W * .25) : W + f.len * .6 + R(0, W * .25), rush: 7 }));
+      }, 300);
     }
   }
   const poemEl = document.getElementById('poem');
@@ -358,9 +360,9 @@
     e.stopPropagation(); popLine(l);
   });
   const busy = () => document.body.classList.contains('editing');
-  // easter egg: double-click the coordinates in the shallows and rewrite them; the fish all go, and the poem is written
+  // easter egg: click the coordinates in the shallows and rewrite them; the fish all go, and the poem is written
   const coord = document.getElementById('seaCoord');
-  if (coord) coord.addEventListener('dblclick', e => {
+  if (coord) coord.addEventListener('click', e => {
     if (busy() || coord.isContentEditable) return;
     e.preventDefault(); e.stopPropagation();
     const before = coord.dataset.t || '';

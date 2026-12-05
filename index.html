@@ -55,7 +55,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* the poem in the shallows: only shows once every glowing fish has been popped (always visible while editing) */
 .frag.poem{width:min(520px,76vw);max-width:none;font-size:15px;line-height:2;white-space:pre-line;color:#cfeff2;opacity:0;filter:blur(5px);visibility:hidden;transition:opacity 1s ease,filter 1s ease,visibility 0s 1s}
 /* the coordinates in the shallows: double-click to rewrite them (an easter egg) */
-#seaCoord{pointer-events:auto;cursor:text}
+#seaCoord{pointer-events:auto;cursor:text;transition:text-shadow .4s ease,color .4s ease}
+#seaCoord:hover{text-shadow:0 0 6px rgba(215,225,255,.75),0 0 14px rgba(140,160,255,.45)}
 #seaCoord[contenteditable="true"]{outline:none;border-bottom:1px solid var(--ink-soft);caret-color:var(--paper)}
 #seaCoord[contenteditable="true"]::before{content:none}
 .frag.poem.show{opacity:1;filter:blur(0);visibility:visible;transition:opacity 3.5s cubic-bezier(.45,0,.25,1) .3s,filter 3s cubic-bezier(.45,0,.25,1) .3s}
@@ -1334,7 +1335,7 @@ ink.addEventListener('click', async e => {
   if (error || !data){ all.forEach(x => x.classList.remove('fade')); toast('지우지 못했어요.'); return; }
   setTimeout(() => all.forEach(x => x.remove()), 460);
 });
-const blocked = t => t.closest('.pl,button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"],#inkLayer span.mine');
+const blocked = t => t.closest('.pl,button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"],#inkLayer span.mine,#seaCoord');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
@@ -2031,6 +2032,6 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=17"></script>
-<script src="glow.js"></script>
+<script src="sea.js?v=18"></script>
+<script src="glow.js?v=2"></script>
 </body></html>
