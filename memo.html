@@ -31,7 +31,7 @@ body{padding:0}
 
 .bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:18px;font-size:22px}
 .bar button{color:#6a7cd0}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
-.bar #q{width:5.2em;height:1.15em;padding:0 2px;font:inherit;font-family:var(--font-text);font-size:15px;letter-spacing:0;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #6a7cd0;border-radius:0;outline:0;-webkit-appearance:none;appearance:none}
+.bar #q{width:6.5em;height:1.5em;padding:0 2px;font:inherit;font-family:var(--font-text);font-size:12px;letter-spacing:0;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #6a7cd0;border-radius:0;outline:0;-webkit-appearance:none;appearance:none}
 .bar #q:focus{border-bottom-color:var(--paper)}
 .bar #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .field.only-found .obj:not(.found){opacity:.12;pointer-events:none;filter:grayscale(1)}
@@ -154,9 +154,9 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
   </form>
 
   <div class="bar" id="bar">
+    <input id="q" type="search" aria-label="메모 검색" autocomplete="off" spellcheck="false">
     <button id="showAll" aria-pressed="true" aria-label="전부">✦<span id="allCount" hidden>0</span></button>
     <button id="showMarked" aria-pressed="false" aria-label="북마크">★<span id="markCount" hidden>0</span></button>
-    <input id="q" type="search" aria-label="메모 검색" autocomplete="off" spellcheck="false">
     <button id="showTags" aria-pressed="false" aria-label="태그">#<span id="tagCount" hidden>0</span></button>
   </div>
   <div class="tagrow" id="tagrow" hidden></div>
