@@ -67,15 +67,8 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .view.zoomed .goal:not(.on){opacity:.75}
 .orbit{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s}
 .view.zoomed .orbit{opacity:1;transition-delay:.7s}
+.view.near .orbit{opacity:1;transition-delay:0s}
 .orbit svg{position:absolute;inset:0;width:100%;height:100%}
-/* projects: small planets near their goal, only once you have zoomed in far enough */
-.pp{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:2px;z-index:2;
-  opacity:0;pointer-events:none;transition:opacity .5s;-webkit-tap-highlight-color:transparent}
-.world.near .pp{opacity:1;pointer-events:auto}
-.view.zoomed .pp{opacity:0!important;pointer-events:none!important}
-.pp canvas{width:24px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;transition:filter .3s}
-.pp:hover canvas,.pp:focus-visible canvas,.pp.on canvas{filter:drop-shadow(0 0 6px rgba(242,235,211,.6))}
-.pp b{font-family:var(--font-pixel);font-weight:400;font-size:6px;letter-spacing:.06em;color:#8e97f2;white-space:nowrap}
 .pcard{position:fixed;z-index:30;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none;display:grid;gap:10px;padding:16px 16px 18px;
   background:rgba(4,6,24,.9);border:1px solid #2a2f66;border-radius:4px;animation:sin .3s cubic-bezier(.2,.8,.2,1)}
 .pcard::-webkit-scrollbar{display:none}
@@ -84,6 +77,10 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .pcard p{margin:0;font-family:var(--font-text);font-size:13.5px;line-height:1.8;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere}
 .pcard img{width:100%;height:auto;max-height:46vh;object-fit:contain;display:block;border:1px solid #1c2050}
 .pcard .tg{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:#8e97f2}
+.lk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #2a2f66;border-radius:50%;color:#8e97f2;text-decoration:none;transition:color .2s,border-color .2s}
+.lk:hover,.lk:focus-visible{color:#fff;border-color:#8e97f2}
+.lk svg{width:14px;height:14px;display:block}
+.lks{display:flex;gap:8px}
 .pcard .ed{justify-self:start;font-family:var(--font-pixel);font-size:10px;letter-spacing:.06em;color:#8e97f2;border-bottom:1px solid currentColor;padding:0 0 2px}
 .pcard .ed:hover{color:#fff}
 .sat{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;font-family:"Gowun Batang",serif;font-size:14px;color:#6a70b0;transition:color .3s,opacity .3s;-webkit-tap-highlight-color:transparent}
@@ -104,7 +101,8 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .dbody p{margin:0;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.95;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .dbody img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;object-fit:contain}
 .view .world{transition:opacity .7s}.view.dived .world{opacity:.14}
-.dbody a,.dbody button{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.dbody a.lk{border-bottom:1px solid #2a2f66;padding:0}
+.dbody a:not(.lk),.dbody button{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 .dbody a:hover,.dbody button:hover{color:#fff}
 .scard{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));top:56px;width:min(360px,calc(100% - 32px));max-height:calc(100vh - 90px);overflow:auto;
   background:rgba(4,6,24,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #2a2f66;border-radius:4px;padding:18px 18px 20px;display:grid;gap:12px;animation:sin .35s cubic-bezier(.2,.8,.2,1)}
@@ -456,7 +454,7 @@ let segs = [];                                     // every line on the chart, f
 function paintCam(){
   world.style.transform = `translate(${CAM.x}px,${CAM.y}px) scale(${CAM.z})`;
   world.style.setProperty('--gk', Math.min(3, Math.max(1, .8 / CAM.z)).toFixed(3));
-  world.classList.toggle('near', CAM.z >= 1.5);
+  checkNear();
 }
 
 /* the chart: transit-map lines between the goals, lines running far out into the dark, little lit stops along them */
@@ -497,29 +495,21 @@ function drawMap(){
     b.onclick = e => { e.stopPropagation(); if (dragged) return; focus === g.id ? zoomOut() : zoomTo(g.id); };
     world.appendChild(b);
   });
-  // each project, a small planet a little way off its goal (loose ones drift somewhere on the chart)
-  rows.forEach(pr => {
-    const g = goals.find(x => x.id === pr.goal_id), r = rand(pr.id * 7919 + 3), a = r() * Math.PI * 2, d = 70 + r() * 40;
-    const [gx, gy] = g ? wpos(g) : [(.1 + r() * .8) * BW, (.1 + r() * .8) * BH], x = gx + Math.cos(a) * d, y = gy + Math.sin(a) * d * .8;
-    const b = document.createElement('button'); b.className = 'pp'; b.dataset.pid = pr.id;
-    b.style.setProperty('--px', x + 'px'); b.style.setProperty('--py', y + 'px');
-    b.appendChild(pixelArt(ARTS[Math.floor(r() * ARTS.length)], 40, pr.id * 31 + 7));
-    b.insertAdjacentHTML('beforeend', `<b>${esc(pr.title)}</b>`); b.setAttribute('aria-label', pr.title);
-    b.onclick = e => { e.stopPropagation(); if (dragged) return; projCard(pr, b); };
-    b.ondblclick = e => { e.stopPropagation(); goLink(pr); };
-    world.appendChild(b);
-  });
   paintCam();
 }
 /* pressing a project: its words and picture come up right beside it (not a window); pressing it twice goes to its link */
+const ICON_LINK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5h4.5V7"/><path d="M13.5 2.5 7 9"/><path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg>';
+const ICON_CODE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5"/><path d="M10.5 4.5 14 8l-3.5 3.5"/></svg>';
+const linkIcon = (u, label, icon) => safeUrl(u) ? `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">${icon || ICON_LINK}</a>` : '';
 const goLink = pr => { const go = safeUrl(pr.url) || safeUrl(pr.repo_url); if (go) open(go, '_blank', 'noopener'); };
-function closeCard(){ const c = $('#pcard'); if (c) c.remove(); $$('.pp.on,.sat.proj.on').forEach(x => x.classList.remove('on')); }
+function closeCard(){ const c = $('#pcard'); if (c) c.remove(); $$('.sat.proj.on').forEach(x => x.classList.remove('on')); }
 function projCard(pr, el){
   const same = $('#pcard') && $('#pcard').dataset.pid === String(pr.id); closeCard(); if (same) return;
   const c = document.createElement('div'); c.className = 'pcard'; c.id = 'pcard'; c.dataset.pid = pr.id;
   ['pointerdown', 'wheel', 'click', 'dblclick'].forEach(t => c.addEventListener(t, e => e.stopPropagation()));
   const img = srcOf(pr), admin = !!(U.me && U.me.is_admin);
-  c.innerHTML = `<h3>${esc(pr.title)}</h3>${pr.period ? `<span class="pd">${esc(pr.period)}</span>` : ''}
+  const links = linkIcon(pr.url, '바로가기') + linkIcon(pr.repo_url, '코드 보기', ICON_CODE);
+  c.innerHTML = `<h3>${esc(pr.title)}</h3>${links ? `<div class="lks">${links}</div>` : ''}${pr.period ? `<span class="pd">${esc(pr.period)}</span>` : ''}
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}${pr.summary ? `<p>${esc(pr.summary)}</p>` : ''}
     ${(pr.tags || []).length ? `<div class="tg">${pr.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
   const ed = c.querySelector('.ed'); if (ed) ed.onclick = () => { closeCard(); openEditor(pr); };
@@ -573,7 +563,7 @@ function zoomTo(id, quiet){
   const g = goals.find(x => x.id === id); if (!g){ zoomOut(); return; }
   if (!focus) back = { ...CAM };
   const VW = view.clientWidth, VH = view.clientHeight;
-  focus = id; const [x, y] = wpos(g), z = Z() * Math.min(VW / BW, VH / BH) * 1.4;
+  near = null; view.classList.remove('near'); focus = id; const [x, y] = wpos(g), z = Z() * Math.min(VW / BW, VH / BH) * 1.4;
   if (!quiet) glide();
   CAM.z = Math.max(z, .9); CAM.x = VW / 2 - x * CAM.z; CAM.y = VH / 2 - y * CAM.z; paintCam();
   view.classList.add('zoomed'); $$('.goal').forEach(b => b.classList.toggle('on', +b.dataset.id === id));
@@ -584,11 +574,25 @@ function zoomOut(stay){
   if (!focus) return; undive(true); closeCard();
   focus = null; if (back && !stay){ glide(); Object.assign(CAM, back); paintCam(); } back = null;
   view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
-  cancelAnimationFrame(raf); setTimeout(() => { if (!focus) orbitEl.innerHTML = ''; }, 600);
+  if (!near) cancelAnimationFrame(raf); setTimeout(() => { if (!focus && !near){ orbitEl.innerHTML = ''; sats = []; } }, 600); checkNear();
   const p = $('#gpanel'); if (p) p.remove();
   const sc = $('#scard'); if (sc) sc.remove();
 }
-let OC = { x: 0, y: 0 };                               // the orbit's centre: the goal itself, on screen
+let OC = { x: 0, y: 0 }, near = null, ellA = null, ellB = null;
+const focusZ = () => Math.max(Z() * Math.min(view.clientWidth / BW, view.clientHeight / BH) * 1.4, .9);
+// the orbit's size follows the zoom when it was reached by hand
+const ringK = () => focus ? 1 : Math.max(.55, Math.min(1.6, CAM.z / focusZ()));
+function checkNear(){
+  if (focus || dv || !goals.length) return;
+  let pick = null;
+  if (CAM.z >= focusZ() * .7){ const W = view.clientWidth, H = view.clientHeight; let bd = 1e9;
+    goals.forEach(g => { const [x, y] = wpos(g), sx = x * CAM.z + CAM.x, sy = y * CAM.z + CAM.y;
+      if (sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) return; const d = Math.hypot(sx - W / 2, sy - H / 2); if (d < bd){ bd = d; pick = g; } }); }
+  const id = pick ? pick.id : null; if (id === near) return;
+  near = id; closeCard(); view.classList.toggle('near', !!pick);
+  if (pick){ buildOrbit(pick); cancelAnimationFrame(raf); raf = requestAnimationFrame(spin); }
+  else { cancelAnimationFrame(raf); orbitEl.innerHTML = ''; sats = []; ellA = ellB = null; }
+}                               // the orbit's centre: the goal itself, on screen
 function buildOrbit(g){
   undive(true);
   const admin = !!(U.me && U.me.is_admin), st = stepsOf(g.id), pj = projOf(g.id);
@@ -596,6 +600,7 @@ function buildOrbit(g){
   OC = { x: gx * CAM.z + CAM.x, y: gy * CAM.z + CAM.y };
   orbitEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g fill="none" stroke="#2a2f66" stroke-dasharray="2 5">
     <ellipse cx="${OC.x}" cy="${OC.y}" rx="${rx1}" ry="${rx1 * .36}"/><ellipse cx="${OC.x}" cy="${OC.y}" rx="${rx2}" ry="${rx2 * .38}"/></g></svg>`;
+  [ellA, ellB] = orbitEl.querySelectorAll('ellipse'); orbitEl.dataset.g = g.id;
   sats = [...st.map(x => ({ step: x })), ...pj.map(x => ({ proj: x }))].map((o, i, all) => {
     const b = document.createElement('button');
     if (o.step){ b.className = 'sat' + (o.step.done ? ' done' : ''); b.textContent = o.step.title; if (o.step.color) b.style.color = o.step.color;
@@ -610,11 +615,16 @@ function buildOrbit(g){
   place();
 }
 function place(){
-  sats.forEach(o => { if (dv && dv.el === o.el) return; const rx = o.rx[o.ring], ry = rx * (o.ring ? .38 : .36), a = o.off + ang * (o.ring ? .7 : 1);
+  // the centre and the rings follow the camera (it may be moved by hand while they turn)
+  const og = goals.find(x => x.id === +orbitEl.dataset.g), k = ringK();
+  if (og && !dv){ const [gx, gy] = wpos(og); OC = { x: gx * CAM.z + CAM.x, y: gy * CAM.z + CAM.y };
+    [[ellA, sats[0] ? sats[0].rx[0] : 0, .36], [ellB, sats[0] ? sats[0].rx[1] : 0, .38]].forEach(([e, rx, q]) => { if (!e || !rx) return;
+      e.setAttribute('cx', OC.x); e.setAttribute('cy', OC.y); e.setAttribute('rx', rx * k); e.setAttribute('ry', rx * k * q); }); }
+  sats.forEach(o => { if (dv && dv.el === o.el) return; const rx = o.rx[o.ring] * k, ry = rx * (o.ring ? .38 : .36), a = o.off + ang * (o.ring ? .7 : 1);
     const x = OC.x + Math.cos(a) * rx, y = OC.y + Math.sin(a) * ry, back = Math.sin(a) < -.2, w = o.w || (o.w = o.el.offsetWidth), h = o.h || (o.h = o.el.offsetHeight);
     o.el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h / 2)}px)`; o.el.classList.toggle('back2', back); });
 }
-function spin(){ if (!focus) return; if (!paused && !still) ang += .003; place(); raf = requestAnimationFrame(spin); }
+function spin(){ if (!focus && !near) return; if (!paused && !still) ang += .003; place(); raf = requestAnimationFrame(spin); }
 /* pressing a step: the sky leans in on it, the word comes forward and its story runs down underneath */
 let dv = null;
 function dive(o, g){
@@ -631,7 +641,7 @@ function dive(o, g){
   d.className = 'dbody'; d.style.left = Math.round((W - dw) / 2) + 'px'; d.style.width = dw + 'px'; d.style.top = dt + 'px'; d.style.maxHeight = Math.max(160, H - dt - 24) + 'px';
   d.innerHTML = `<span class="st${st.done ? ' on' : ''}">${st.done ? '■ DONE' : '□ ON THE WAY'}</span>
     ${st.note ? `<p>${esc(st.note)}</p>` : ''}${img ? `<img src="${esc(img)}" alt="">` : ''}
-    ${safeUrl(st.link) ? `<a href="${esc(st.link)}" target="_blank" rel="noopener noreferrer">LINK ↗</a>` : ''}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
+    ${linkIcon(st.link, '바로가기')}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
   ['pointerdown', 'wheel', 'click'].forEach(t => d.addEventListener(t, e => e.stopPropagation()));
   const ed = d.querySelector('.ed'); if (ed) ed.onclick = () => stepCard(st, g);
   orbitEl.appendChild(d); dv.body = d; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
@@ -639,7 +649,7 @@ function dive(o, g){
 function undive(quick){
   if (!dv) return; const o = dv; dv = null;
   o.body.remove(); o.el.classList.remove('dv'); view.classList.remove('dived'); paused = false;
-  if (!quick && focus){ glide(); Object.assign(CAM, o.cam); paintCam(); place(); }
+  if (!quick && (focus || near)){ glide(); Object.assign(CAM, o.cam); paintCam(); place(); }
 }
 function panel(g){
   let p = $('#gpanel'); if (!(U.me && U.me.is_admin)){ if (p) p.remove(); return; }
@@ -742,7 +752,7 @@ function stepCard(st, g){
   document.body.appendChild(c);
 }
 view.addEventListener('click', e => {
-  if (dragged || e.target.closest('.goal,.sat,.pp')) return;
+  if (dragged || e.target.closest('.goal,.sat')) return;
   if ($('#pcard')){ closeCard(); return; }
   if (dv){ undive(); return; }
   if (focus){ zoomOut(); return; }
@@ -757,7 +767,7 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
   if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pcard')){ closeCard(); e.stopImmediatePropagation(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && focus && $('#sheet').hidden){ if (dv) undive(); else zoomOut(); } });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (focus) zoomTo(focus, true); }, 150); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (focus) zoomTo(focus, true); else if (near){ const g = goals.find(x => x.id === near); if (g) buildOrbit(g); } }, 150); });
 
 U.onMe(() => { render(); drawMap(); if (focus) zoomTo(focus, true); });
 load(); loadGoals();
