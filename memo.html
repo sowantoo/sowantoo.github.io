@@ -7,6 +7,7 @@
 <meta name="description" content="memo"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="MEMO · welcome"><meta property="og:description" content="memo"><meta property="og:url" content="https://sowantoo.github.io/memo.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
+<script>if (window.parent !== window) document.documentElement.classList.add('inframe');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
@@ -18,9 +19,27 @@
 .bar{display:flex;gap:18px;align-items:center;margin-bottom:12px;font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em}
 .bar button{color:var(--ink-soft)}
 .bar button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
-.field{position:relative;height:var(--h,86vh);min-height:620px;overflow:hidden;background:linear-gradient(#010306,#02090d 55%,#041318);border-top:1px solid #0d2228;border-bottom:1px solid #0d2228}
-.field canvas.sky,.field canvas.ghost,.field canvas.pile{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.field canvas.ghost{filter:blur(8px) saturate(.4);opacity:.3}
+/* the whole page is the hazy deep: the ghost eyes and the haze stay behind everything */
+html,body{background:#010306}
+body{padding:0}
+.wrap{max-width:none;padding:0}
+/* no page furniture: a back arrow (only outside the main page), the red button and three glyphs float over the scene */
+.back{position:fixed;z-index:5;left:max(18px,env(safe-area-inset-left,0px));top:16px;font-family:var(--font-pixel);font-size:14px;color:#4b6a72;text-decoration:none}
+.back:hover{color:var(--paper)}
+html.inframe .back{display:none}
+#peekBtn{position:fixed;z-index:5;right:max(28px,env(safe-area-inset-right,0px));bottom:22px}
+.bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:14px;font-size:14px}
+.bar button{color:#4b6a72}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
+.tagrow{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:44px;max-width:60vw;justify-content:flex-end;margin:0}
+.add{position:relative;z-index:4;margin:0;padding:54px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+#state{position:fixed;z-index:4;left:50%;top:45%;transform:translateX(-50%);margin:0;color:#4b6a72}
+body{background:linear-gradient(#010306,#02090d 50%,#04161b) fixed}
+canvas.sky,canvas.ghost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+canvas.ghost{filter:blur(8px) saturate(.4);opacity:.3}
+.wrap{position:relative;z-index:1}
+.field{position:relative;height:var(--h,100vh);min-height:560px;overflow:hidden;width:100%}
+.field canvas.pile{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.obj canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .obj{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);padding:0;transition:opacity .3s,filter .3s;-webkit-tap-highlight-color:transparent}
 .obj canvas{display:block;width:100%;height:100%;transition:transform .25s ease}
 .obj:hover canvas,.obj:focus-visible canvas{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 10px rgba(170,230,255,.45))}
@@ -116,12 +135,10 @@
 </style>
 </head>
 <body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas><canvas class="ghost" id="ghost" aria-hidden="true"></canvas>
 <div class="wrap">
-  <header class="top">
-    <a class="home" href="./">← UNIVERSE</a>
-    <span id="acct"></span>
-  </header>
-  <header class="top mhead"><h1>MEMO</h1><button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기" title="눌러 보기"><i class="base"></i><i class="cap"></i></button></header>
+  <a class="back" href="./" aria-label="돌아가기">←</a><span id="acct" hidden></span>
+  <button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기"><i class="base"></i><i class="cap"></i></button>
 
   <form class="add" id="add" hidden>
     <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
@@ -130,14 +147,14 @@
   </form>
 
   <div class="bar" id="bar">
-    <button id="showAll" aria-pressed="true">ALL (<span id="allCount">0</span>)</button>
-    <button id="showMarked" aria-pressed="false">★ BOOKMARKS <span id="markCount">0</span></button>
-    <button id="showTags" aria-pressed="false"># TAGS <span id="tagCount">0</span></button>
+    <button id="showAll" aria-pressed="true" aria-label="전부">✦<span id="allCount" hidden>0</span></button>
+    <button id="showMarked" aria-pressed="false" aria-label="북마크">★<span id="markCount" hidden>0</span></button>
+    <button id="showTags" aria-pressed="false" aria-label="태그">#<span id="tagCount" hidden>0</span></button>
   </div>
   <div class="tagrow" id="tagrow" hidden></div>
 
   <p class="hint" id="state">불러오는 중…</p>
-  <div class="field" id="field"><canvas class="sky" id="sky"></canvas><canvas class="ghost" id="ghost"></canvas><canvas class="pile" id="pileCv"></canvas><div class="cards" id="cards"></div></div>
+  <div class="field" id="field"><canvas class="pile" id="pileCv"></canvas><div class="cards" id="cards"></div></div>
 
   <section class="saved" id="saved" hidden>
     <h2 id="savedTitle">★ BOOKMARKS</h2>
@@ -195,7 +212,7 @@ const DRAW = {
     const glassSide = rnd() < .6 ? (rnd() < .5 ? 0 : 1) : -1;
     [true, false].forEach((left, i) => {
       if (i === glassSide){
-        half(left, () => { c.fillStyle = 'rgba(190,225,255,.10)'; c.fill(); c.strokeStyle = 'rgba(220,240,255,.6)'; c.lineWidth = Math.max(.7, s * .012); c.stroke(); });
+        half(left, () => { c.fillStyle = 'rgba(150,190,215,.62)'; c.fill(); c.strokeStyle = 'rgba(235,248,255,.95)'; c.lineWidth = Math.max(2.4, s * .05); c.stroke(); });
         const bx = left ? x0 * .55 : x1 * .55, br = R * .62;
         for (let k = 0; k < 26; k++){ c.fillStyle = `rgba(230,255,120,${.25 + rnd() * .4})`; c.fillRect(bx + (rnd() - .5) * R * 1.8, (rnd() - .5) * R * 1.4, 1, 1); }
         const bg = c.createRadialGradient(bx - br * .3, -br * .35, br * .1, bx, 0, br);
@@ -248,6 +265,19 @@ const DRAW = {
 const KINDS = ['eye', 'capsule', 'mushroom', 'pill', 'eye', 'capsule'];
 const SIZE = { eye: 1, capsule: 1.45, mushroom: 1.1, pill: .85, rod: 1.15 };
 function drawThing(c, kind, s, rot, seed){ c.save(); c.rotate(rot); DRAW[kind](c, s, rand(seed)); c.restore(); }
+// the same things, crushed into pixel art: drawn small, hard edges, a few colour steps, ordered dither
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16 - .5), PX = 3;
+function pix(kind, s, rot, seed){
+  const n = Math.ceil(s * 1.5 / PX), cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const c = cv.getContext('2d'); c.translate(n / 2, n / 2); c.scale(1 / PX, 1 / PX); drawThing(c, kind, s, rot, seed);
+  const im = c.getImageData(0, 0, n, n), d = im.data;
+  for (let i = 0; i < d.length; i += 4){
+    const x = (i / 4) % n, y = Math.floor(i / 4 / n), b = BAYER[(y % 4) * 4 + x % 4];
+    if (d[i + 3] + b * 120 < 120){ d[i + 3] = 0; continue; }
+    d[i + 3] = 255; for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round((d[i + k] + b * 64) / 64) * 64));
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(im, 0, 0); return cv;
+}
 function barcode(n){
   const r = rand(n * 31 + 5); let x = 0, bars = '';
   while (x < 116){ const w = 1 + Math.floor(r() * 3); if (r() < .6) bars += `<rect x="${x}" y="0" width="${w}" height="26"/>`; x += w + (r() < .5 ? 1 : 2); }
@@ -316,7 +346,7 @@ async function loadMarks(){
 /* ---------- sky + objects ---------- */
 const DPR = Math.min(2, devicePixelRatio || 1);
 function sky(){
-  const cv = $('#sky'), r = cv.getBoundingClientRect(), W = r.width, H = r.height;
+  const cv = $('#sky'), W = innerWidth, H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; const c = cv.getContext('2d'); c.scale(DPR, DPR);
   const rnd = rand(7);
   const hz = c.createRadialGradient(W * .5, H * .78, 10, W * .5, H * .78, Math.max(W, H) * .7);
@@ -352,7 +382,7 @@ function render(){
   $('#tagrow').innerHTML = tagsNow.map(([t, n]) => `<button type="button" data-tag="${esc(t)}" aria-pressed="${t === curTag}">#${esc(t)}<small>${n}</small></button>`).join('');
   $$('#tagrow [data-tag]').forEach(b => b.onclick = () => { curTag = curTag === b.dataset.tag ? null : b.dataset.tag; render(); });
   $('#state').textContent = memos.length ? '' : '아직 메모가 없어요.';
-  field.style.setProperty('--h', `max(86vh, ${560 + Math.ceil(memos.length / 10) * 90}px)`);
+  field.style.setProperty('--h', `max(100vh, ${560 + Math.ceil(memos.length / 10) * 90}px)`);
   field.classList.toggle('only-marked', view === 'marked');
   field.classList.toggle('only-tag', view === 'tag' && !!curTag);
   $$('.obj').forEach(o => o.remove());
@@ -360,7 +390,7 @@ function render(){
   sky();
   const byTag = view === 'tag' && curTag;
   const saved = (byTag ? memos.filter(m => (m.tags || []).includes(curTag)) : memos.filter(m => marks.has(m.id))).slice().reverse();
-  $('#saved').hidden = !((U.me && view === 'marked') || byTag);
+  $('#saved').hidden = true;
   $('#savedTitle').textContent = byTag ? '#' + curTag : '★ BOOKMARKS';
   $('#savedList').innerHTML = saved.length
     ? saved.map(m => `<li><button data-open="${m.id}">${esc(m.body)}</button><small>${day(m.created_at)}</small></li>`).join('')
@@ -389,16 +419,16 @@ function pile(){
     const y = floor - top - s * .28, rot = t.kind === 'mushroom' ? (r() - .5) * .9 : (r() - .5) * Math.PI * 1.2;
     for (let k = a; k <= b; k++) bins[k] = Math.max(bins[k], top + s * .3 * (1 - Math.abs(k * 6 - x) / (s * .9)));
     if (!t.memo){
-      c.save(); c.translate(x, y); c.globalAlpha = .55 + Math.min(.4, i / order.length * .5);
-      c.filter = i < order.length * .35 ? 'brightness(.55) blur(.6px)' : 'brightness(.8)';
-      drawThing(c, t.kind, s, rot, t.seed); c.restore(); c.filter = 'none';
+      const pc = pix(t.kind, s, rot, t.seed), bw = pc.width * PX;
+      c.save(); c.imageSmoothingEnabled = false; c.globalAlpha = .6 + Math.min(.4, i / order.length * .5);
+      c.filter = i < order.length * .35 ? 'brightness(.5)' : 'brightness(.8)';
+      c.drawImage(pc, Math.round(x - bw / 2), Math.round(y - bw / 2), bw, bw); c.restore(); c.filter = 'none';
     } else {
       const m = t.memo, box = Math.ceil(s * 1.5), b2 = document.createElement('button');
       b2.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
       b2.style.setProperty('--x', x + 'px'); b2.style.setProperty('--y', y + 'px'); b2.style.setProperty('--s', box + 'px');
       b2.dataset.id = m.id; b2.setAttribute('aria-label', '메모 ' + day(m.created_at));
-      const oc = document.createElement('canvas'); oc.width = oc.height = Math.ceil(box * DPR);
-      const cx = oc.getContext('2d'); cx.scale(DPR, DPR); cx.translate(box / 2, box / 2); drawThing(cx, t.kind, s, rot, t.seed);
+      const oc = pix(t.kind, s, rot, t.seed); b2.style.setProperty('--s', oc.width * PX + 'px');
       b2.appendChild(oc); b2.onclick = () => openMemo(m.id);
       field.insertBefore(b2, $('#cards'));
     }
