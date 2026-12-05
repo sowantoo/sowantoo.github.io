@@ -96,9 +96,9 @@ li.open .more .inner{opacity:1;transform:none}
       <label>글쓴이<input id="kAuthor" maxlength="60" placeholder="누구의 글"></label>
     </div>
     <label>링크<input id="kLink" type="url" placeholder="https://"></label>
-    <label>내 한마디<input id="kSay" maxlength="300" placeholder="이 글을 고른 이유, 한 줄로"></label>
-    <label>설명<textarea id="kNote" maxlength="3000" placeholder="어떤 글인지, 남기고 싶은 문장"></textarea></label>
-    <label class="sec"><input type="checkbox" id="kSecret"> 비밀글 (로그인해야 볼 수 있어요)</label>
+    <label>내 한마디<input id="kSay" maxlength="300"></label>
+    <label>설명<textarea id="kNote" maxlength="3000"></textarea></label>
+    <label class="sec"><input type="checkbox" id="kSecret"> 비밀글</label>
     <p class="err" id="kErr" hidden></p>
     <div class="go"><button class="btn" id="kSave">PICK ✦</button><button type="button" class="link" id="kCancel">취소</button></div>
   </form>
@@ -146,7 +146,7 @@ function render(){
     <li class="locked">
       <div class="row" data-locked role="button" tabindex="0">
         <time>${date(p.date)}</time>
-        <span class="t sealed"><span class="lock">🔒 SECRET</span>비밀글이에요. 로그인하면 볼 수 있어요.</span>
+        <span class="t sealed"><span class="lock">🔒 SECRET</span>비밀글이에요.</span>
         <span class="by">${esc(p.name)}</span>
       </div>
     </li>` : `
