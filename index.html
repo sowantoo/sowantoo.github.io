@@ -851,14 +851,14 @@ const views = {
       <form class="gb-form" id="gbForm">
         <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" value="${me ? esc(me.nickname) : ''}" required>
         <label for="gbMsg" class="hint">남길 말</label><textarea id="gbMsg" maxlength="300" placeholder="이 우주에 흔적 남기기" required></textarea>
-        <label class="secret"><input type="checkbox" id="gbSecret"> 비밀로 남기기 <span class="hint">(나와 주인만 볼 수 있어요)</span></label>
+        <label class="secret"><input type="checkbox" id="gbSecret"> 비밀로 남기기</label>
         <div><button class="btn">SIGN ✦ 남기기</button></div><p class="err" id="gbErr" hidden></p>
       </form>
       ${gbState === 'loading' ? '<p class="hint">불러오는 중…</p>' : gbState === 'error' ? '<p class="err">방명록을 불러오지 못했어요.</p>' : ''}
       <div class="gb">${GB.map(e=>{ const admin = !!(me && me.is_admin), open = e.message != null;
         return `<article class="gb-entry"><header><span>✦ ${esc(e.name)}${e.secret ? '<span class="lock">🔒 SECRET</span>' : ''}</span><span>${fmt(e.created_at)}</span></header>
         ${open ? `<p>${esc(e.message)}</p>` : '<p class="sealed">비밀 방명록이에요.</p>'}
-        ${e.reply && open && gbReplying !== e.id ? `<div class="reply"><b>↳ REPLY · ${fmt(e.replied_at)}</b><p>${esc(e.reply)}</p></div>` : ''}
+        ${e.replied_at && gbReplying !== e.id ? `<div class="reply"><b>↳ REPLY · ${fmt(e.replied_at)}</b>${e.reply ? `<p>${esc(e.reply)}</p>` : ''}</div>` : ''}
         ${admin && gbReplying === e.id ? `<form class="rform" data-rform="${e.id}"><textarea maxlength="500" placeholder="답글" aria-label="답글">${esc(e.reply || '')}</textarea>
           <div><button type="button" class="del" data-rcancel>취소</button>${e.reply ? '<button type="button" class="del" data-rclear>답글 지우기</button>' : ''}<button class="del">저장</button></div></form>` : ''}
         <footer>${admin && gbReplying !== e.id ? `<button class="del" data-reply="${e.id}">${e.reply ? '답글 고치기' : '답글'}</button>` : ''}${e.mine || admin ? `<button class="del" data-secret="${e.id}">${e.secret ? '공개로 바꾸기' : '비밀로 바꾸기'}</button>` : ''}${admin ? `<button class="del" data-del-gb="${e.id}">삭제</button>` : ''}<button class="like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></footer></article>`; }).join('')}</div>`,
