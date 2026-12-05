@@ -1536,9 +1536,55 @@ function openPage(p, fromHistory){
   if (!fromHistory) history.pushState({ p }, '', '?p=' + encodeURIComponent(p));
   pageFrame.focus();
   const kind = p.split('.')[0];
-  if (kind === 'bucket' && !reduce){ const fr = pageFrame; fr.style.visibility = 'hidden';
+  if (kind === 'memo' && !reduce) pill(pageFrame, () => document.documentElement.classList.add('paged'));
+  else if (kind === 'bucket' && !reduce){ const fr = pageFrame; fr.style.visibility = 'hidden';
     clouds(() => { fr.style.visibility = ''; document.documentElement.classList.add('paged'); }); }
   else pour(pageFrame, kind, () => document.documentElement.classList.add('paged'));
+}
+/* the memo door: one capsule drops into the middle of the screen, lands, cracks,
+   and the page opens out of the split while the powder inside scatters.
+   the frame itself is only revealed by one css transition, never redrawn frame by frame. */
+function pill(fr, done){
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.className = 'pour cloudy'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  fr.style.visibility = 'hidden'; fr.style.clipPath = 'circle(0px at 50% 50%)';
+  const L = Math.max(70, Math.min(150, Math.min(W, H) * .17)), R = L * .23, cx = W / 2, cy = H / 2;
+  const FALL = 620, LAND = 820, CRACK = 1000, t0 = performance.now(), bits = [];
+  let split = false, last = t0;
+  const half = (side, cols) => {            // one half of the capsule, its round end on `side`, flat end at 0
+    const len = L / 2;
+    g.beginPath(); g.moveTo(0, -R); g.lineTo(side * (len - R), -R); g.arc(side * (len - R), 0, R, -Math.PI / 2, Math.PI / 2, side < 0); g.lineTo(0, R); g.closePath();
+    const gr = g.createLinearGradient(0, -R, 0, R); gr.addColorStop(0, cols[0]); gr.addColorStop(.45, cols[1]); gr.addColorStop(1, cols[2]);
+    g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(4,20,26,.35)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(side > 0 ? 3 : -(len - R * .6), -R * .62, len - R * .6 - 3, R * .2);
+  };
+  const A = ['#ffffff', '#f3efe3', '#c9c2ae'], B = ['#d9f6fa', '#7fc9d6', '#2f6d78'];
+  const step = now => {
+    const t = now - t0, dt = Math.min(3, (now - last) / 16.7); last = now;
+    g.clearRect(0, 0, W, H);
+    let y = cy, rot = .22, sq = 1, shake = 0, gap = 0, spin = 0, alpha = 1;
+    if (t < FALL){ const u = t / FALL; y = -L + (cy + L) * u * u; rot = -.9 + 1.12 * u; }
+    else if (t < LAND){ const u = (t - FALL) / (LAND - FALL); y = cy - Math.sin(u * Math.PI) * L * .18; sq = 1 + Math.sin(u * Math.PI * 2) * .07 * (1 - u); }
+    else if (t < CRACK){ shake = Math.sin(t * .35) * 2.2 * ((t - LAND) / (CRACK - LAND)); gap = (t - LAND) / (CRACK - LAND) * 2; }
+    else { const u = Math.min(1, (t - CRACK) / 700), e = 1 - Math.pow(1 - u, 3); gap = 2 + e * Math.max(W, H) * .5; spin = e * 1.4; alpha = 1 - Math.max(0, (u - .45) / .55);
+      if (!split){ split = true;
+        for (let i = 0; i < 170; i++){ const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 15;
+          bits.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, r: .8 + Math.random() * 2.6, c: ['#ffffff', '#cfeff2', '#7fc9d6', '#f3efe3'][i % 4], a: 1 }); }
+        fr.style.visibility = ''; void fr.offsetWidth;
+        fr.style.transition = 'clip-path .8s cubic-bezier(.55,0,.2,1)'; fr.style.clipPath = `circle(${Math.ceil(Math.hypot(W, H) / 2) + 10}px at 50% 50%)`;
+        setTimeout(() => { fr.style.transition = ''; fr.style.clipPath = ''; done(); }, 850); } }
+    if (alpha > 0){
+      g.save(); g.globalAlpha = alpha; g.translate(cx + shake, y); g.rotate(rot); g.scale(sq, 2 - sq);
+      g.save(); g.translate(-gap / 2, -gap * .08); g.rotate(-spin); half(-1, A); g.restore();
+      g.save(); g.translate(gap / 2, gap * .08); g.rotate(spin); half(1, B); g.restore();
+      g.restore(); }
+    for (let i = bits.length - 1; i >= 0; i--){ const b = bits[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.pow(.95, dt); b.vy = b.vy * Math.pow(.95, dt) + .05 * dt; b.a -= .014 * dt;
+      if (b.a <= 0){ bits.splice(i, 1); continue; } g.globalAlpha = b.a; g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    if (t < CRACK + 750 || bits.length) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
 }
 /* the bucket list's door: clouds roll in from every side until there is nothing but cloud,
    the world behind them changes, then they part and drift off. `swap` runs while the screen is all cloud. */
