@@ -28,19 +28,19 @@
   function populate(){
     seeded = W; let s = 4242; rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     specks = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: R(0, W), y: R(0, H), v: R(.04, .22), z: rnd(), w: R(0, 6) }));
-    sparks = Array.from({ length: Math.max(6, Math.round(W / 140)) }, () => ({ x: R(0, W), y: Y(R(.15, .8)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
+    sparks = Array.from({ length: Math.max(6, Math.round(W / 140)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
     bubbles = Array.from({ length: 26 }, () => ({ x: R(0, W), y: Y(R(.2, 1)), v: R(.15, .45), r: R(1.5, 3.5), w: R(0, 6) }));
     const dir = () => rnd() < .5 ? 1 : -1;
     fish = [
       // long slender ones (needlefish / sardines), in loose groups
-      ...Array.from({ length: 7 }, () => ({ k: 'slim', len: R(70, 120), y: Y(R(.16, .5)) })),
-      ...Array.from({ length: 6 }, () => ({ k: 'small', len: R(34, 52), y: Y(R(.2, .62)) })),
+      ...Array.from({ length: 9 }, () => ({ k: 'slim', len: R(52, 88), y: Y(R(.14, .96)) })),
+      ...Array.from({ length: 8 }, () => ({ k: 'small', len: R(26, 40), y: Y(R(.14, .96)) })),
       // big spotted one with scales
-      ...Array.from({ length: 2 }, () => ({ k: 'big', len: R(170, 220), y: Y(R(.3, .55)) })),
+      ...Array.from({ length: 2 }, () => ({ k: 'big', len: R(120, 160), y: Y(R(.2, .9)) })),
       // a striped oarfish winding through
-      { k: 'oar', len: R(320, 420), y: Y(R(.5, .66)) },
-    ].map(f => ({ ...f, x: R(-100, W + 100), v: (f.k === 'big' || f.k === 'oar' ? R(.12, .22) : R(.2, .5)) * dir(), ph: R(0, 6), bob: R(0, 6) }));
-    jellies = Array.from({ length: 5 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.35, .85)), r: [46, 30, 22, 36, 18][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
+      { k: 'oar', len: R(240, 310), y: Y(R(.35, .85)) },
+    ].map((f, i, all) => ({ ...f, y: f.k === 'oar' ? f.y : Y(.14 + .82 * (((i * 7) % all.length) + rnd()) / all.length), x: R(-100, W + 100), v: (f.k === 'big' || f.k === 'oar' ? R(.12, .22) : R(.2, .5)) * dir(), ph: R(0, 6), bob: R(0, 6) }));
+    jellies = Array.from({ length: 5 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
     sharks = Array.from({ length: 16 }, () => ({ a: R(0, Math.PI * 2), rr: R(.15, 1), sz: R(.45, 1), sp: R(.00012, .00025) * (rnd() < .85 ? 1 : -1), ph: R(0, 6) }))
       .sort((a, b) => a.sz - b.sz);
   }
@@ -48,15 +48,20 @@
   /* ---- drawing helpers ---- */
   function backdrop(){
     const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, 'rgba(0,0,0,0)');
-    bg.addColorStop(.06, 'rgba(1,5,14,.75)');
-    bg.addColorStop(.16, '#020a18');
-    bg.addColorStop(.42, '#031024');
-    bg.addColorStop(.7, '#01060f');
+    bg.addColorStop(0, 'rgba(2,10,24,0)');
+    bg.addColorStop(.05, 'rgba(2,10,24,.18)');
+    bg.addColorStop(.1, 'rgba(3,13,30,.42)');
+    bg.addColorStop(.15, 'rgba(3,15,34,.68)');
+    bg.addColorStop(.2, 'rgba(3,16,36,.88)');
+    bg.addColorStop(.25, '#031024');
+    bg.addColorStop(.32, '#020c1c');
+    bg.addColorStop(.4, '#010710');
+    bg.addColorStop(.47, '#000307');
+    bg.addColorStop(.52, '#000');
     bg.addColorStop(1, '#000');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     // a faint cold haze in the middle of the water, nothing coming from above
-    const hz = g.createRadialGradient(W * .5, Y(.42), 0, W * .5, Y(.42), Math.max(W, H) * .5);
+    const hz = g.createRadialGradient(W * .5, Y(.24), 0, W * .5, Y(.24), Math.max(W, H) * .32);
     hz.addColorStop(0, 'rgba(20,70,110,.16)'); hz.addColorStop(1, 'rgba(20,70,110,0)');
     g.fillStyle = hz; g.fillRect(0, 0, W, H);
   }
@@ -124,7 +129,7 @@
   }
   // pale sharks seen from below, circling slowly in the black
   function shark(s, t){
-    const cx = W * .5, cy = Y(.86), rx = Math.min(W * .42, 520) * s.rr, ry = Y(.08) * s.rr + 20;
+    const cx = W * .5, cy = Y(.8), rx = Math.min(W * .42, 520) * s.rr, ry = Y(.1) * s.rr + 20;
     const a = s.a + t * s.sp, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
     const heading = Math.atan2(Math.cos(a) * ry * Math.sign(s.sp), -Math.sin(a) * rx * Math.sign(s.sp));
     const L = (W < 600 ? 80 : 135) * s.sz, sw = Math.sin(t / 500 + s.ph) * .12;
@@ -174,7 +179,7 @@
       b.y -= still ? 0 : b.v; b.x += still ? 0 : Math.sin(t / 600 + b.w) * .25; if (b.y < Y(.12)) { b.y = H; b.x = R(0, W); }
       g.strokeStyle = 'rgba(140,230,240,.28)'; g.lineWidth = 1; g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.stroke();
     }
-    jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.25)) j.y = Y(.9); } jelly(j, t); });
+    jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.18)) j.y = Y(.98); } jelly(j, t); });
     fish.forEach(f => { if (!still){ f.x += f.v; const m = f.len + 60; if (f.x > W + m) f.x = -m; if (f.x < -m) f.x = W + m; } lineFish(f, t); });
     sparks.forEach(s => sparkle(s, t));
   }

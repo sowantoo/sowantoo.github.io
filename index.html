@@ -331,6 +331,11 @@ input::placeholder,textarea::placeholder{color:#4b5190}
     <button id="eggBtn" aria-label="신비로운 알. 누르면 반응하고, 물을 들고 누르면 물을 줍니다"><canvas class="px" id="egg" width="40" height="52"></canvas></button>
   </div>
 
+  <button class="thing" data-sprite="fountain" data-fountain="1" data-scale="5" style="--x:80%;--y:72%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="bottle" data-open="diary" style="--x:88%;--y:16%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="asteroid" data-decoy="심연의 돌은 조금 따뜻해요." style="--x:30%;--y:84%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="sparkle" data-decoy="여기까지 내려온 사람은 많지 않아요." style="--x:30%;--y:12%" aria-label="떠다니는 물체"></button>
+
   <a class="down" href="#orbit" aria-label="아래로">▼</a>
 </section>
 
@@ -380,10 +385,6 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <div class="frag pix" style="left:10%;top:93%" data-t="YOU HAVE REACHED THE BOTTOM (ALMOST)" aria-hidden="true"></div>
   <div class="frag mono v wide" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
 
-  <button class="thing" data-sprite="fountain" data-fountain="1" data-scale="5" style="--x:32%;--y:58%" aria-label="떠다니는 물체"></button>
-  <button class="thing" data-sprite="bottle" data-open="diary" style="--x:76%;--y:46%" aria-label="떠다니는 물체"></button>
-  <button class="thing" data-sprite="asteroid" data-decoy="심연의 돌은 조금 따뜻해요." style="--x:60%;--y:76%" aria-label="떠다니는 물체"></button>
-  <button class="thing" data-sprite="sparkle" data-decoy="여기까지 내려온 사람은 많지 않아요." style="--x:14%;--y:30%" aria-label="떠다니는 물체"></button>
 </section>
 
 <footer class="end">
@@ -1430,5 +1431,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js"></script>
+<script src="sea.js?v=2"></script>
 </body></html>
