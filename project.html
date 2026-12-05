@@ -84,7 +84,8 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .dbody .st{font-family:var(--font-pixel);font-size:10px;letter-spacing:.12em;color:#8e97f2}
 .dbody .st.on{color:var(--paper)}
 .dbody p{margin:0;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.95;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
-.dbody img{max-width:100%;max-height:46vh;display:block}
+.dbody img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;object-fit:contain}
+.view .world{transition:opacity .7s}.view.dived .world{opacity:.14}
 .dbody a,.dbody button{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 .dbody a:hover,.dbody button:hover{color:#fff}
 .scard{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));top:56px;width:min(360px,calc(100% - 32px));max-height:calc(100vh - 90px);overflow:auto;
@@ -96,7 +97,7 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .scard .st{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:#8e97f2}
 .scard .st.on{color:var(--paper)}
 .scard p{margin:0;font-family:var(--font-text);font-size:14px;line-height:1.8;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere}
-.scard img{width:100%;display:block;border:1px solid #1c2050}
+.scard img{width:100%;height:auto;max-height:60vh;object-fit:contain;display:block;border:1px solid #1c2050}
 .scard a.out{justify-self:start;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 .scard a.out:hover{color:#fff}
 .scard label{display:grid;gap:4px;font-size:11px;color:#6a70b0}
@@ -117,11 +118,11 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .gform .arts canvas{width:100%;image-rendering:pixelated;display:block}
 .gform .go{display:flex;gap:14px;justify-content:flex-end;font-family:var(--font-pixel);font-size:11px}
 .gform .go button{color:var(--ink-soft)}.gform .go button:hover{color:var(--paper)}
-.gpanel{position:fixed;z-index:21;left:max(14px,env(safe-area-inset-left,0px));bottom:14px;width:min(300px,calc(100% - 28px));display:grid;gap:8px;font-size:12px;background:rgba(0,0,0,.7);padding:10px}
+.gpanel{position:fixed;z-index:21;left:max(14px,env(safe-area-inset-left,0px));bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 50px));max-height:calc(100vh - 130px);overflow:auto;width:min(300px,calc(100% - 28px));display:grid;gap:8px;font-size:12px;background:rgba(0,0,0,.7);padding:10px}
 .gpanel ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:24vh;overflow:auto}
 .gpanel li{display:flex;gap:8px;justify-content:space-between;color:var(--ink-soft)}
 .gpanel li button{color:#4b5190;font-family:var(--font-mono);font-size:11px}.gpanel li button:hover{color:#ff6b7a}
-.gpanel form{display:flex;gap:8px}.gpanel form input{flex:1;font-size:13px}
+.gpanel form{display:flex;gap:8px}.gpanel .gname{width:100%;font-family:"Gowun Batang",serif;font-size:15px;color:var(--paper);background:transparent;border:0;border-bottom:1px dashed #2a2f66;padding:2px 0}.gpanel .gname:focus{outline:none;border-bottom-color:#8e97f2}.gpanel form input{flex:1;font-size:13px}
 .gpanel .row{display:flex;gap:14px;font-family:var(--font-mono);font-size:11px}
 .gpanel select,.gpanel .row button{color:#4b5190;background:#000;border:0;font-family:var(--font-mono);font-size:11px}
 .gpanel .row button:hover{color:#ff6b7a}
@@ -575,7 +576,8 @@ function dive(o, g){
   view.classList.add('dived'); el.classList.add('dv'); paused = true;
   requestAnimationFrame(() => el.style.transform = `translate(${Math.round(W / 2 - w * k / 2)}px, ${Math.round(top)}px) scale(${k})`);
   const img = stepImg(st), admin = !!(U.me && U.me.is_admin), d = document.createElement('div');
-  d.className = 'dbody'; d.style.left = Math.max(24, W / 2 - 260) + 'px'; d.style.width = Math.min(520, W - 48) + 'px'; d.style.top = Math.round(top + h * k + 18) + 'px';
+  const dw = Math.min(560, W - 48), dt = Math.round(top + h * k + 18);
+  d.className = 'dbody'; d.style.left = Math.round((W - dw) / 2) + 'px'; d.style.width = dw + 'px'; d.style.top = dt + 'px'; d.style.maxHeight = Math.max(160, H - dt - 24) + 'px';
   d.innerHTML = `<span class="st${st.done ? ' on' : ''}">${st.done ? '■ DONE' : '□ ON THE WAY'}</span>
     ${st.note ? `<p>${esc(st.note)}</p>` : ''}${img ? `<img src="${esc(img)}" alt="">` : ''}
     ${safeUrl(st.link) ? `<a href="${esc(st.link)}" target="_blank" rel="noopener noreferrer">LINK ↗</a>` : ''}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
@@ -592,7 +594,7 @@ function panel(g){
   let p = $('#gpanel'); if (!(U.me && U.me.is_admin)){ if (p) p.remove(); return; }
   if (!p){ p = document.createElement('div'); p.className = 'gpanel'; p.id = 'gpanel'; document.body.appendChild(p); p.onclick = e => e.stopPropagation(); }
   const st = stepsOf(g.id);
-  p.innerHTML = `<ul>${st.map(x => `<li><span>${x.done ? '■' : '□'} ${esc(x.title)}</span><button data-rm="${x.id}" aria-label="지우기">×</button></li>`).join('')}</ul>
+  p.innerHTML = `<input class="gname" maxlength="40" value="${esc(g.title)}" aria-label="목표 이름"><ul>${st.map(x => `<li><span>${x.done ? '■' : '□'} ${esc(x.title)}</span><button data-rm="${x.id}" aria-label="지우기">×</button></li>`).join('')}</ul>
     <form><input maxlength="80" placeholder="+ 진척" aria-label="진척 추가"><button class="btn">ADD</button></form>
     <div class="row"><select aria-label="그림">${ARTS.map(k => `<option${k === g.art ? ' selected' : ''}>${k}</option>`).join('')}</select><button type="button" class="gdel">목표 지우기</button></div>`;
   p.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.from('goal_steps').delete().eq('id', +b.dataset.rm);
@@ -600,6 +602,11 @@ function panel(g){
   p.querySelector('form').onsubmit = async e => { e.preventDefault(); const v = p.querySelector('input').value.trim(); if (!v) return;
     const { data, error } = await sb.from('goal_steps').insert({ goal_id: g.id, title: v }).select().single();
     if (error){ toast('추가하지 못했어요.'); return; } steps.push(data); zoomTo(g.id, true); $('#gpanel input').focus(); };
+  const gn = p.querySelector('.gname');
+  gn.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); gn.blur(); } if (e.key === 'Escape'){ gn.value = g.title; gn.blur(); } };
+  gn.onchange = async () => { const t = gn.value.trim(); if (!t || t === g.title){ gn.value = g.title; return; }
+    const { error } = await sb.from('goals').update({ title: t }).eq('id', g.id);
+    if (error){ toast('바꾸지 못했어요.'); gn.value = g.title; return; } g.title = t; drawMap(); drawDone(); zoomTo(g.id, true); };
   p.querySelector('select').onchange = async e => { const { error } = await sb.from('goals').update({ art: e.target.value }).eq('id', g.id);
     if (error){ toast('바꾸지 못했어요.'); return; } g.art = e.target.value; drawMap(); zoomTo(g.id, true); };
   p.querySelector('.gdel').onclick = async () => { if (!confirm(`"${g.title}" 목표를 지울까요? 진척도 함께 지워져요.`)) return;
