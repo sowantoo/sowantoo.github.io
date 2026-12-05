@@ -244,6 +244,30 @@ body.editing .marquee{pointer-events:auto}
 .acct:hover{color:var(--paper)}
 #pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:110;background:#000;color-scheme:dark}
 canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-events:none}canvas.cloudy{z-index:130;pointer-events:auto}
+/* the logbook's door: an old search page, a query typed in, the cursor presses search, it loads */
+.www{position:fixed;inset:0;z-index:130;background:#000;display:grid;place-items:center;transition:opacity .35s ease;--b:#3d8ee6;font-family:"Courier New",ui-monospace,monospace;color:var(--b)}
+.www.gone{opacity:0}
+.www .st{position:relative;width:min(94vw,86vh,640px);aspect-ratio:1/1.08;animation:wwwin .32s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes wwwin{from{transform:scale(.9);opacity:0}}
+.www svg.arc{position:absolute;left:0;top:0;width:100%;overflow:visible}
+.www svg.arc text{fill:var(--b);font-weight:700;letter-spacing:.06em}
+.www canvas{position:absolute;left:11%;top:19%;width:78%;height:auto}
+.www .q{position:absolute;left:2%;top:31%;width:60%;background:#000;border:.28em solid var(--b);border-radius:1.1em;padding:.7em 1em .9em;font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em}
+.www .q .in{display:flex;align-items:center;gap:.8em;padding-bottom:.55em;border-bottom:1px solid rgba(61,142,230,.5);min-height:1.4em}
+.www .q .in i{display:inline-block;width:1px;height:1.1em;background:var(--b);animation:wwwk .9s steps(1) infinite}
+@keyframes wwwk{50%{opacity:0}}
+.www .q ul{list-style:none;margin:.5em 0 0;padding:0;display:grid;gap:.3em}
+.www .q li{display:flex;gap:.8em;align-items:center;white-space:nowrap;overflow:hidden}
+.www .q li b{font-weight:700}
+.www .q svg{width:.95em;height:.95em;flex:none}
+.www .bt{position:absolute;top:67%;height:2.3em;display:grid;place-items:center;padding:0 1.2em;background:#000;border:.22em solid var(--b);font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:1em;white-space:nowrap}
+.www .bt.on{background:var(--b);color:#000}
+.www .bar{position:absolute;left:28%;width:44%;top:80%;height:1.3em;border:.18em solid var(--b);padding:.15em;display:flex;gap:.15em;opacity:0}
+.www .bar.on{opacity:1}
+.www .bar span{flex:1;background:var(--b);visibility:hidden}
+.www .cur{position:absolute;left:0;top:0;width:24%;transition:transform .75s cubic-bezier(.45,0,.2,1);transform-origin:8% 4%}
+.www .cur svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .1s}
+.www .cur.press svg{transform:scale(.88)}
 html.paged{overflow:hidden}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -1626,6 +1650,7 @@ function openPage(p, fromHistory){
   pageFrame.focus();
   const kind = p.split('.')[0];
   if (kind === 'memo' && !reduce) pill(pageFrame, () => document.documentElement.classList.add('paged'));
+  else if (kind === 'diary' && !reduce) web(pageFrame, () => document.documentElement.classList.add('paged'));
   else if (kind === 'bucket' && !reduce){ const fr = pageFrame; fr.style.visibility = 'hidden';
     clouds(() => { fr.style.visibility = ''; document.documentElement.classList.add('paged'); }); }
   else pour(pageFrame, kind, () => document.documentElement.classList.add('paged'));
@@ -1674,6 +1699,54 @@ function pill(fr, done){
     if (t < CRACK + 750 || bits.length) requestAnimationFrame(step); else cv.remove();
   };
   requestAnimationFrame(step);
+}
+/* the logbook's door: the old web. a search page pops up, "diary" is typed in,
+   the cursor comes in and presses search, it loads, and the page is there */
+function web(fr, done){
+  fr.style.visibility = 'hidden';
+  const ov = document.createElement('div'); ov.className = 'www'; ov.setAttribute('aria-hidden', 'true');
+  const mag = '<svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>';
+  ov.innerHTML = `<div class="st">
+    <svg class="arc" viewBox="0 0 100 40"><path id="wwwArc" d="M2 40 Q50 -6 98 40" fill="none"/><text font-size="5.7"><textPath href="#wwwArc" startOffset="50%" text-anchor="middle">Welcome to the World Wide Web</textPath></text></svg>
+    <canvas></canvas>
+    <div class="q"><div class="in">${mag}<span class="t"></span><i></i></div><ul></ul></div>
+    <div class="bt b1" style="left:24%">Search</div><div class="bt b2" style="left:56%">I'm Feeling Lucky</div>
+    <div class="bar">${'<span></span>'.repeat(12)}</div>
+    <div class="cur"><svg viewBox="0 0 60 80"><path d="M3 3 L3 62 L17 49 L28 74 L39 69 L28 45 L47 45 Z" fill="#000" stroke="#3d8ee6" stroke-width="4" stroke-linejoin="round"/></svg></div></div>`;
+  document.body.appendChild(ov);
+  const st = ov.querySelector('.st'), S = st.offsetWidth; st.style.fontSize = S / 34 + 'px';
+  // the globe: rows of ones and zeros inside a circle, cut by meridians and parallels
+  const cv = ov.querySelector('canvas'), dpr = Math.min(2, devicePixelRatio || 1), D = Math.round(S * .78);
+  cv.width = D * dpr; cv.height = D * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const r = D / 2 - 2, fs = Math.max(7, D / 46);
+  g.save(); g.beginPath(); g.arc(D / 2, D / 2, r, 0, 7); g.clip();
+  g.fillStyle = '#3d8ee6'; g.font = `700 ${fs}px "Courier New", monospace`; g.textBaseline = 'top';
+  for (let y = 0; y < D; y += fs * 1.05){ let t = ''; while (t.length * fs * .6 < D + 20) t += Math.random() < .5 ? '0' : '1'; if (Math.random() < .3) t = t.replace(/^(.{20,40}?)(.{4})/, (m, a) => a + '    '); g.fillText(t, 0, y); }
+  g.strokeStyle = '#000'; g.lineWidth = Math.max(3, D / 70);
+  for (let k = -3; k <= 3; k++){ g.beginPath(); g.ellipse(D / 2, D / 2, Math.abs(k) / 3 * r + .5, r, 0, 0, 7); g.stroke(); }
+  for (let k = -3; k <= 3; k++){ const yy = D / 2 + k / 3.6 * r, hw = Math.sqrt(Math.max(0, r * r - (yy - D / 2) ** 2)); g.beginPath(); g.ellipse(D / 2, yy - k * 2, hw, hw * .12, 0, k < 0 ? Math.PI : 0, k < 0 ? 2 * Math.PI : Math.PI); g.stroke(); }
+  g.restore(); g.lineWidth = Math.max(4, D / 60); g.strokeStyle = '#000'; g.beginPath(); g.arc(D / 2, D / 2, r, 0, 7); g.stroke();
+  const wait = ms => new Promise(f => setTimeout(f, ms)), tEl = ov.querySelector('.t'), ul = ov.querySelector('ul'), cur = ov.querySelector('.cur'), b1 = ov.querySelector('.b1');
+  const SUG = [' ', ' of today', ' nobody reads', ' at 3am', ' of a sleepless night', ' entry'];
+  const at = (x, y) => cur.style.transform = `translate(${x}px,${y}px)`;
+  cur.style.transition = 'none'; at(S * 1.05, S * .95); void cur.offsetWidth; cur.style.transition = '';
+  (async () => {
+    await wait(420);
+    const q = 'diary';
+    for (let i = 1; i <= q.length; i++){ tEl.textContent = q.slice(0, i);
+      if (i >= 2) ul.innerHTML = SUG.map(x => `<li>${mag}<span>${q.slice(0, i)}<b>${(q.slice(i) + x).trimEnd()}</b></span></li>`).join('');
+      await wait(130 + Math.random() * 90); }
+    await wait(200);
+    const bb = b1.getBoundingClientRect(), sb0 = st.getBoundingClientRect();
+    at(bb.left - sb0.left + bb.width * .55, bb.top - sb0.top + bb.height * .45);
+    await wait(800);
+    cur.classList.add('press'); b1.classList.add('on'); await wait(140); cur.classList.remove('press');
+    const bar = ov.querySelector('.bar'), cells = [...bar.children]; bar.classList.add('on');
+    for (const c of cells){ c.style.visibility = 'visible'; await wait(55 + Math.random() * 70); }
+    await wait(120);
+    fr.style.visibility = ''; ov.classList.add('gone'); done();
+    setTimeout(() => ov.remove(), 400);
+  })();
 }
 /* the bucket list's door: clouds roll in from every side until there is nothing but cloud,
    the world behind them changes, then they part and drift off. `swap` runs while the screen is all cloud. */
