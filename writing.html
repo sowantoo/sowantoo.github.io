@@ -16,7 +16,6 @@
 <style>
 :root{--exit:#e9e6de}
 :root{--font-text:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.head{align-items:center}
 .src{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:30px;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
 .src button{color:#4b5190}
 .src button:hover{color:var(--ink-soft)}
@@ -46,7 +45,6 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 .fig .it:hover,.fig .it:focus-visible{opacity:1;color:#fff;outline:none}
 .fig .it:hover i{color:#cfccc4}
 /* three things, one under another: the figure (titles), the wave (a line of each post), the code (one bar per post) */
-.head{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#e9e6de 45%,#bdb9ae);box-shadow:0 0 24px rgba(255,255,255,.18)}
 .fig.wave{margin-top:14px;animation-duration:17s}
 .sn{font-family:var(--font-text);font-size:var(--ss);color:#a19e96;padding:0 .3em 0 0;white-space:nowrap;transition:color .2s}
 .sn:hover,.sn:focus-visible{color:#fff;outline:none}
@@ -70,7 +68,6 @@ canvas.ash{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixe
 @media (prefers-reduced-motion:reduce){.drop .ln2,.drop .col::before{animation:none}}
 @media (prefers-reduced-motion:reduce){.fig{animation:none}}
 /* opening a title: it spreads out like a drop in water */
-.head{display:flex;gap:10px;justify-content:flex-start}
 .plus{position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right,0px));top:10px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink-soft);transition:color .2s,transform .25s ease}
 .plus svg{shape-rendering:crispEdges}
 .plus:hover{color:var(--paper);transform:rotate(90deg)}
@@ -171,11 +168,11 @@ const BODY = [
   [[230, 200, 16], [245, 270, 13]], [[245, 270, 12], [248, 340, 10], [246, 395, 8]], [[246, 400, 10]],   // arm, hand
   [[280, 195, 14], [305, 265, 12]], [[305, 265, 11], [320, 325, 9], [326, 370, 7]], [[327, 374, 8]]       // other arm
 ];
-const HEAD = [110, 218, 46], TILT = -.06, OFFY = 100;
+const HEAD = [108, 214, 44], TILT = -.06, OFFY = 100;
 function bodyMask(W, H){
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), k = W / 1000;
   c.fillStyle = '#fff'; c.translate(W / 2, H / 2); c.rotate(TILT); c.translate(-W / 2, -H / 2);
-  BODY.forEach(path => { if (path.length === 1){ const [x, y, r] = path[0]; c.beginPath(); c.arc(x * k, (y - OFFY) * k, r * k, 0, 7); c.fill(); return; }
+  [...BODY, [HEAD]].forEach(path => { if (path.length === 1){ const [x, y, r] = path[0]; c.beginPath(); c.arc(x * k, (y - OFFY) * k, r * k, 0, 7); c.fill(); return; }
     for (let i = 0; i < path.length - 1; i++){ const [x0, y0, r0] = path[i], [x1, y1, r1] = path[i + 1];
       for (let t = 0; t <= 1; t += .04){ c.beginPath(); c.arc((x0 + (x1 - x0) * t) * k, (y0 + (y1 - y0) * t - OFFY) * k, (r0 + (r1 - r0) * t) * k, 0, 7); c.fill(); } } });
   return c.getImageData(0, 0, W, H).data;
@@ -221,10 +218,6 @@ function render(){
         : `<button class="it" data-i="${i}"><b>${esc(p.title)}</b>${sn ? `<i>${esc(sn)}</i>` : ''}</button>`;
       used += itemW(p); }
     html += `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${R}px;--fs:${fs.toFixed(1)}px;--ss:${ss.toFixed(1)}px"><div style="--o:${off}px">${items}</div></div>`; });
-  // the head: just a round, pale moon
-  const k = W / 1000, hx = HEAD[0] * k - W / 2, hy = (HEAD[1] - OFFY) * k - H / 2, hr = HEAD[2] * k;
-  const cx = W / 2 + hx * Math.cos(TILT) - hy * Math.sin(TILT), cy = H / 2 + hx * Math.sin(TILT) + hy * Math.cos(TILT);
-  html += `<span class="head" style="left:${(cx - hr).toFixed(1)}px;top:${(cy - hr).toFixed(1)}px;width:${(hr * 2).toFixed(1)}px;height:${(hr * 2).toFixed(1)}px"></span>`;
   fig.innerHTML = html;
   // the wave: the small lines alone, packed tight
   const R2 = Math.max(6, Math.round(ss * 1.25)); meas.font = `${ss}px sans-serif`; let wv = '', c2 = cur;
