@@ -243,7 +243,7 @@ body.editing .marquee{pointer-events:auto}
 .acct{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 64px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct:hover{color:var(--paper)}
 #pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:110;background:#000;color-scheme:dark}
-canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-events:none}
+canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-events:none}canvas.cloudy{z-index:130;pointer-events:auto}
 html.paged{overflow:hidden}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -1535,7 +1535,56 @@ function openPage(p, fromHistory){
   document.body.appendChild(pageFrame);
   if (!fromHistory) history.pushState({ p }, '', '?p=' + encodeURIComponent(p));
   pageFrame.focus();
-  pour(pageFrame, p.split('.')[0], () => document.documentElement.classList.add('paged'));
+  const kind = p.split('.')[0];
+  if (kind === 'bucket' && !reduce){ const fr = pageFrame; fr.style.visibility = 'hidden';
+    clouds(() => { fr.style.visibility = ''; document.documentElement.classList.add('paged'); }); }
+  else pour(pageFrame, kind, () => document.documentElement.classList.add('paged'));
+}
+/* the bucket list's door: clouds roll in from every side until there is nothing but cloud,
+   the world behind them changes, then they part and drift off. `swap` runs while the screen is all cloud. */
+let CLOUD = null;
+function cloudSprite(){
+  if (CLOUD) return CLOUD;
+  const c = document.createElement('canvas'), w = 420, h = 260; c.width = w; c.height = h; const g = c.getContext('2d');
+  const puff = (x, y, r, a) => { const gr = g.createRadialGradient(x, y - r * .25, r * .1, x, y, r);
+    gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.6, `rgba(246,250,255,${a * .9})`); gr.addColorStop(1, 'rgba(225,236,250,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  [[110, 160, 80], [190, 120, 100], [280, 140, 90], [340, 170, 64], [210, 180, 90], [70, 185, 52]].forEach(([x, y, r]) => puff(x, y, r, 1));
+  [[170, 95, 50, .7], [260, 100, 46, .6]].forEach(([x, y, r, a]) => puff(x, y, r, a));
+  return CLOUD = c;
+}
+function clouds(swap){
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.className = 'pour cloudy'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); const sp = cloudSprite(), cx = W / 2, cy = H / 2;
+  const cols = Math.ceil(W / 210) + 1, rows = Math.ceil(H / 150) + 1, list = [];
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++){
+    const x = (i + .5) / cols * W + (Math.random() - .5) * 90, y = (j + .5) / rows * H + (Math.random() - .5) * 70;
+    let dx = x - cx, dy = y - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const far = Math.max(W, H) * (.75 + Math.random() * .4);
+    list.push({ x, y, dx, dy, far, s: .9 + Math.random() * .8, d: Math.random() * .25, flip: Math.random() < .5 }); }
+  list.sort((a, b) => a.s - b.s);
+  const IN = 900, HOLD = 260, OUT = 1300, t0 = performance.now();
+  const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x;
+  let swapped = false;
+  const step = now => {
+    const t = now - t0; g.clearRect(0, 0, W, H);
+    let k, fade, veil;                                   // k: 1 = clouds in place, 0 = gone outward
+    if (t < IN){ k = null; veil = Math.max(0, (t / IN - .55) / .45); }
+    else if (t < IN + HOLD){ k = 1; veil = 1; if (!swapped){ swapped = true; swap(); } }
+    else { k = null; veil = Math.max(0, 1 - (t - IN - HOLD) / (OUT * .35)); }
+    if (veil > 0){ const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgba(226,238,250,${veil})`); gr.addColorStop(1, `rgba(248,251,255,${veil})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    for (const c of list){
+      let p, a = 1;
+      if (t < IN){ const u = Math.max(0, Math.min(1, (t / IN - c.d) / (1 - c.d))); p = 1 - eo(u); }
+      else if (t < IN + HOLD) p = 0;
+      else { const u = Math.max(0, Math.min(1, ((t - IN - HOLD) / OUT - c.d * .6) / (1 - c.d * .6))); p = ei(u) * 1.2; a = 1 - Math.max(0, (u - .5) / .5); }
+      const x = c.x + c.dx * c.far * p, y = c.y + c.dy * c.far * p, w = 420 * c.s * (1 + (1 - Math.min(1, p)) * .25), h = 260 * c.s * (1 + (1 - Math.min(1, p)) * .25);
+      g.globalAlpha = a; g.save(); g.translate(x, y); if (c.flip) g.scale(-1, 1); g.drawImage(sp, -w / 2, -h / 2, w, h); g.restore(); }
+    g.globalAlpha = 1;
+    if (t < IN + HOLD + OUT) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
 }
 /* a page doesn't jump in: its world pours down from the top, with its own things falling ahead of the edge */
 const POUR = {
@@ -1572,7 +1621,9 @@ function pour(fr, kind, done){
 }
 function closePage(fromHistory){
   if (!pageFrame || pageFrame.hidden) return;
-  pageFrame.remove(); pageFrame = null; document.documentElement.classList.remove('paged'); document.title = baseTitle;
+  const fr = pageFrame; pageFrame = null; document.title = baseTitle;
+  const gone = () => { fr.remove(); document.documentElement.classList.remove('paged'); };
+  if (/^bucket\.html/.test(fr.dataset.p || '') && !reduce) clouds(gone); else gone();
   if (!fromHistory) history.pushState({}, '', location.pathname);
 }
 addEventListener('popstate', e => { const p = e.state && e.state.p; p ? openPage(p, true) : closePage(true); });
