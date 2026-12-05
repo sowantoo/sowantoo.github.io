@@ -7,7 +7,6 @@
 <meta name="description" content="memo"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="MEMO · welcome"><meta property="og:description" content="memo"><meta property="og:url" content="https://sowantoo.github.io/memo.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
-<script>if (window.parent !== window) document.documentElement.classList.add('inframe');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
@@ -25,9 +24,6 @@ html,body{background:#010306}
 body{padding:0}
 .wrap{max-width:none;padding:0}
 /* no page furniture: a back arrow (only outside the main page), the red button and three glyphs float over the scene */
-.back{position:fixed;z-index:5;left:max(18px,env(safe-area-inset-left,0px));top:16px;font-family:var(--font-pixel);font-size:14px;color:#4b6a72;text-decoration:none}
-.back:hover{color:var(--paper)}
-html.inframe .back{display:none}
 #peekBtn{position:fixed;z-index:5;right:max(28px,env(safe-area-inset-right,0px));bottom:22px}
 .bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:14px;font-size:14px}
 .bar button{color:#4b6a72}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}

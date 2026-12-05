@@ -590,7 +590,9 @@ function drawFields(t){
   });
 }
 let lastT = 0;
-function loop(t){ if (t - lastT > 160){ drawFields(t); lastT = t; } requestAnimationFrame(loop); }
+// nothing to draw while another page covers this one or the tab is hidden
+const covered = () => document.hidden || document.documentElement.classList.contains('paged');
+function loop(t){ if (t - lastT > 160 && !covered()){ drawFields(t); lastT = t; } requestAnimationFrame(loop); }
 addEventListener('resize', sizeFields); sizeFields(); if (!reduce) requestAnimationFrame(loop);
 
 /* ---------- pixel egg ---------- */
@@ -652,7 +654,7 @@ function drawEgg(){
   }
   if (wob) wob--;
 }
-setInterval(() => { frame++; drawEgg(); }, 180); drawEgg();
+setInterval(() => { if (covered()) return; frame++; drawEgg(); }, 180); drawEgg();
 
 /* ---------- egg talk + water ---------- */
 const LINES = ['…(알이 아주 조금 움직였다)','물 한 방울. 껍질 안쪽이 따뜻해졌어요.','어디선가 작은 심장 소리가 들려요.','첫 번째 금이 갔어요.','안에서 누가 별을 세고 있어요.','금이 별 모양으로 번져요.','곧이에요. 한 번만 더.','태어났어요. 2026년의 첫 번째 별이에요.'];
@@ -1049,7 +1051,7 @@ mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstT
     const ac = ad.querySelector('.ac'); ac.appendChild(cv);
     ac.insertAdjacentHTML('beforeend', `<b>${esc(pick(SHOUT))}</b><small>${esc(pick(SMALL))}</small>`);
     // flicker like a cheap gif
-    if (!reduce){ let on = false; blinkers.push(setInterval(() => { on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260)); }
+    if (!reduce){ let on = false; blinkers.push(setInterval(() => { if (covered()) return; on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260)); }
     ad.querySelector('.ab button').onclick = e => { e.stopPropagation(); ad.remove(); if (layer && !layer.children.length) clearAll(); };
     ac.onclick = () => burst(8);                                   // clicking an ad only brings more ads
     layer.appendChild(ad);
@@ -1569,5 +1571,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=14"></script>
+<script src="sea.js?v=15"></script>
 </body></html>

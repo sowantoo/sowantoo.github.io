@@ -385,7 +385,7 @@
   const st = document.createElement('style'); st.textContent = 'html.sea-hover body{cursor:pointer}'; document.head.appendChild(st);
 
   let on = false, raf = 0;
-  const run = t => { frame(t); if (on && !still) raf = requestAnimationFrame(run); };
+  const run = t => { if (!document.documentElement.classList.contains('paged')) frame(t); if (on && !still) raf = requestAnimationFrame(run); };
   new IntersectionObserver(es => { const v = es.some(e => e.isIntersecting);
     if (v && !on){ on = true; raf = requestAnimationFrame(run); } else if (!v){ on = false; cancelAnimationFrame(raf); } }, { rootMargin: '300px' }).observe(abyss);
   addEventListener('resize', () => { size(); frame(performance.now()); });
