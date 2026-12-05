@@ -2,7 +2,7 @@
 (() => {
   if (!matchMedia('(pointer: fine)').matches) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = 'a[href],button:not(:disabled),[role=button],label,select,summary,input[type=checkbox],input[type=radio],.thing,.ring-node,.core,.pl,.ic,.obj,[data-slot],[data-open]';
+  const SEL = 'a[href],button:not(:disabled),[role=button],label,select,summary,input[type=checkbox],input[type=radio],.thing,.ring-node,.core,.pl,.ic,.obj,[data-slot],[data-open],#inkLayer span.mine';
   const st = document.createElement('style');
   st.textContent = `.cglow{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;z-index:2147483646;opacity:0;transition:opacity .18s ease;
   background:radial-gradient(circle,rgba(240,244,255,.5) 0,rgba(170,188,255,.28) 32%,rgba(120,140,255,0) 70%);mix-blend-mode:screen;will-change:transform}

@@ -182,6 +182,18 @@ body.editing .mov *{pointer-events:none}
 .colorsbtn:hover{color:var(--paper)}
 .quotesbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 312px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
 .quotesbtn:hover{color:var(--paper)}
+.lifebtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 392px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.lifebtn:hover,.inkbtn:hover{color:var(--paper)}
+.inkbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 470px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
+.lrows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.lrows li{display:grid;grid-template-columns:76px 1fr 1.6fr 28px;gap:10px;align-items:center}
+.lrows input{min-width:0}
+.lrows .lv{display:grid;grid-template-columns:1fr 30px;gap:6px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.lrows .lv input{accent-color:var(--ink-soft)}
+.lrows button{color:var(--ink-soft);font-size:16px}.lrows button:hover{color:var(--paper)}
+.lhead{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft);letter-spacing:.06em}
+#inkLayer span.mine{pointer-events:auto;cursor:pointer}
+#inkLayer span.fade{transition:opacity .45s ease,transform .45s ease;opacity:0}
 .qlist{list-style:none;margin:0;padding:0;display:grid}
 .qlist li{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;padding:10px 0;border-top:1px solid #1c2050}
 .qlist li span{font-family:var(--font-text);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
@@ -840,7 +852,8 @@ function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; c
 /* ---------- panel content ---------- */
 const MEMO_SAMPLE = ['알은 일곱 번 물을 주면 깨어난다','27년의 테마 후보: 심해? 온실? 오래된 극장?','방명록 답장은 일요일 밤에','좋아하는 단어: 궤도, 미열, 조각','파란색 잉크 #2130E6'];
 const BUCKET = [{t:'오로라 직접 보기',x:60,y:70},{t:'혼자 야간 기차 끝까지 타보기',x:150,y:40},{t:'책 한 권 만들기',x:240,y:96},{t:'모르는 도시에서 한 달 살기',x:320,y:46},{t:'새벽 바다 수영',x:400,y:120},{t:'직접 만든 게임 출시하기',x:300,y:170},{t:'이 우주를 10년 동안 유지하기',x:150,y:180}];
-const LIFE = [{y:2008,v:0},{y:2010,v:-1,e:'이사'},{y:2013,v:3,e:'첫 단짝'},{y:2016,v:-3,e:'길을 잃음'},{y:2018,v:0},{y:2019,v:2,e:'처음 쓴 시'},{y:2021,v:-2,e:'긴 겨울'},{y:2023,v:4,e:'첫 앱 출시'},{y:2025,v:1},{y:2026,v:3,e:'이 우주를 지음'}];
+let LIFE_SAVED = false;
+let LIFE = [{y:2008,v:0},{y:2010,v:-1,e:'이사'},{y:2013,v:3,e:'첫 단짝'},{y:2016,v:-3,e:'길을 잃음'},{y:2018,v:0},{y:2019,v:2,e:'처음 쓴 시'},{y:2021,v:-2,e:'긴 겨울'},{y:2023,v:4,e:'첫 앱 출시'},{y:2025,v:1},{y:2026,v:3,e:'이 우주를 지음'}];
 const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨졌나요? 물 주고 갑니다 ✦'},{n:'익명의 혜성',d:'2026.12.01',m:'파란색 너무 좋아요. 27년 테마 기대할게요.'}];
 
 /* ---------- shared data (Supabase) ---------- */
@@ -1033,7 +1046,7 @@ const views = {
     const ev = LIFE.filter(p=>p.e).map(p=>{ const up=p.v>=0, ty=Y(p.v)+(up?-14:22);
       return `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="5.5" fill="${up?PAPER:'#000'}" stroke="${PAPER}" stroke-width="2.5"/><text x="${X(p.y)}" y="${ty}" text-anchor="${p.y===x1?'end':'middle'}" font-size="12" fill="${PAPER}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
     return { title:'LIFE.CURVE', html: `
-      <p class="eyebrow"><span>안테나가 받아 적은 오래된 신호</span><span class="sample">예시 데이터</span></p>
+      <p class="eyebrow"><span>안테나가 받아 적은 오래된 신호</span>${LIFE_SAVED ? '' : '<span class="sample">예시 데이터</span>'}</p>
       <div class="curve-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 인생 굴곡 그래프 (예시)">
         <defs><pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.1" fill="${SOFT}"/></pattern></defs>
         ${yT}
@@ -1284,6 +1297,7 @@ ctxM.font = '18px "Gowun Batang", serif';
 let dragging = false, px = 0, py = 0, carry = 0;
 function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
 addEventListener('resize', sizeInk); addEventListener('load', sizeInk); sizeInk();
+let stroke = null;                 // the trail being written now: kept, then saved when the press ends
 function stamp(x, y, ang){
   if (!sentence || idx >= sentence.length || !sentence.startsWith(newestMsg())) nextSentence();
   if (!sentence) return 8;
@@ -1291,14 +1305,42 @@ function stamp(x, y, ang){
   const sp = document.createElement('span'); sp.textContent = ch;
   sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${ang}rad)`;
   ink.appendChild(sp);
+  if (stroke && stroke.chars.length < 600){ stroke.chars.push([Math.round(x), Math.round(y), Math.round(ang * 100) / 100, ch]); stroke.els.push(sp); }
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
-const blocked = t => t.closest('.pl,button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"]');
+/* everyone's trails stay on the page; your own come off again when you click them */
+const inkW = () => document.documentElement.clientWidth;
+function inkTrail(t){
+  const k = inkW() / (t.w || inkW()), frag = document.createDocumentFragment();
+  (t.chars || []).forEach(c => { if (!Array.isArray(c) || typeof c[3] !== 'string') return;
+    const sp = document.createElement('span'); sp.textContent = c[3].slice(0, 2);
+    sp.style.transform = `translate(${(+c[0] || 0) * k}px,${(+c[1] || 0) - 9}px) rotate(${+c[2] || 0}rad)`;
+    sp.dataset.trail = t.id; if (t.mine) sp.className = 'mine'; frag.appendChild(sp); });
+  ink.appendChild(frag);
+}
+async function saveStroke(st){
+  if (!sb || !st || !st.chars.length) return;
+  const { data, error } = await sb.rpc('ink_trail_add', { p_client: cid, p_chars: st.chars, p_w: st.w });
+  if (error || !data) return;
+  st.els.forEach(sp => { sp.dataset.trail = data; sp.classList.add('mine'); });
+}
+if (sb) sb.rpc('ink_trails_list', { p_client: cid }).then(({ data }) => { if (data) data.slice().reverse().forEach(inkTrail); });
+window.__inkClear = () => { $$('#inkLayer span[data-trail]').forEach(sp => sp.remove()); };
+ink.addEventListener('click', async e => {
+  const sp = e.target.closest('span.mine'); if (!sp || document.body.classList.contains('editing')) return;
+  const id = sp.dataset.trail, all = $$(`#inkLayer span[data-trail="${id}"]`);
+  all.forEach(x => x.classList.add('fade'));
+  const { data, error } = sb ? await sb.rpc('ink_trail_remove', { p_id: +id, p_client: cid }) : { error: 1 };
+  if (error || !data){ all.forEach(x => x.classList.remove('fade')); toast('지우지 못했어요.'); return; }
+  setTimeout(() => all.forEach(x => x.remove()), 460);
+});
+const blocked = t => t.closest('.pl,button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"],#inkLayer span.mine');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
   pending && clearTimeout(pending.timer); pending = null;
   dragging = true; document.body.classList.add('stamping');
+  stroke = { chars: [], els: [], w: inkW() };
   px = x; py = y; carry = stamp(px, py, ang);
 }
 addEventListener('pointerdown', e => {
@@ -1323,7 +1365,7 @@ addEventListener('pointermove', e => {
   }
   carry -= dist; px = e.pageX; py = e.pageY;
 });
-const endDrag = e => { if (pending){ clearTimeout(pending.timer); if (e && e.type === 'pointerup') pickStar(pending.cx, pending.cy); pending = null; } if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); };
+const endDrag = e => { if (pending){ clearTimeout(pending.timer); if (e && e.type === 'pointerup') pickStar(pending.cx, pending.cy); pending = null; } if (!dragging) return; dragging = false; document.body.classList.remove('stamping'); const st = stroke; stroke = null; saveStroke(st); };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag); addEventListener('blur', endDrag);
 
 /* moving without pressing leaves a faint trail of pixel dust */
@@ -1404,6 +1446,11 @@ new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) deepest
 
 /* ---------- life curve: antenna draws my life across the background ---------- */
 const lifeEl = document.createElement('div'); lifeEl.className = 'life'; lifeEl.setAttribute('aria-hidden', 'true');
+// the curve I keep (site_config "life"); until there is one, the example
+if (sb) sb.from('site_config').select('value').eq('key', 'life').maybeSingle().then(({ data }) => {
+  const v = data && data.value; if (!Array.isArray(v) || v.length < 2) return;
+  LIFE = v.filter(p => p && Number.isFinite(+p.y) && Number.isFinite(+p.v)).map(p => ({ y: +p.y, v: Math.max(-5, Math.min(5, +p.v)), ...(p.e ? { e: String(p.e) } : {}) })).sort((a, b) => a.y - b.y);
+  LIFE_SAVED = true; if (lifeEl.classList.contains('on')) drawLife(); });
 document.body.appendChild(lifeEl);
 const EASE = [.45, .05, .35, 1], DRAW = 4200, START = 300;
 function easeTime(frac){            // time (0..1) at which the eased trace reaches `frac` of its length
@@ -1495,7 +1542,17 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   const qbtn = document.createElement('button'); qbtn.className = 'quotesbtn'; qbtn.hidden = true; qbtn.textContent = '❝ EGG';
   document.body.appendChild(qbtn);
   qbtn.addEventListener('click', () => { opener = qbtn; open('quotes'); });
-  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; cbtn.hidden = !v; qbtn.hidden = !v; if (!v) closeT();
+  const lbtn = document.createElement('button'); lbtn.className = 'lifebtn'; lbtn.hidden = true; lbtn.textContent = '〰 LIFE';
+  document.body.appendChild(lbtn);
+  lbtn.addEventListener('click', () => { opener = lbtn; ldraft = null; open('lifeedit'); });
+  const ibtn = document.createElement('button'); ibtn.className = 'inkbtn'; ibtn.hidden = true; ibtn.textContent = '✕ INK';
+  document.body.appendChild(ibtn);
+  ibtn.addEventListener('click', async () => {
+    if (!confirm('사람들이 남긴 타이핑 트레일을 모두 지울까요? 되돌릴 수 없어요.')) return;
+    const { data, error } = sb ? await sb.rpc('ink_trails_clear') : { error: 1 };
+    if (error){ toast('지우지 못했어요.'); return; }
+    window.__inkClear && window.__inkClear(); toast(`트레일 ${data || 0}개를 지웠어요.`); });
+  function setEdit(v){ editing = v; document.body.classList.toggle('editing', v); btn.setAttribute('aria-pressed', v); btn.textContent = v ? 'DONE' : 'EDIT'; sbtn.hidden = !v; cbtn.hidden = !v; qbtn.hidden = !v; lbtn.hidden = !v; ibtn.hidden = !v; if (!v) closeT();
     if (v) toast('끌면 옮겨지고, 글자는 더블클릭하면 고칠 수 있어요.'); }
   window.__syncEdit = () => { const admin = !!(me && me.is_admin); btn.hidden = !admin; if (!admin && editing) setEdit(false); };
   window.__setEdit = setEdit;
@@ -1605,6 +1662,39 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
           if (error){ wasOff ? HIDQ.add(t) : HIDQ.delete(t); setQuotes(); toast('저장하지 못했어요.'); }
           open('quotes', true);
         });
+      } };
+  };
+
+  /* ---- my life curve: years, how it went (-5 … +5), what happened ---- */
+  let ldraft = null;
+  views.lifeedit = () => {
+    ldraft = ldraft || LIFE.map(p => ({ ...p }));
+    return { title: 'LIFE.CURVE', html: `
+      <p class="eyebrow"><span>점 하나가 한 해예요. 0이 평온, 위가 좋았던 때, 아래가 힘들었던 때</span></p>
+      <div class="lhead" style="display:grid;grid-template-columns:76px 1fr 1.6fr 28px;gap:10px;margin-bottom:6px"><span>YEAR</span><span>HIGH / DEEP</span><span>그 해의 일 (비워도 돼요)</span><span></span></div>
+      <ul class="lrows">${ldraft.map((p, i) => `<li data-li="${i}">
+        <input type="number" class="ly" min="1900" max="2200" step="1" value="${p.y}" aria-label="연도">
+        <label class="lv"><input type="range" class="lvv" min="-5" max="5" step="1" value="${p.v}" aria-label="굴곡"><output>${p.v > 0 ? '+' + p.v : p.v}</output></label>
+        <input class="le" maxlength="24" value="${esc(p.e || '')}" placeholder="—" aria-label="그 해의 일">
+        <button type="button" class="ldel" aria-label="이 해 지우기">×</button></li>`).join('')}</ul>
+      <div class="actions"><button class="link" type="button" id="lAdd">+ 한 해 더하기</button><span style="flex:1"></span><button class="btn" type="button" id="lSave">저장</button></div>
+      <p class="err" id="lErr" hidden></p>`,
+      bind(){
+        const read = () => $$('[data-li]').forEach(li => { const p = ldraft[+li.dataset.li]; if (!p) return;
+          p.y = Math.round(+li.querySelector('.ly').value || p.y); p.v = +li.querySelector('.lvv').value; p.e = li.querySelector('.le').value.trim(); });
+        $$('[data-li] .lvv').forEach(r => r.oninput = () => { const v = +r.value; r.nextElementSibling.textContent = v > 0 ? '+' + v : v; });
+        $$('[data-li] .ldel').forEach(b => b.onclick = () => { read(); ldraft.splice(+b.closest('[data-li]').dataset.li, 1); open('lifeedit', true); });
+        $('#lAdd').onclick = () => { read(); const last = ldraft[ldraft.length - 1]; ldraft.push({ y: last ? last.y + 1 : new Date().getFullYear(), v: 0, e: '' }); open('lifeedit', true);
+          const li = $$('[data-li]').pop(); li && li.querySelector('.le').focus(); };
+        $('#lSave').onclick = async () => { read();
+          const err = $('#lErr'), rows = ldraft.map(p => ({ y: p.y, v: Math.max(-5, Math.min(5, p.v)), ...(p.e ? { e: p.e } : {}) })).sort((a, b) => a.y - b.y);
+          const ys = rows.map(r => r.y);
+          if (rows.length < 2){ err.textContent = '적어도 두 해는 있어야 선이 그려져요.'; err.hidden = false; return; }
+          if (new Set(ys).size !== ys.length){ err.textContent = '같은 해가 두 번 있어요.'; err.hidden = false; return; }
+          const { error } = sb ? await sb.from('site_config').upsert({ key: 'life', value: rows, updated_at: new Date().toISOString() }) : { error: 1 };
+          if (error){ err.textContent = '저장하지 못했어요.'; err.hidden = false; return; }
+          LIFE = rows; LIFE_SAVED = true; ldraft = null; open('lifeedit', true); toast('저장했어요.');
+          if (lifeEl.classList.contains('on')) drawLife(); };
       } };
   };
 
