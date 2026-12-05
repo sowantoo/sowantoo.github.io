@@ -74,6 +74,19 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .sat:hover,.sat:focus-visible{color:#fff}
 .sat.back2{opacity:.35}
 /* one step, up close: a note pinned to the chart */
+.orbit svg,.orbit .sat{transition:opacity .5s,color .3s}
+.view.dived .orbit svg,.view.dived .sat:not(.dv){opacity:0!important;pointer-events:none}
+.sat.dv{transform-origin:0 0;transition:transform 1s cubic-bezier(.6,0,.2,1),color .3s;opacity:1!important;cursor:pointer}
+.dbody{position:absolute;pointer-events:auto;display:grid;gap:14px;justify-items:center;text-align:center;max-height:calc(100% - 20px);overflow:auto;scrollbar-width:none;
+  clip-path:inset(0 0 100% 0);transition:clip-path 1.1s cubic-bezier(.5,0,.2,1) .55s}
+.dbody::-webkit-scrollbar{display:none}
+.dbody.open{clip-path:inset(0 0 -2% 0)}
+.dbody .st{font-family:var(--font-pixel);font-size:10px;letter-spacing:.12em;color:#8e97f2}
+.dbody .st.on{color:var(--paper)}
+.dbody p{margin:0;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.95;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.dbody img{max-width:100%;max-height:46vh;display:block}
+.dbody a,.dbody button{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.dbody a:hover,.dbody button:hover{color:#fff}
 .scard{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));top:56px;width:min(360px,calc(100% - 32px));max-height:calc(100vh - 90px);overflow:auto;
   background:rgba(4,6,24,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #2a2f66;border-radius:4px;padding:18px 18px 20px;display:grid;gap:12px;animation:sin .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes sin{from{opacity:0;transform:translateY(8px)}}
@@ -113,8 +126,8 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .gpanel select,.gpanel .row button{color:#4b5190;background:#000;border:0;font-family:var(--font-mono);font-size:11px}
 .gpanel .row button:hover{color:#ff6b7a}
 /* the bottom: only what's been done */
-.done{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;pointer-events:none;padding:30px max(24px,env(safe-area-inset-left,0px)) 18px;background:linear-gradient(transparent,#000 60%);display:flex;flex-wrap:wrap;gap:10px 28px;font-family:"Gowun Batang",serif;font-size:14px;color:var(--paper)}
-.done span small{font-family:var(--font-pixel);font-size:9px;letter-spacing:.06em;color:#4b5190;margin-right:8px}
+#done{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;pointer-events:none;padding:30px max(24px,env(safe-area-inset-left,0px)) 18px;background:linear-gradient(transparent,#000 60%);display:flex;flex-wrap:wrap;gap:10px 28px;font-family:"Gowun Batang",serif;font-size:14px;color:var(--paper)}
+#done span small{font-family:var(--font-pixel);font-size:9px;letter-spacing:.06em;color:#4b5190;margin-right:8px}
 @media (prefers-reduced-motion:reduce){.world.anim{transition:none}}
 </style>
 </head>
@@ -517,7 +530,7 @@ function zoomTo(id, quiet){
   if (!quiet){ cancelAnimationFrame(raf); raf = requestAnimationFrame(spin); }
 }
 function zoomOut(stay){
-  if (!focus) return;
+  if (!focus) return; undive(true);
   focus = null; if (back && !stay){ glide(); Object.assign(CAM, back); paintCam(); } back = null;
   view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
   cancelAnimationFrame(raf); setTimeout(() => { if (!focus) orbitEl.innerHTML = ''; }, 600);
@@ -526,6 +539,7 @@ function zoomOut(stay){
 }
 let OC = { x: 0, y: 0 };                               // the orbit's centre: the goal itself, on screen
 function buildOrbit(g){
+  undive(true);
   const admin = !!(U.me && U.me.is_admin), st = stepsOf(g.id), pj = projOf(g.id);
   const W = view.clientWidth, H = view.clientHeight, rx1 = Math.min(W * .3, 230), rx2 = Math.min(W * .44, 360), [gx, gy] = wpos(g);
   OC = { x: gx * CAM.z + CAM.x, y: gy * CAM.z + CAM.y };
@@ -534,7 +548,7 @@ function buildOrbit(g){
   sats = [...st.map(x => ({ step: x })), ...pj.map(x => ({ proj: x }))].map((o, i, all) => {
     const b = document.createElement('button');
     if (o.step){ b.className = 'sat' + (o.step.done ? ' done' : ''); b.textContent = o.step.title; if (o.step.color) b.style.color = o.step.color;
-      b.onclick = e => { e.stopPropagation(); stepCard(o.step, g); }; }
+      b.onclick = e => { e.stopPropagation(); if (dv && dv.el === b){ undive(); return; } dive(sats.find(x => x.el === b), g); }; }
     else { b.className = 'sat proj'; b.textContent = o.proj.title;
       b.onclick = e => { e.stopPropagation(); if (admin){ openEditor(o.proj); return; } const go = safeUrl(o.proj.url) || safeUrl(o.proj.repo_url); if (go) open(go, '_blank', 'noopener'); }; }
     b.addEventListener('pointerenter', () => paused = true); b.addEventListener('pointerleave', () => paused = false);
@@ -544,11 +558,36 @@ function buildOrbit(g){
   place();
 }
 function place(){
-  sats.forEach(o => { const rx = o.rx[o.ring], ry = rx * (o.ring ? .38 : .36), a = o.off + ang * (o.ring ? .7 : 1);
+  sats.forEach(o => { if (dv && dv.el === o.el) return; const rx = o.rx[o.ring], ry = rx * (o.ring ? .38 : .36), a = o.off + ang * (o.ring ? .7 : 1);
     const x = OC.x + Math.cos(a) * rx, y = OC.y + Math.sin(a) * ry, back = Math.sin(a) < -.2, w = o.w || (o.w = o.el.offsetWidth), h = o.h || (o.h = o.el.offsetHeight);
     o.el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h / 2)}px)`; o.el.classList.toggle('back2', back); });
 }
 function spin(){ if (!focus) return; if (!paused && !still) ang += .003; place(); raf = requestAnimationFrame(spin); }
+/* pressing a step: the sky leans in on it, the word comes forward and its story runs down underneath */
+let dv = null;
+function dive(o, g){
+  undive(true);
+  const st = o.step, el = o.el, W = view.clientWidth, H = view.clientHeight, w = o.w || el.offsetWidth, h = o.h || el.offsetHeight;
+  const m = el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px/), sx = m ? +m[1] + w / 2 : W / 2, sy = m ? +m[2] + h / 2 : H / 2;
+  const k = Math.min(2.6, (W - 48) / w), top = Math.max(70, H * .16);
+  dv = { el, g, cam: { ...CAM } };
+  glide(); zoomAt(sx, sy, 1.9);
+  view.classList.add('dived'); el.classList.add('dv'); paused = true;
+  requestAnimationFrame(() => el.style.transform = `translate(${Math.round(W / 2 - w * k / 2)}px, ${Math.round(top)}px) scale(${k})`);
+  const img = stepImg(st), admin = !!(U.me && U.me.is_admin), d = document.createElement('div');
+  d.className = 'dbody'; d.style.left = Math.max(24, W / 2 - 260) + 'px'; d.style.width = Math.min(520, W - 48) + 'px'; d.style.top = Math.round(top + h * k + 18) + 'px';
+  d.innerHTML = `<span class="st${st.done ? ' on' : ''}">${st.done ? '■ DONE' : '□ ON THE WAY'}</span>
+    ${st.note ? `<p>${esc(st.note)}</p>` : ''}${img ? `<img src="${esc(img)}" alt="">` : ''}
+    ${safeUrl(st.link) ? `<a href="${esc(st.link)}" target="_blank" rel="noopener noreferrer">LINK ↗</a>` : ''}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
+  ['pointerdown', 'wheel', 'click'].forEach(t => d.addEventListener(t, e => e.stopPropagation()));
+  const ed = d.querySelector('.ed'); if (ed) ed.onclick = () => stepCard(st, g);
+  orbitEl.appendChild(d); dv.body = d; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
+}
+function undive(quick){
+  if (!dv) return; const o = dv; dv = null;
+  o.body.remove(); o.el.classList.remove('dv'); view.classList.remove('dived'); paused = false;
+  if (!quick && focus){ glide(); Object.assign(CAM, o.cam); paintCam(); place(); }
+}
 function panel(g){
   let p = $('#gpanel'); if (!(U.me && U.me.is_admin)){ if (p) p.remove(); return; }
   if (!p){ p = document.createElement('div'); p.className = 'gpanel'; p.id = 'gpanel'; document.body.appendChild(p); p.onclick = e => e.stopPropagation(); }
@@ -646,6 +685,7 @@ function stepCard(st, g){
 }
 view.addEventListener('click', e => {
   if (dragged || e.target.closest('.goal,.sat')) return;
+  if (dv){ undive(); return; }
   if (focus){ zoomOut(); return; }
   const hit = U.me && U.me.is_admin && onLine(e.clientX, e.clientY);
   if (hit){ goalForm([hit[0], hit[1]]); const f = $('.gform'); if (f){ f.style.left = Math.min(innerWidth - 300, e.clientX + 10) + 'px'; f.style.top = Math.min(innerHeight - 260, e.clientY + 10) + 'px'; f.style.right = 'auto'; } }
@@ -656,7 +696,7 @@ view.addEventListener('wheel', e => { e.preventDefault(); if (focus) zoomOut(tru
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return;
   if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
   if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && focus && $('#sheet').hidden) zoomOut(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && focus && $('#sheet').hidden){ if (dv) undive(); else zoomOut(); } });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (focus) zoomTo(focus, true); }, 150); });
 
 U.onMe(() => { render(); drawMap(); if (focus) zoomTo(focus, true); });
