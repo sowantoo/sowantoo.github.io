@@ -187,8 +187,9 @@ body.editing .mov *{pointer-events:none}
 .lifebtn:hover,.inkbtn:hover{color:var(--paper)}
 .inkbtn{position:fixed;z-index:70;right:calc(max(12px,env(safe-area-inset-right,0px)) + 470px);top:max(12px,env(safe-area-inset-top,0px));font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--ink-soft);padding:6px 4px}
 .lrows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
-.lrows li{display:grid;grid-template-columns:76px 1fr 1.6fr 28px;gap:10px;align-items:center}
+.lrows li{display:grid;grid-template-columns:76px 64px 1fr 1.6fr 28px;gap:10px;align-items:center}
 .lrows input{min-width:0}
+.lrows select{min-width:0;height:34px;background:#000;color:var(--paper);border:1px solid #2a2f66;border-radius:0;padding:0 4px;font-family:var(--font-mono);font-size:12px}
 .lrows .lv{display:grid;grid-template-columns:1fr 30px;gap:6px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
 .lrows .lv input{accent-color:var(--ink-soft)}
 .lrows button{color:var(--ink-soft);font-size:16px}.lrows button:hover{color:var(--paper)}
@@ -854,6 +855,9 @@ function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; c
 const MEMO_SAMPLE = ['알은 일곱 번 물을 주면 깨어난다','27년의 테마 후보: 심해? 온실? 오래된 극장?','방명록 답장은 일요일 밤에','좋아하는 단어: 궤도, 미열, 조각','파란색 잉크 #2130E6'];
 const BUCKET = [{t:'오로라 직접 보기',x:60,y:70},{t:'혼자 야간 기차 끝까지 타보기',x:150,y:40},{t:'책 한 권 만들기',x:240,y:96},{t:'모르는 도시에서 한 달 살기',x:320,y:46},{t:'새벽 바다 수영',x:400,y:120},{t:'직접 만든 게임 출시하기',x:300,y:170},{t:'이 우주를 10년 동안 유지하기',x:150,y:180}];
 let LIFE_SAVED = false;
+const lifeT = p => p.y + (p.m ? (p.m - .5) / 12 : 0);
+const lifeL = p => p.m ? `${p.y}.${String(p.m).padStart(2, '0')}` : String(p.y);
+const lifeSort = (a, b) => lifeT(a) - lifeT(b);
 let LIFE = [{y:2008,v:0},{y:2010,v:-1,e:'이사'},{y:2013,v:3,e:'첫 단짝'},{y:2016,v:-3,e:'길을 잃음'},{y:2018,v:0},{y:2019,v:2,e:'처음 쓴 시'},{y:2021,v:-2,e:'긴 겨울'},{y:2023,v:4,e:'첫 앱 출시'},{y:2025,v:1},{y:2026,v:3,e:'이 우주를 지음'}];
 const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨졌나요? 물 주고 갑니다 ✦'},{n:'익명의 혜성',d:'2026.12.01',m:'파란색 너무 좋아요. 27년 테마 기대할게요.'}];
 
@@ -1037,15 +1041,15 @@ const views = {
       <ul class="blist">${pts.map(p=>`<li><label><input type="checkbox" data-i="${p.i}" ${p.done?'checked':''}><span>${esc(p.t)}</span></label></li>`).join('')}</ul></div>`,
       bind(){ $$('.blist input').forEach(c => c.onchange = () => { store.set('bucket', $$('.blist input').filter(x=>x.checked).map(x=>+x.dataset.i)); open('bucket'); }); } }; },
   curve: () => {
-    const W=680,H=300,L=50,R=24,T=30,B=40, x0=LIFE[0].y, x1=LIFE[LIFE.length-1].y;
+    const W=680,H=300,L=50,R=24,T=30,B=40, x0=lifeT(LIFE[0]), x1=lifeT(LIFE[LIFE.length-1]);
     const X = y => L+(y-x0)/(x1-x0)*(W-L-R), Y = v => T+(5-v)/10*(H-T-B);
-    let d = `M${X(LIFE[0].y)} ${Y(LIFE[0].v)}`;
-    for (let i=1;i<LIFE.length;i++){ const a=LIFE[i-1], b=LIFE[i], mx=(X(a.y)+X(b.y))/2; d += ` C${mx} ${Y(a.v)}, ${mx} ${Y(b.v)}, ${X(b.y)} ${Y(b.v)}`; }
+    let d = `M${X(lifeT(LIFE[0]))} ${Y(LIFE[0].v)}`;
+    for (let i=1;i<LIFE.length;i++){ const a=LIFE[i-1], b=LIFE[i], mx=(X(lifeT(a))+X(lifeT(b)))/2; d += ` C${mx} ${Y(a.v)}, ${mx} ${Y(b.v)}, ${X(lifeT(b))} ${Y(b.v)}`; }
     const area = d + ` L${X(x1)} ${Y(0)} L${X(x0)} ${Y(0)}Z`;
     const yT = [-4,-2,0,2,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?SOFT:'#1c2050'}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="4 4"':''}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${SOFT}" font-family="Space Mono, monospace">${v>0?'+'+v:v}</text>`).join('');
-    const xT = LIFE.filter((p,i)=>i%2===0||i===LIFE.length-1).map(p=>`<text x="${X(p.y)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${SOFT}" font-family="Space Mono, monospace">${p.y}</text>`).join('');
+    const xT = LIFE.filter((p,i)=>i%2===0||i===LIFE.length-1).map(p=>`<text x="${X(lifeT(p))}" y="${H-14}" text-anchor="middle" font-size="11" fill="${SOFT}" font-family="Space Mono, monospace">${lifeL(p)}</text>`).join('');
     const ev = LIFE.filter(p=>p.e).map(p=>{ const up=p.v>=0, ty=Y(p.v)+(up?-14:22);
-      return `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="5.5" fill="${up?PAPER:'#000'}" stroke="${PAPER}" stroke-width="2.5"/><text x="${X(p.y)}" y="${ty}" text-anchor="${p.y===x1?'end':'middle'}" font-size="12" fill="${PAPER}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
+      return `<circle cx="${X(lifeT(p))}" cy="${Y(p.v)}" r="5.5" fill="${up?PAPER:'#000'}" stroke="${PAPER}" stroke-width="2.5"/><text x="${X(lifeT(p))}" y="${ty}" text-anchor="${lifeT(p)===x1?'end':'middle'}" font-size="12" fill="${PAPER}" font-family="Orbit, sans-serif">${esc(p.e)}</text>`; }).join('');
     return { title:'LIFE.CURVE', html: `
       <p class="eyebrow"><span>안테나가 받아 적은 오래된 신호</span>${LIFE_SAVED ? '' : '<span class="sample">예시 데이터</span>'}</p>
       <div class="curve-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 인생 굴곡 그래프 (예시)">
@@ -1450,7 +1454,7 @@ const lifeEl = document.createElement('div'); lifeEl.className = 'life'; lifeEl.
 // the curve I keep (site_config "life"); until there is one, the example
 if (sb) sb.from('site_config').select('value').eq('key', 'life').maybeSingle().then(({ data }) => {
   const v = data && data.value; if (!Array.isArray(v) || v.length < 2) return;
-  LIFE = v.filter(p => p && Number.isFinite(+p.y) && Number.isFinite(+p.v)).map(p => ({ y: +p.y, v: Math.max(-5, Math.min(5, +p.v)), ...(p.e ? { e: String(p.e) } : {}) })).sort((a, b) => a.y - b.y);
+  LIFE = v.filter(p => p && Number.isFinite(+p.y) && Number.isFinite(+p.v)).map(p => ({ y: +p.y, ...(+p.m >= 1 && +p.m <= 12 ? { m: +p.m } : {}), v: Math.max(-5, Math.min(5, +p.v)), ...(p.e ? { e: String(p.e) } : {}) })).sort(lifeSort);
   LIFE_SAVED = true; if (lifeEl.classList.contains('on')) drawLife(); });
 document.body.appendChild(lifeEl);
 const EASE = [.45, .05, .35, 1], DRAW = 4200, START = 300;
@@ -1462,9 +1466,9 @@ function easeTime(frac){            // time (0..1) at which the eased trace reac
 function drawLife(){
   lifeEl.style.height = innerHeight + 'px';
   const W = innerWidth, H = innerHeight, L = W * .08, R = W * .92, T = H * .2, B = H * .78;
-  const y0 = LIFE[0].y, y1 = LIFE[LIFE.length - 1].y;
+  const y0 = lifeT(LIFE[0]), y1 = lifeT(LIFE[LIFE.length - 1]);
   const X = y => L + (y - y0) / (y1 - y0) * (R - L), Y = v => T + (5 - v) / 10 * (B - T);
-  const P = LIFE.map(p => [X(p.y), Y(p.v)]);
+  const P = LIFE.map(p => [X(lifeT(p)), Y(p.v)]);
   let d = `M${P[0][0]} ${P[0][1]}`; const parts = [d];
   for (let i = 1; i < P.length; i++){ const mx = (P[i-1][0] + P[i][0]) / 2; d += ` C${mx} ${P[i-1][1]}, ${mx} ${P[i][1]}, ${P[i][0]} ${P[i][1]}`; parts.push(d); }
   const ns = 'http://www.w3.org/2000/svg', probe = document.createElementNS(ns, 'path');
@@ -1478,7 +1482,7 @@ function drawLife(){
     return (up ? `<path class="pt" style="--d:${t}ms" d="${star(x, y, 9)}" fill="#F2EBD3"/>`
                : `<circle class="pt" style="--d:${t}ms" cx="${x}" cy="${y}" r="5" fill="#000" stroke="#8E97F2" stroke-width="1.5"/>`) +
       `<text class="lbl" style="--d:${t + 120}ms" x="${x}" y="${ly}" text-anchor="middle">${esc(p.e)}</text>` +
-      `<text class="yr" style="--d:${t + 220}ms" x="${x}" y="${ly + (up ? -16 : 16)}" text-anchor="middle">${p.y}</text>`; }).join('');
+      `<text class="yr" style="--d:${t + 220}ms" x="${x}" y="${ly + (up ? -16 : 16)}" text-anchor="middle">${lifeL(p)}</text>`; }).join('');
   tmp.remove();
   lifeEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
     <line class="calm" x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}"/>
@@ -1671,27 +1675,28 @@ addEventListener('resize', () => { if (lifeEl.classList.contains('on')){ drawLif
   views.lifeedit = () => {
     ldraft = ldraft || LIFE.map(p => ({ ...p }));
     return { title: 'LIFE.CURVE', html: `
-      <p class="eyebrow"><span>점 하나가 한 해예요. 0이 평온, 위가 좋았던 때, 아래가 힘들었던 때</span></p>
-      <div class="lhead" style="display:grid;grid-template-columns:76px 1fr 1.6fr 28px;gap:10px;margin-bottom:6px"><span>YEAR</span><span>HIGH / DEEP</span><span>그 해의 일 (비워도 돼요)</span><span></span></div>
+      <p class="eyebrow"><span>점 하나가 한 해, 또는 한 달이에요. 0이 평온, 위가 좋았던 때, 아래가 힘들었던 때</span></p>
+      <div class="lhead" style="display:grid;grid-template-columns:76px 64px 1fr 1.6fr 28px;gap:10px;margin-bottom:6px"><span>YEAR</span><span>MONTH</span><span>HIGH / DEEP</span><span>그때의 일 (비워도 돼요)</span><span></span></div>
       <ul class="lrows">${ldraft.map((p, i) => `<li data-li="${i}">
         <input type="number" class="ly" min="1900" max="2200" step="1" value="${p.y}" aria-label="연도">
+        <select class="lm" aria-label="월"><option value="">—</option>${Array.from({ length: 12 }, (_, k) => `<option value="${k + 1}"${p.m === k + 1 ? ' selected' : ''}>${k + 1}월</option>`).join('')}</select>
         <label class="lv"><input type="range" class="lvv" min="-5" max="5" step="1" value="${p.v}" aria-label="굴곡"><output>${p.v > 0 ? '+' + p.v : p.v}</output></label>
         <input class="le" maxlength="24" value="${esc(p.e || '')}" placeholder="—" aria-label="그 해의 일">
-        <button type="button" class="ldel" aria-label="이 해 지우기">×</button></li>`).join('')}</ul>
-      <div class="actions"><button class="link" type="button" id="lAdd">+ 한 해 더하기</button><span style="flex:1"></span><button class="btn" type="button" id="lSave">저장</button></div>
+        <button type="button" class="ldel" aria-label="이 점 지우기">×</button></li>`).join('')}</ul>
+      <div class="actions"><button class="link" type="button" id="lAdd">+ 점 더하기</button><span style="flex:1"></span><button class="btn" type="button" id="lSave">저장</button></div>
       <p class="err" id="lErr" hidden></p>`,
       bind(){
         const read = () => $$('[data-li]').forEach(li => { const p = ldraft[+li.dataset.li]; if (!p) return;
-          p.y = Math.round(+li.querySelector('.ly').value || p.y); p.v = +li.querySelector('.lvv').value; p.e = li.querySelector('.le').value.trim(); });
+          p.y = Math.round(+li.querySelector('.ly').value || p.y); const mm = +li.querySelector('.lm').value; if (mm) p.m = mm; else delete p.m; p.v = +li.querySelector('.lvv').value; p.e = li.querySelector('.le').value.trim(); });
         $$('[data-li] .lvv').forEach(r => r.oninput = () => { const v = +r.value; r.nextElementSibling.textContent = v > 0 ? '+' + v : v; });
         $$('[data-li] .ldel').forEach(b => b.onclick = () => { read(); ldraft.splice(+b.closest('[data-li]').dataset.li, 1); open('lifeedit', true); });
-        $('#lAdd').onclick = () => { read(); const last = ldraft[ldraft.length - 1]; ldraft.push({ y: last ? last.y + 1 : new Date().getFullYear(), v: 0, e: '' }); open('lifeedit', true);
+        $('#lAdd').onclick = () => { read(); const last = ldraft[ldraft.length - 1]; ldraft.push(last && last.m ? { y: last.m === 12 ? last.y + 1 : last.y, m: last.m === 12 ? 1 : last.m + 1, v: 0, e: '' } : { y: last ? last.y + 1 : new Date().getFullYear(), v: 0, e: '' }); open('lifeedit', true);
           const li = $$('[data-li]').pop(); li && li.querySelector('.le').focus(); };
         $('#lSave').onclick = async () => { read();
-          const err = $('#lErr'), rows = ldraft.map(p => ({ y: p.y, v: Math.max(-5, Math.min(5, p.v)), ...(p.e ? { e: p.e } : {}) })).sort((a, b) => a.y - b.y);
-          const ys = rows.map(r => r.y);
-          if (rows.length < 2){ err.textContent = '적어도 두 해는 있어야 선이 그려져요.'; err.hidden = false; return; }
-          if (new Set(ys).size !== ys.length){ err.textContent = '같은 해가 두 번 있어요.'; err.hidden = false; return; }
+          const err = $('#lErr'), rows = ldraft.map(p => ({ y: p.y, ...(p.m ? { m: p.m } : {}), v: Math.max(-5, Math.min(5, p.v)), ...(p.e ? { e: p.e } : {}) })).sort(lifeSort);
+          const ys = rows.map(lifeL);
+          if (rows.length < 2){ err.textContent = '적어도 점이 두 개는 있어야 선이 그려져요.'; err.hidden = false; return; }
+          if (new Set(ys).size !== ys.length){ err.textContent = `같은 때가 두 번 있어요 (${ys.find((y, i) => ys.indexOf(y) !== i)}).`; err.hidden = false; return; }
           const { error } = sb ? await sb.from('site_config').upsert({ key: 'life', value: rows, updated_at: new Date().toISOString() }) : { error: 1 };
           if (error){ err.textContent = '저장하지 못했어요.'; err.hidden = false; return; }
           LIFE = rows; LIFE_SAVED = true; ldraft = null; open('lifeedit', true); toast('저장했어요.');
