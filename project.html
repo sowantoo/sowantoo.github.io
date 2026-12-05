@@ -50,13 +50,16 @@
 .pick .row button{color:var(--ink-soft)}.pick .row button:hover{color:var(--paper)}
 .sheet .go{display:flex;gap:12px;align-items:center;margin-top:6px}
 /* ---- one star chart: goals are little pixel worlds joined by lines; press one and the chart zooms in on it ---- */
-body{padding:0;overflow-x:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .wrap{max-width:none;padding:0}
 .gone{display:none!important}
-.view{position:relative;width:100vw;height:100vh;min-height:520px;overflow:hidden}
-.world{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.2,.75,.15,1)}
-.world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.goal{position:absolute;left:calc(var(--x) * 100%);top:calc(var(--y) * 100%);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;padding:2px;-webkit-tap-highlight-color:transparent;z-index:2}
+.view{position:fixed;inset:0;overflow:hidden;cursor:grab}
+.view.grabbing{cursor:grabbing}.view.online{cursor:copy}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.world.anim{transition:transform 1.1s cubic-bezier(.2,.75,.15,1)}
+.world svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.goal{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%) scale(var(--gk,1));display:grid;justify-items:center;gap:3px;padding:2px;-webkit-tap-highlight-color:transparent;z-index:2}
 .goal canvas{width:46px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;transition:filter .3s}
 .goal:hover canvas,.goal:focus-visible canvas,.goal.on canvas{filter:drop-shadow(0 0 8px rgba(242,235,211,.55))}
 .goal b{font-family:var(--font-ui);font-weight:400;font-size:10px;letter-spacing:.04em;color:#8e97f2;white-space:nowrap;transition:opacity .4s}
@@ -87,9 +90,9 @@ body{padding:0;overflow-x:hidden}
 .gpanel select,.gpanel .row button{color:#4b5190;background:#000;border:0;font-family:var(--font-mono);font-size:11px}
 .gpanel .row button:hover{color:#ff6b7a}
 /* the bottom: only what's been done */
-.done{padding:36px max(24px,env(safe-area-inset-left,0px)) 60px;display:flex;flex-wrap:wrap;gap:10px 28px;font-family:"Gowun Batang",serif;font-size:14px;color:var(--paper)}
+.done{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;pointer-events:none;padding:30px max(24px,env(safe-area-inset-left,0px)) 18px;background:linear-gradient(transparent,#000 60%);display:flex;flex-wrap:wrap;gap:10px 28px;font-family:"Gowun Batang",serif;font-size:14px;color:var(--paper)}
 .done span small{font-family:var(--font-pixel);font-size:9px;letter-spacing:.06em;color:#4b5190;margin-right:8px}
-@media (prefers-reduced-motion:reduce){.world{transition:none}}
+@media (prefers-reduced-motion:reduce){.world.anim{transition:none}}
 </style>
 </head>
 <body>
@@ -137,7 +140,7 @@ const safeUrl = u => /^https?:\/\//.test(u || '') ? u : null;
 const srcOf = r => r.image_path ? imgUrl(r.image_path) : safeUrl(r.image_url);
 
 /* ---- drifting stars that lean away from the pointer ---- */
-const sky = $('#sky'), g = sky.getContext('2d');
+const sky = $('#sky'), g = sky.getContext('2d'), CAM = { x: 0, y: 0, z: 1 };
 let stars = [], mx = 0, my = 0, W = 0, H = 0;
 function sizeSky(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   sky.width = W * d; sky.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
@@ -149,7 +152,7 @@ function drawSky(t){
   if (t - skyT < 33 || document.hidden){ if (!still) requestAnimationFrame(drawSky); return; } skyT = t;
   g.clearRect(0, 0, W, H); const sy = scrollY;
   for (const s of stars){
-    const x = ((s.x - mx * 30 * s.z) % W + W) % W, y = ((s.y - my * 30 * s.z - sy * .15 * s.z) % H + H) % H;
+    const x = ((s.x - mx * 30 * s.z + CAM.x * .12 * s.z) % W + W) % W, y = ((s.y - my * 30 * s.z + CAM.y * .12 * s.z) % H + H) % H;
     const a = .25 + .55 * s.z * (.6 + .4 * Math.sin(t / 900 + s.t));
     g.fillStyle = `rgba(${s.z > .8 ? '242,235,211' : '142,151,242'},${a})`;
     const k = s.z > .85 ? 2 : 1; g.fillRect(Math.round(x), Math.round(y), k, k);
@@ -382,57 +385,83 @@ const stepsOf = id => steps.filter(x => x.goal_id === id);
 const projOf = id => rows.filter(x => x.goal_id === id);
 const view = $('#view'), world = $('#world'), orbitEl = $('#orbit');
 
+let fitted = false;
 async function loadGoals(){
   if (!sb) return;
   const [a, b] = await Promise.all([sb.from('goals').select('*').order('created_at'), sb.from('goal_steps').select('*').order('created_at')]);
   if (a.error || b.error) return;
-  goals = a.data; steps = b.data; drawMap(); drawDone(); if (focus) zoomTo(focus, true);
+  goals = a.data; steps = b.data; drawMap(); drawDone(); if (focus) zoomTo(focus, true); else if (!fitted){ fitted = true; fitAll(); }
 }
+/* positions are kept as before (0–1 on the first screen of the chart); the chart itself has no edge */
+const BW = 1400, BH = 900;
 const posOf = g => { const r = rand(g.id * 4099 + 1); return [g.x != null ? g.x : .12 + r() * .76, g.y != null ? g.y : .15 + r() * .7]; };
+const wpos = g => { const [x, y] = posOf(g); return [x * BW, y * BH]; };
+let segs = [];                                     // every line on the chart, for clicking onto
+function paintCam(){
+  world.style.transform = `translate(${CAM.x}px,${CAM.y}px) scale(${CAM.z})`;
+  world.style.setProperty('--gk', Math.min(3, Math.max(1, .8 / CAM.z)).toFixed(3));
+}
 
-/* the chart: transit-map lines between the goals, little lit stops along them, faint wandering trails */
+/* the chart: transit-map lines between the goals, lines running far out into the dark, little lit stops along them */
 function drawMap(){
-  const W = view.clientWidth, H = view.clientHeight, r = rand(77), admin = !!(U.me && U.me.is_admin);
-  const pts = goals.map(g => { const [x, y] = posOf(g); return { g, x: x * W, y: y * H }; });
-  // join the goals with a minimum spanning tree, then a couple of extra lines for loops
+  const r = rand(77);
+  const pts = goals.map(g => { const [x, y] = wpos(g); return { g, x, y }; });
   const edges = [], inT = new Set(pts.length ? [0] : []);
   while (inT.size < pts.length){ let best = null;
     inT.forEach(i => pts.forEach((q, j) => { if (inT.has(j)) return; const d = Math.hypot(pts[i].x - q.x, pts[i].y - q.y); if (!best || d < best[2]) best = [i, j, d]; }));
     edges.push(best); inT.add(best[1]); }
   for (let k = 0; k < Math.min(2, pts.length - 2); k++){ const i = Math.floor(r() * pts.length), j = (i + 2) % pts.length; edges.push([i, j]); }
-  // lines that run off the edge of the chart, like a map that keeps going
-  const stubs = pts.map(p => { const a = Math.floor(r() * 8) * Math.PI / 4, L = Math.max(W, H); return [p.x, p.y, p.x + Math.cos(a) * L, p.y + Math.sin(a) * L]; });
+  const FAR = 40000;
+  const stubs = pts.flatMap(p => { const a = Math.floor(r() * 8) * Math.PI / 4, b = a + (2 + Math.floor(r() * 4)) * Math.PI / 4;
+    return [a, b].map(t => [p.x, p.y, p.x + Math.cos(t) * FAR, p.y + Math.sin(t) * FAR]); });
+  // long lines crossing the whole sky, so far away there is still somewhere to stand
+  const cross = []; for (let k = 0; k < 7; k++){ const a = Math.floor(r() * 8) * Math.PI / 4, cx = (r() - .5) * BW * 6, cy = (r() - .5) * BH * 6;
+    cross.push([cx - Math.cos(a) * FAR, cy - Math.sin(a) * FAR, cx + Math.cos(a) * FAR, cy + Math.sin(a) * FAR]); }
   const metro = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, d = Math.min(Math.abs(dx), Math.abs(dy));
     const mx = Math.abs(dx) > Math.abs(dy) ? x0 + Math.sign(dx) * (Math.abs(dx) - d) : x0, my = Math.abs(dx) > Math.abs(dy) ? y0 : y0 + Math.sign(dy) * (Math.abs(dy) - d);
     return { d: `M${x0.toFixed(1)} ${y0.toFixed(1)} L${mx.toFixed(1)} ${my.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`, segs: [[x0, y0, mx, my], [mx, my, x1, y1]] }; };
-  let lines = '', stops = '', trails = '';
-  const addStops = segs => segs.forEach(([a, b, c, d]) => { const n = Math.floor(Math.hypot(c - a, d - b) / 70);
-    for (let k = 1; k < n; k++) if (r() < .55){ const t = k / n, big = r() < .15;
+  let lines = '', stops = '', trails = ''; segs = [];
+  const addStops = (list, upto) => list.forEach(([a, b, c, d]) => { const len = Math.min(Math.hypot(c - a, d - b), upto || 1e9), n = Math.floor(len / 70), L = Math.hypot(c - a, d - b);
+    for (let k = 1; k < n; k++) if (r() < .5){ const t = k * 70 / L, big = r() < .15;
       stops += `<circle cx="${(a + (c - a) * t).toFixed(1)}" cy="${(b + (d - b) * t).toFixed(1)}" r="${big ? 2.4 : 1.3}" fill="#fff" ${big ? 'filter="url(#glow)"' : 'opacity=".8"'}/>`; } });
-  edges.forEach(([i, j]) => { const m = metro(pts[i].x, pts[i].y, pts[j].x, pts[j].y); lines += `<path d="${m.d}" vector-effect="non-scaling-stroke"/>`; addStops(m.segs); });
-  stubs.forEach(([a, b, c, d]) => { lines += `<path d="M${a.toFixed(1)} ${b.toFixed(1)} L${c.toFixed(1)} ${d.toFixed(1)}" opacity=".45" vector-effect="non-scaling-stroke"/>`; addStops([[a, b, a + (c - a) * .25, b + (d - b) * .25]]); });
-  for (let k = 0; k < 9; k++){ const p = () => `${(r() * W * 1.2 - W * .1).toFixed(0)} ${(r() * H * 1.2 - H * .1).toFixed(0)}`;
-    trails += `<path d="M${p()} C${p()} ${p()} ${p()}" vector-effect="non-scaling-stroke"/>`; }
-  for (let k = 0; k < 16; k++) stops += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${(1 + r() * 1.6).toFixed(1)}" fill="#fff" filter="url(#glow)" opacity=".85"/>`;
-  world.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <g fill="none" stroke="#c9c6d8" stroke-opacity=".12" stroke-width=".6">${trails}</g>
-    <g fill="none" stroke="#b9bccf" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke">${lines}</g>${stops}</svg>`;
-  pts.forEach(({ g }) => {
-    const [x, y] = posOf(g), b = document.createElement('button'); b.className = 'goal' + (focus === g.id ? ' on' : ''); b.dataset.id = g.id;
-    b.style.setProperty('--x', x); b.style.setProperty('--y', y);
+  edges.forEach(([i, j]) => { const m = metro(pts[i].x, pts[i].y, pts[j].x, pts[j].y); lines += `<path d="${m.d}"/>`; addStops(m.segs); segs.push(...m.segs); });
+  [...stubs, ...cross].forEach((q, k) => { const [a, b, c, d] = q; lines += `<path d="M${a.toFixed(0)} ${b.toFixed(0)} L${c.toFixed(0)} ${d.toFixed(0)}" opacity="${k < stubs.length ? .5 : .3}"/>`; addStops([q], k < stubs.length ? 2400 : 0); segs.push(q); });
+  for (let k = 0; k < 30; k++){ const p = () => `${((r() - .5) * BW * 5).toFixed(0)} ${((r() - .5) * BH * 5).toFixed(0)}`;
+    trails += `<path d="M${p()} C${p()} ${p()} ${p()}"/>`; }
+  for (let k = 0; k < 80; k++) stops += `<circle cx="${((r() - .5) * BW * 6).toFixed(0)}" cy="${((r() - .5) * BH * 6).toFixed(0)}" r="${(1 + r() * 1.6).toFixed(1)}" fill="#fff" filter="url(#glow)" opacity=".85"/>`;
+  world.innerHTML = `<svg width="1" height="1" style="overflow:visible;position:absolute;left:0;top:0" aria-hidden="true"><defs><filter id="glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g fill="none" stroke="#c9c6d8" stroke-opacity=".12" stroke-width=".6">${trails.replace(/<path /g, '<path vector-effect="non-scaling-stroke" ')}</g>
+    <g fill="none" stroke="#b9bccf" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">${lines.replace(/<path /g, '<path vector-effect="non-scaling-stroke" ')}</g>${stops}</svg>`;
+  pts.forEach(({ g, x, y }) => {
+    const b = document.createElement('button'); b.className = 'goal' + (focus === g.id ? ' on' : ''); b.dataset.id = g.id;
+    b.style.setProperty('--px', x + 'px'); b.style.setProperty('--py', y + 'px');
     b.appendChild(pixelArt(g.art, 64, g.id * 13 + 5));
     b.insertAdjacentHTML('beforeend', `<b>${esc(g.title)}</b>`); b.setAttribute('aria-label', g.title);
-    b.onclick = e => { e.stopPropagation(); focus === g.id ? zoomOut() : zoomTo(g.id); };
+    b.onclick = e => { e.stopPropagation(); if (dragged) return; focus === g.id ? zoomOut() : zoomTo(g.id); };
     world.appendChild(b);
   });
+  paintCam();
+}
+// the nearest line under a screen point, snapped onto it
+function onLine(cx, cy){
+  const wx = (cx - CAM.x) / CAM.z, wy = (cy - CAM.y) / CAM.z; let best = null;
+  segs.forEach(([a, b, c, d]) => { const vx = c - a, vy = d - b, L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((wx - a) * vx + (wy - b) * vy) / L2));
+    const px = a + vx * t, py = b + vy * t, dist = Math.hypot(px - wx, py - wy) * CAM.z; if (dist < 12 && (!best || dist < best[2])) best = [px, py, dist]; });
+  return best;
+}
+function fitAll(){
+  const W = innerWidth, H = innerHeight; if (!goals.length){ CAM.z = Math.min(W / BW, H / BH); CAM.x = 0; CAM.y = 0; paintCam(); return; }
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; goals.forEach(g => { const [x, y] = wpos(g); a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
+  const z = Math.max(.15, Math.min(1.2, (W - 120) / Math.max(200, c - a), (H - 200) / Math.max(200, d - b)));
+  CAM.z = z; CAM.x = W / 2 - (a + c) / 2 * z; CAM.y = H / 2 - (b + d) / 2 * z; paintCam();
 }
 function drawDone(){
   const list = steps.filter(x => x.done).map(x => ({ x, g: goals.find(g => g.id === x.goal_id) })).filter(o => o.g);
   $('#done').innerHTML = list.map(o => `<span><small>${esc(o.g.title)}</small>${esc(o.x.title)}</span>`).join('');
   $('#done').hidden = !list.length;
 }
-function goalForm(){
-  let f = document.querySelector('.gform'); if (f){ f.remove(); return; }
+function goalForm(at){
+  let f = document.querySelector('.gform'); if (f){ f.remove(); if (!at) return; }
   let art = ARTS[Math.floor(Math.random() * ARTS.length)];
   f = document.createElement('form'); f.className = 'gform';
   f.innerHTML = `<input maxlength="40" placeholder="목표" aria-label="목표" required><div class="arts"></div><div class="go"><button type="button" class="c">CANCEL</button><button>MAKE ✦</button></div>`;
@@ -441,27 +470,32 @@ function goalForm(){
     b.appendChild(pixelArt(k, 40, 7)); b.onclick = () => { art = k; arts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; arts.appendChild(b); });
   f.querySelector('.c').onclick = () => f.remove();
   f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('input').value.trim(); if (!t) return;
-    let best = null; for (let k = 0; k < 40; k++){ const x = .08 + Math.random() * .84, y = .12 + Math.random() * .76;
-      const far = goals.every(g => { const [gx, gy] = posOf(g); return Math.hypot(gx - x, (gy - y) * .7) > .14; }); if (far || k === 39){ best = [x, y]; break; } }
-    const { error } = await sb.from('goals').insert({ title: t, art, x: best[0], y: best[1] });
+    const [wx, wy] = at || [(innerWidth / 2 - CAM.x) / CAM.z, (innerHeight / 2 - CAM.y) / CAM.z];
+    const { error } = await sb.from('goals').insert({ title: t, art, x: +(wx / BW).toFixed(5), y: +(wy / BH).toFixed(5) });
     if (error){ toast('만들지 못했어요.'); return; } f.remove(); loadGoals(); };
   document.body.appendChild(f); f.querySelector('input').focus();
 }
-$('#newGoal').onclick = goalForm;
+$('#newGoal').onclick = () => goalForm();
 
 /* ---- zooming the chart onto one goal; its steps (and projects) circle it as words ---- */
 let focus = null, raf = 0, ang = 0, paused = false, sats = [];
 const Z = () => innerWidth < 640 ? 1.75 : 2.2;
+let back = null;
+function glide(){ world.classList.add('anim'); clearTimeout(glide.t); glide.t = setTimeout(() => world.classList.remove('anim'), 1150); }
 function zoomTo(id, quiet){
   const g = goals.find(x => x.id === id); if (!g){ zoomOut(); return; }
-  focus = id; const [x, y] = posOf(g), W = view.clientWidth, H = view.clientHeight, z = Z();
-  world.style.transform = `translate(${W / 2 - x * W * z}px, ${H * .5 - y * H * z}px) scale(${z})`;
+  if (!focus) back = { ...CAM };
+  focus = id; const [x, y] = wpos(g), z = Z() * Math.min(innerWidth / BW, innerHeight / BH) * 1.4;
+  if (!quiet) glide();
+  CAM.z = Math.max(z, .9); CAM.x = innerWidth / 2 - x * CAM.z; CAM.y = innerHeight / 2 - y * CAM.z; paintCam();
   view.classList.add('zoomed'); $$('.goal').forEach(b => b.classList.toggle('on', +b.dataset.id === id));
   buildOrbit(g); panel(g);
   if (!quiet){ cancelAnimationFrame(raf); raf = requestAnimationFrame(spin); }
 }
-function zoomOut(){
-  focus = null; world.style.transform = ''; view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
+function zoomOut(stay){
+  if (!focus) return;
+  focus = null; if (back && !stay){ glide(); Object.assign(CAM, back); paintCam(); } back = null;
+  view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
   cancelAnimationFrame(raf); setTimeout(() => { if (!focus) orbitEl.innerHTML = ''; }, 600);
   const p = $('#gpanel'); if (p) p.remove();
 }
@@ -509,9 +543,41 @@ function panel(g){
     const { error } = await sb.from('goals').delete().eq('id', g.id); if (error){ toast('지우지 못했어요.'); return; }
     goals = goals.filter(x => x.id !== g.id); steps = steps.filter(x => x.goal_id !== g.id); zoomOut(); drawMap(); drawDone(); };
 }
-view.addEventListener('click', e => { if (focus && !e.target.closest('.goal,.sat')) zoomOut(); });
+let drag = null, dragged = false; const tp = new Map(); let pinch = null;
+function zoomAt(cx, cy, k){ const z = Math.max(.08, Math.min(5, CAM.z * k)); k = z / CAM.z; CAM.x = cx - (cx - CAM.x) * k; CAM.y = cy - (cy - CAM.y) * k; CAM.z = z; paintCam(); }
+view.addEventListener('pointerdown', e => {
+  if (e.target.closest('.sat')) return;
+  tp.set(e.pointerId, [e.clientX, e.clientY]);
+  if (tp.size === 2){ const [a, b] = [...tp.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; drag = null; return; }
+  drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; dragged = false;
+});
+addEventListener('pointermove', e => {
+  if (tp.has(e.pointerId)) tp.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && tp.size === 2){ const [a, b] = [...tp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    if (focus) zoomOut(true); CAM.x += cx - pinch.cx; CAM.y += cy - pinch.cy; zoomAt(cx, cy, d / pinch.d); pinch = { d, cx, cy }; dragged = true; return; }
+  if (drag){
+    if (!dragged && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!dragged){ dragged = true; if (focus) zoomOut(true); view.classList.add('grabbing'); }
+    CAM.x += e.clientX - drag.x; CAM.y += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; paintCam(); return;
+  }
+  if (U.me && U.me.is_admin && e.pointerType === 'mouse' && !focus) view.classList.toggle('online', !!(e.target.closest('#view') && !e.target.closest('.goal') && onLine(e.clientX, e.clientY)));
+});
+const up = e => { tp.delete(e.pointerId); if (tp.size < 2) pinch = null; if (!drag) return; drag = null; view.classList.remove('grabbing'); setTimeout(() => dragged = false, 0); };
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+view.addEventListener('click', e => {
+  if (dragged || e.target.closest('.goal,.sat')) return;
+  if (focus){ zoomOut(); return; }
+  const hit = U.me && U.me.is_admin && onLine(e.clientX, e.clientY);
+  if (hit){ goalForm([hit[0], hit[1]]); const f = $('.gform'); if (f){ f.style.left = Math.min(innerWidth - 300, e.clientX + 10) + 'px'; f.style.top = Math.min(innerHeight - 260, e.clientY + 10) + 'px'; f.style.right = 'auto'; } }
+});
+view.addEventListener('wheel', e => { e.preventDefault(); if (focus) zoomOut(true);
+  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006));
+  else { CAM.x -= e.deltaX; CAM.y -= e.deltaY; paintCam(); } }, { passive: false });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
+  if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && focus && $('#sheet').hidden) zoomOut(); });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawMap(); if (focus){ world.style.transition = 'none'; zoomTo(focus, true); requestAnimationFrame(() => world.style.transition = ''); } }, 150); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (focus) zoomTo(focus, true); }, 150); });
 
 U.onMe(() => { render(); drawMap(); if (focus) zoomTo(focus, true); });
 load(); loadGoals();
