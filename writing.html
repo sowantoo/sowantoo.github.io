@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>welcome</title>
-<meta name="description" content="naver · tistory · brunch"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="WRITING · welcome"><meta property="og:description" content="naver · tistory · brunch"><meta property="og:url" content="https://sowantoo.github.io/writing.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000">
+<meta name="description" content="naver · brunch"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="WRITING · welcome"><meta property="og:description" content="naver · brunch"><meta property="og:url" content="https://sowantoo.github.io/writing.html"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,6 +56,9 @@ li.open .more .inner{opacity:1;transform:none}
 @media (max-width:560px){.pick .two{grid-template-columns:1fr}}
 .pick label{display:grid;gap:4px;font-size:12px;color:var(--ink-soft)}
 .pick textarea{min-height:110px}
+.pick label.sec{display:flex;gap:8px;align-items:center;cursor:pointer}
+.pick label.sec input{appearance:none;width:14px;height:14px;border:1px solid var(--ink-soft);margin:0;flex:none}
+.pick label.sec input:checked{background:var(--ink-soft)}
 .pick .go{display:flex;gap:16px;align-items:center}
 .pick .go button.link{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
 .row .by.mine{color:var(--paper)}
@@ -70,9 +73,11 @@ li.open .more .inner{opacity:1;transform:none}
 .pop .acts button,.pop .x{color:var(--ink-soft);font-family:var(--font-mono);font-size:12px}
 .pop .x{font-size:16px}
 .pop button:hover{color:var(--paper)}
-.homes{margin-top:40px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
-.homes a{color:#4b5190;text-decoration:none}
-.homes a:hover{color:var(--paper)}
+.lock{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:var(--ink-soft);margin-right:8px;white-space:nowrap}
+.row .t.sealed{color:var(--ink-soft);font-family:var(--font-ui);font-size:14px}
+.row .say{grid-column:2 / -1;font-family:var(--font-text);font-size:14px;line-height:1.6;color:var(--paper);opacity:.85}
+.row .say::before{content:"— "}
+@media (max-width:560px){.row .say{grid-column:1 / -1}}
 </style>
 </head>
 <body>
@@ -91,7 +96,9 @@ li.open .more .inner{opacity:1;transform:none}
       <label>글쓴이<input id="kAuthor" maxlength="60" placeholder="누구의 글"></label>
     </div>
     <label>링크<input id="kLink" type="url" placeholder="https://"></label>
-    <label>남기고 싶은 문장 · 메모<textarea id="kNote" maxlength="3000"></textarea></label>
+    <label>내 한마디<input id="kSay" maxlength="300" placeholder="이 글을 고른 이유, 한 줄로"></label>
+    <label>설명<textarea id="kNote" maxlength="3000" placeholder="어떤 글인지, 남기고 싶은 문장"></textarea></label>
+    <label class="sec"><input type="checkbox" id="kSecret"> 비밀글 (로그인해야 볼 수 있어요)</label>
     <p class="err" id="kErr" hidden></p>
     <div class="go"><button class="btn" id="kSave">PICK ✦</button><button type="button" class="link" id="kCancel">취소</button></div>
   </form>
@@ -99,14 +106,12 @@ li.open .more .inner{opacity:1;transform:none}
   <nav class="src" id="src" aria-label="블로그 고르기">
     <button data-k="" aria-pressed="true">ALL</button>
     <button data-k="naver" aria-pressed="false">NAVER</button>
-    <button data-k="tistory" aria-pressed="false">TISTORY</button>
     <button data-k="brunch" aria-pressed="false">BRUNCH</button>
     <button data-k="pick" aria-pressed="false">✦ PICKS</button>
   </nav>
 
   <p class="hint" id="state">불러오는 중…</p>
   <ul class="list" id="list"></ul>
-  <div class="homes" id="homes"></div>
 </div>
 
 <div class="pop" id="needLogin" hidden>
@@ -126,7 +131,7 @@ let feed = [], picks = [], posts = [], only = '', editing = null, feedDone = fal
 const admin = () => !!(U.me && U.me.is_admin);
 /* feed posts and the ones I picked by hand, newest first */
 function merge(){
-  posts = [...feed, ...picks.map(k => ({ source: 'pick', id: k.id, name: k.author || 'PICK', title: k.title, link: k.link, date: k.created_at, note: k.note }))]
+  posts = [...feed, ...picks.map(k => ({ source: 'pick', id: k.id, name: k.author || 'PICK', title: k.title, link: k.link, date: k.created_at, note: k.note, say: k.comment, secret: k.secret }))]
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   if (feedDone || picksDone) render();
 }
@@ -137,23 +142,45 @@ function render(){
   const shown = only ? posts.filter(p => p.source.startsWith(only)) : posts;
   $('#plus').hidden = !admin();
   $('#state').textContent = shown.length ? '' : (feedDone && picksDone ? '아직 글이 없어요.' : '불러오는 중…');
-  $('#list').innerHTML = shown.map((p, i) => `
+  $('#list').innerHTML = shown.map((p, i) => p.secret && !p.title ? `
+    <li class="locked">
+      <div class="row" data-locked role="button" tabindex="0">
+        <time>${date(p.date)}</time>
+        <span class="t sealed"><span class="lock">🔒 SECRET</span>비밀글이에요. 로그인하면 볼 수 있어요.</span>
+        <span class="by">${esc(p.name)}</span>
+      </div>
+    </li>` : `
     <li>
       <div class="row" data-i="${i}" role="button" tabindex="0" aria-expanded="false">
         <time>${date(p.date)}</time>
-        <a class="t" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
+        <a class="t" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">${p.secret ? '<span class="lock">🔒</span>' : ''}${esc(p.title)}</a>
         <span class="by${p.source === 'pick' ? ' mine' : ''}">${p.source === 'pick' ? '✦ ' : ''}${esc(p.name)}</span>
+        ${p.say ? `<span class="say">${esc(p.say)}</span>` : ''}
         ${p.summary || p.note ? `<span class="s">${esc(p.summary || p.note)}</span>` : ''}
       </div>
       <div class="more"><div><div class="inner">
         ${p.source === 'pick'
           ? `${p.note ? `<p>${esc(p.note)}</p>` : ''}${p.link ? `<a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
-             ${admin() ? `<div class="acts"><button type="button" data-ed="${p.id}">수정</button><button type="button" class="x" data-del="${p.id}">삭제</button></div>` : ''}`
+             ${admin() ? `<div class="acts"><button type="button" data-ed="${p.id}">수정</button><button type="button" data-sec-pick="${p.id}">${p.secret ? '공개로' : '비밀로'}</button><button type="button" class="x" data-del="${p.id}">삭제</button></div>` : ''}`
           : `${p.body || p.summary ? `<p>${esc(preview(p.body || p.summary))}</p>` : ''}
-             <a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">더보기 ↗</a>`}
+             <a href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">더보기 ↗</a>
+             ${admin() ? `<div class="acts"><button type="button" data-sec-feed="${esc(p.link)}">${p.secret ? '공개로' : '비밀로'}</button></div>` : ''}`}
       </div></div></div>
     </li>`).join('');
   $$('[data-ed]').forEach(b => b.onclick = () => openPick(picks.find(k => k.id === +b.dataset.ed)));
+  // secret posts: logged out, the row only asks you to log in
+  $$('[data-locked]').forEach(r => { const ask = () => { lastOpener = r; $('#needLogin').hidden = false; $('#nlClose').focus(); };
+    r.onclick = ask; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ask(); } }; });
+  $$('[data-sec-pick]').forEach(b => b.onclick = async () => { const k = picks.find(x => x.id === +b.dataset.secPick); if (!k) return;
+    b.disabled = true;
+    const { data, error } = await sb.from('writing_picks').update({ secret: !k.secret }).eq('id', k.id).select().single();
+    if (error){ b.disabled = false; toast('바꾸지 못했어요.'); return; }
+    picks = picks.map(x => x.id === data.id ? data : x); toast(data.secret ? '비밀글로 바꿨어요.' : '공개로 바꿨어요.'); merge(); });
+  $$('[data-sec-feed]').forEach(b => b.onclick = async () => { const link = b.dataset.secFeed, p = feed.find(x => x.link === link); if (!p) return;
+    b.disabled = true;
+    const { error } = p.secret ? await sb.from('writing_secret').delete().eq('link', link) : await sb.from('writing_secret').insert({ link });
+    if (error){ b.disabled = false; toast('바꾸지 못했어요.'); return; }
+    p.secret = !p.secret; toast(p.secret ? '비밀글로 바꿨어요.' : '공개로 바꿨어요.'); merge(); });
   $$('[data-del]').forEach(b => b.onclick = async () => {
     const k = picks.find(x => x.id === +b.dataset.del); if (!confirm(`"${k.title}"을(를) 지울까요?`)) return;
     const { error } = await sb.from('writing_picks').delete().eq('id', k.id);
@@ -184,7 +211,8 @@ $$('#src button').forEach(b => b.onclick = () => {
 function openPick(k){
   editing = k || null; const f = $('#pick');
   $('#kTitle').value = k ? k.title : ''; $('#kAuthor').value = k ? k.author : '';
-  $('#kLink').value = k ? (k.link || '') : ''; $('#kNote').value = k ? k.note : '';
+  $('#kLink').value = k ? (k.link || '') : ''; $('#kNote').value = k ? (k.note || '') : '';
+  $('#kSay').value = k ? (k.comment || '') : ''; $('#kSecret').checked = !!(k && k.secret);
   $('#kErr').hidden = true; $('#kSave').textContent = k ? 'SAVE ✦' : 'PICK ✦';
   f.hidden = false; $('#plus').setAttribute('aria-expanded', 'true');
   f.scrollIntoView({ block: 'nearest' }); $('#kTitle').focus();
@@ -195,7 +223,7 @@ $('#kCancel').onclick = closePick;
 $('#pick').onsubmit = async e => { e.preventDefault();
   const link = $('#kLink').value.trim(), err = $('#kErr'); err.hidden = true;
   if (link && !/^https?:\/\//.test(link)){ err.textContent = '링크는 http:// 또는 https:// 로 시작해야 해요.'; err.hidden = false; return; }
-  const row = { title: $('#kTitle').value.trim(), author: $('#kAuthor').value.trim(), link: link || null, note: $('#kNote').value.trim() };
+  const row = { title: $('#kTitle').value.trim(), author: $('#kAuthor').value.trim(), link: link || null, note: $('#kNote').value.trim(), comment: $('#kSay').value.trim() || null, secret: $('#kSecret').checked };
   if (!row.title) return;
   $('#kSave').disabled = true;
   const q = editing ? sb.from('writing_picks').update(row).eq('id', editing.id).select().single() : sb.from('writing_picks').insert(row).select().single();
@@ -205,9 +233,14 @@ $('#pick').onsubmit = async e => { e.preventDefault();
   picks = editing ? picks.map(k => k.id === data.id ? data : k) : [data, ...picks];
   toast(editing ? '고쳤어요.' : '추가했어요.'); closePick(); merge();
 };
-if (sb) sb.from('writing_picks').select('*').order('created_at', { ascending: false }).then(({ data }) => { picks = data || []; picksDone = true; merge(); });
-else picksDone = true;
-U.onMe(() => { if (!admin()) closePick(); render(); });
+function loadPicks(){
+  if (!sb){ picksDone = true; return; }
+  sb.from('writing_picks').select('*').order('created_at', { ascending: false }).then(({ data }) => { picks = data || []; picksDone = true; merge(); });
+}
+let lastWho;
+U.onMe(m => { if (!admin()) closePick(); const who = m ? m.id : '';
+  if (who !== lastWho){ lastWho = who; loadPicks(); loadFeed(); } else render(); });
+if (!sb) picksDone = true;
 
 /* going out to a post (title, 더보기, 원문) needs a log-in; the list itself stays open to everyone */
 let lastOpener = null;
@@ -221,11 +254,16 @@ $('#nlClose').onclick = $('#nlNo').onclick = closeNL;
 $('#needLogin').addEventListener('click', e => { if (e.target.id === 'needLogin') closeNL(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#needLogin').hidden) closeNL(); });
 
-fetch(`${SB_URL}/functions/v1/feeds`).then(r => r.json()).then(d => {
-  if (!d.posts) throw new Error(d.error || 'no posts');
-  feed = d.posts; feedDone = true; merge();
-  $('#homes').innerHTML = d.sources.map(s => `<a href="${esc(safe(s.home))}" target="_blank" rel="noopener noreferrer">${esc(s.home.replace(/^https:\/\//, ''))} ↗</a>`).join('');
-}).catch(() => { feedDone = true; merge(); if (!posts.length) $('#state').textContent = '글을 불러오지 못했어요.'; });
+/* the feed: logged in, my token goes along so secret posts come back whole */
+async function loadFeed(){
+  let headers = {};
+  try { const { data } = sb ? await sb.auth.getSession() : { data: {} }; const t = data && data.session && data.session.access_token; if (t) headers = { Authorization: `Bearer ${t}` }; } catch (e) {}
+  fetch(`${SB_URL}/functions/v1/feeds`, { headers, cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (!d.posts) throw new Error(d.error || 'no posts');
+    feed = d.posts.filter(p => !/^tistory/.test(p.source)); feedDone = true; merge();
+  }).catch(() => { feedDone = true; merge(); if (!posts.length) $('#state').textContent = '글을 불러오지 못했어요.'; });
+}
+if (!sb) loadFeed();
 })();
 </script>
 </body>

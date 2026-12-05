@@ -30,6 +30,11 @@
 .toc a b{font-weight:400;color:#2a2f66;margin-right:6px;transition:color .2s}
 .toc a:hover,.toc a.on{color:var(--paper)}
 .toc a:hover b,.toc a.on b{color:var(--ink-soft)}
+.else{position:relative;z-index:2;margin:70px 0 20px;padding-top:22px;border-top:1px solid #1c2050;display:flex;flex-wrap:wrap;gap:12px 34px;align-items:baseline}
+.else h2{flex-basis:100%;margin:0 0 4px;font-family:var(--font-pixel);font-weight:400;font-size:11px;letter-spacing:.12em;color:#4b5190}
+.else a{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);text-decoration:none;transition:color .2s}
+.else a b{font-family:var(--font-pixel);font-weight:400;font-size:11px;letter-spacing:.08em;color:var(--paper);margin-right:10px}
+.else a:hover{color:var(--paper)}
 
 /* one exhibit per project */
 .ex{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;min-height:78vh;padding:40px 0;
@@ -115,6 +120,11 @@
   <ul class="toc" id="toc"></ul>
   <p class="hint" id="state">불러오는 중…</p>
   <div id="list"></div>
+  <nav class="else" aria-label="다른 곳의 기록">
+    <h2>ELSEWHERE</h2>
+    <a href="https://yatta.tistory.com" target="_blank" rel="noopener noreferrer"><b>TISTORY</b>yatta.tistory.com ↗</a>
+    <a href="https://brunch.co.kr/@yatta" target="_blank" rel="noopener noreferrer"><b>BRUNCH</b>brunch.co.kr/@yatta ↗</a>
+  </nav>
 </div>
 
 <div class="sheet" id="sheet" hidden>
