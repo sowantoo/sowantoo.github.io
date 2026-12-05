@@ -41,16 +41,19 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 .fig .it:hover,.fig .it:focus-visible{opacity:1;color:#fff;outline:none}
 .fig .it:hover i{color:#cfccc4}
 /* opening a title: the body stretches down and the writing runs through it */
-.tl{color:#e9e6de;font-family:var(--font-text);font-size:var(--cs);opacity:0;animation:seep 1s ease forwards;animation-delay:calc(var(--k) * 28ms + .3s)}
+.tl{color:#e9e6de;font-family:"Gowun Batang",serif;font-style:italic;font-size:var(--fs);letter-spacing:-.02em;opacity:0;animation:seep 1s ease forwards;animation-delay:calc(var(--k) * 28ms + .3s)}
 @keyframes seep{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
 .fig.open .it{opacity:.3}
 .fig.open .it.cur{opacity:1;color:#fff}
-.after{display:flex;gap:22px;align-items:center;justify-content:center;margin:14px 0 0;font-family:var(--font-mono);font-size:11px}
+.after{position:absolute;z-index:2;display:flex;gap:18px;align-items:center;transform:translateX(-50%);font-family:var(--font-mono);font-size:11px;white-space:nowrap;opacity:0;animation:seep .8s ease forwards;animation-delay:.9s}
+.mirror{position:relative;width:var(--w);height:var(--h);overflow:hidden;transform:scaleY(-1);opacity:.5;pointer-events:none;transition:height 1.6s cubic-bezier(.25,.7,.2,1);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent);animation:sink2 14s ease-in-out infinite alternate}
+@keyframes sink2{to{translate:0 -16px}}
+.mirror .tl,.mirror .after{animation:none;opacity:1}
 .after a.out{font-family:var(--font-pixel);letter-spacing:.08em;color:#e9e6de;text-decoration:none;border-bottom:1px solid #e9e6de;padding-bottom:2px}
 .after button{color:#8d8a82}.after button:hover{color:#fff}
 /* the barcode under the feet: one bar per post, oldest first; a thicker bar is longer writing, a wider gap a longer silence */
 .code{position:relative;display:grid;justify-items:center;gap:6px;margin:34px 0 90px}
-.code .bars{position:relative;height:64px;display:flex;align-items:stretch}
+.code .bars{position:relative;height:52px;display:flex;align-items:stretch}
 .code .b{display:block;padding:0;height:100%;background:#e9e6de}
 .code .b.g{height:calc(100% + 8px)}
 .code .b:hover{background:#fff}
@@ -69,7 +72,7 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 .drop a.out{justify-self:start;font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;color:#e9e6de;text-decoration:none;border-bottom:1px solid #e9e6de;padding-bottom:2px}
 .drop .acts{display:flex;gap:16px;font-family:var(--font-mono);font-size:11px}.drop .acts button{color:#8d8a82}.drop .acts button:hover{color:#fff}
 @media (prefers-reduced-motion:reduce){.drop .ln2,.drop .col::before{animation:none}}
-@media (prefers-reduced-motion:reduce){.fig{animation:none;transition:none}.tl{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fig,.mirror{animation:none;transition:none}.tl{animation:none;opacity:1}}
 /* opening a title: it spreads out like a drop in water */
 .plus{position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right,0px));top:10px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink-soft);transition:color .2s,transform .25s ease}
 .plus svg{shape-rendering:crispEdges}
@@ -126,7 +129,7 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 
   <p class="hint" id="state">불러오는 중…</p>
   <div class="fig" id="list" aria-label="글"></div>
-  <div class="after" id="after" hidden></div>
+  <div class="mirror" id="mirror" aria-hidden="true" inert></div>
   <div class="code" id="code" hidden><div class="bars" id="bars"></div><span class="num" id="num"></span></div>
   <div class="drop" id="drop" hidden></div>
 </div>
@@ -194,55 +197,65 @@ function spans(mask, W, H, y0, y1, R, min, fill){
       if (x - x0 >= min) fill(x0, y, x - x0); } }
 }
 let dropAt = null;
+// the whole page; a title only redraws the figure, a bar only its own post, so the two never touch each other
 function render(){
   shown = only ? posts.filter(p => p.source.startsWith(only)) : posts;
   $('#plus').hidden = !admin();
   $('#state').textContent = shown.length ? '' : (feedDone && picksDone ? '아직 글이 없어요.' : '');
-  const fig = $('#list'), W = Math.min(innerWidth - 24, 1500), k = W / 1000;
-  [fig, $('#drop')].forEach(e => e.style.setProperty('--w', W + 'px'));
-  if (!shown.length){ fig.innerHTML = ''; $('#code').hidden = $('#after').hidden = true; return; }
   if (dropAt != null && !shown[dropAt]) dropAt = null;
+  if (barAt != null && !shown[barAt]) closeBar();
+  drawFig(); barcode();
+}
+let dropPos = null;                                   // where the opened title sits in the figure (fractions of its width)
+function drawFig(){
+  const fig = $('#list'), mir = $('#mirror'), W = Math.min(innerWidth - 24, 1500), k = W / 1000, H0 = Math.round(BOARD * k);
+  [fig, mir, $('#drop')].forEach(e => e.style.setProperty('--w', W + 'px'));
+  if (!shown.length){ fig.innerHTML = mir.innerHTML = ''; $('#code').hidden = true; return; }
   const fs = Math.max(8, Math.min(12, W / 128)), ss = fs * .56, R = Math.round(fs * 1.32), r = rnd('fig' + shown.length);
-  // how far the body has to stretch to hold the opened post
-  const cs = Math.max(10, fs * .92), Rc = Math.round(cs * 1.5), text = dropAt != null ? fullText(shown[dropAt]) : '';
+  const font = `italic ${fs}px "Gowun Batang", serif`; meas.font = font;
+  // opened: the body runs straight down from right under the title that was pressed, in the same type
+  const text = dropAt != null && dropPos ? fullText(shown[dropAt]).replace(/^.*?   /, '') : '';
+  const cx = dropPos ? dropPos.x * W : 0, cy = dropPos ? dropPos.y * W : 0, cw = Math.max(110, 190 * k);
   let ext = 0;
-  if (text){ meas.font = `${cs}px sans-serif`; const colW = 200 * k * .9, lines = Math.ceil(meas.measureText(text).width / colW * 1.15) + 2; ext = (lines * Rc) / k + 60; }
-  const H = Math.round((BOARD + (ext ? ext + 120 : 0)) * k), mask = bodyMask(W, H, ext), tailY = Math.round((310 - OFFY) * k);
-  meas.font = `italic ${fs}px "Gowun Batang", serif`;
+  if (text){ const lines = Math.ceil(meas.measureText(text).width / (cw * .8)) + 2; ext = lines * R + R * 3; }
+  const H = Math.max(H0, Math.round(cy + R + ext)), mask = bodyMask(W, H, 0);
+  if (text){ const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff';
+    const y0 = cy + R * .5, y1 = cy + R + ext, n = Math.ceil((y1 - y0) / 4);
+    for (let j = 0; j <= n; j++){ const t = j / n, y = y0 + (y1 - y0) * t, rr = cw / 2 * (t < .06 ? .55 + t * 7.5 : t > .9 ? 1 - (t - .9) * 6 : 1); g.beginPath(); g.arc(cx, y, Math.max(2, rr), 0, 7); g.fill(); }
+    const add = g.getImageData(0, 0, W, H).data; for (let q = 3; q < mask.length; q += 4) if (add[q]) mask[q] = 255; }
   const itemW = p => meas.measureText(p.secret && !p.title ? '████████' : p.title).width + fs * .35 + (snip(p) ? ss * 9.5 + fs * .3 : 0) + fs * .35;
   let cur = Math.floor(r() * shown.length), html = '';
-  const meltX = MELT * k;
   const titleRun = (x0, y, w) => {
+    if (w < fs * 1.2) return '';
     const off = -Math.round(r() * fs * 3); let used = off, items = '';
     while (used < w){ const i = cur % shown.length, p = shown[i]; cur++; const sn = snip(p);
       items += p.secret && !p.title ? `<button class="it lk" data-locked><b>${'█'.repeat(5 + (i % 5))}</b></button>`
         : `<button class="it${i === dropAt ? ' cur' : ''}" data-i="${i}"><b>${esc(p.title)}</b>${sn ? `<i>${esc(sn)}</i>` : ''}</button>`;
       used += itemW(p); }
     return `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${R}px;--fs:${fs.toFixed(1)}px;--ss:${ss.toFixed(1)}px"><div style="--o:${off}px">${items}</div></div>`; };
-  spans(mask, W, H, 0, ext ? tailY : H, R, fs * 1.2, (x0, y, w) => { html += titleRun(x0, y, w); });
-  // the stretched part: the post itself, read top to bottom
-  let lastY = 0;
-  if (text){ meas.font = `${cs}px sans-serif`; const ch = [...text]; let at = 0, row = 0;
-    spans(mask, W, H, tailY, H, Rc, fs * 1.2, (x0, y, w) => { if (x0 > meltX || x0 + w < meltX){ if (y < BOARD * k) html += titleRun(x0, y, w); return; } if (at >= ch.length) return; let line = ''; lastY = y;
-      while (at < ch.length && meas.measureText(line + ch[at]).width < w - 4) line += ch[at++];
-      html += `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${Rc}px;justify-content:center"><span class="tl" style="--cs:${cs.toFixed(1)}px;--k:${row++}">${esc(line)}</span></div>`; }); }
-  fig.innerHTML = html; fig.style.height = (text ? Math.max(BOARD * k, lastY + Rc * 2) : H) + 'px'; fig.classList.toggle('open', !!text);
-  after();
-  barcode();
+  const ch = [...text]; let at = 0, row = 0, lastY = cy;
+  spans(mask, W, H, 0, H, R, fs * 1.2, (x0, y, w) => {
+    const a = Math.max(x0, cx - cw / 2), b = Math.min(x0 + w, cx + cw / 2);
+    if (!text || y <= cy + R * .3 || b - a < fs * 2){ if (y < H0) html += titleRun(x0, y, w); return; }
+    if (a - x0 > fs * 2) html += titleRun(x0, y, a - x0 - 2);
+    if (x0 + w - b > fs * 2) html += titleRun(b + 2, y, x0 + w - b - 2);
+    if (at >= ch.length) return; let line = '';
+    while (at < ch.length && meas.measureText(line + ch[at]).width < b - a - 4) line += ch[at++];
+    lastY = y;
+    html += `<div class="run" style="left:${a}px;top:${y}px;width:${b - a}px;height:${R}px;justify-content:center"><span class="tl" style="--fs:${fs.toFixed(1)}px;--k:${row++}">${esc(line)}</span></div>`; });
+  const Hf = text ? Math.max(H0, Math.round(lastY + R * 3)) : H0;
+  if (text){ const p = shown[dropAt], isPick = p.source === 'pick';
+    html += `<div class="after" style="left:${Math.max(80, Math.min(W - 80, cx))}px;top:${lastY + R * 1.4}px">${p.link ? `<a class="out" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
+      ${admin() ? (isPick ? `<button type="button" data-ed="${p.id}">수정</button><button type="button" data-sec-pick="${p.id}">${p.secret ? '공개로' : '비밀로'}</button><button type="button" data-del="${p.id}">삭제</button>`
+        : `<button type="button" data-sec-feed="${esc(p.link)}">${p.secret ? '공개로' : '비밀로'}</button>`) : ''}
+      <button type="button" class="fold" aria-label="접기">▲</button></div>`; }
+  fig.innerHTML = html; fig.style.height = Hf + 'px'; fig.classList.toggle('open', !!text);
+  // the same figure again, upside down underneath, like a reflection in still water
+  mir.innerHTML = html; mir.style.height = Hf + 'px';
   $$('#list [data-locked]').forEach(b => b.onclick = () => { lastOpener = b; $('#needLogin').hidden = false; $('#nlClose').focus(); });
-  $$('#list [data-i]').forEach(b => b.onclick = () => openDrop(+b.dataset.i));
-  $$('#bars [data-i]').forEach(b => b.onclick = () => openBar(+b.dataset.i));
-  if (barAt != null) openBar(barAt, true);
-}
-// under the stretched body: the way out to the original, and my buttons
-function after(){
-  const a = $('#after'), p = dropAt != null ? shown[dropAt] : null; a.hidden = !p; if (!p) { a.innerHTML = ''; return; }
-  const isPick = p.source === 'pick';
-  a.innerHTML = `${p.link ? `<a class="out" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
-    ${admin() ? (isPick ? `<button type="button" data-ed="${p.id}">수정</button><button type="button" data-sec-pick="${p.id}">${p.secret ? '공개로' : '비밀로'}</button><button type="button" data-del="${p.id}">삭제</button>`
-      : `<button type="button" data-sec-feed="${esc(p.link)}">${p.secret ? '공개로' : '비밀로'}</button>`) : ''}
-    <button type="button" id="fold" aria-label="접기">▲</button>`;
-  $('#fold').onclick = closeReader; bindActs();
+  $$('#list [data-i]').forEach(b => b.onclick = () => openDrop(+b.dataset.i, b));
+  const f = $('#list .fold'); if (f) f.onclick = closeReader;
+  if (text) bindActs();
 }
 /* the barcode: every post a bar, oldest on the left. thick = long writing, wide gap = a long quiet spell before it */
 function barcode(){
@@ -251,24 +264,25 @@ function barcode(){
   if (!order.length){ code.hidden = true; return; }
   const len = o => String((o.p.source === 'pick' ? o.p.note : (o.p.body || o.p.summary)) || '').length;
   const sorted = order.map(len).sort((a, b) => a - b), q = v => 1 + [.25, .5, .75].filter(f => v > sorted[Math.floor(f * (sorted.length - 1))]).length;
-  const gap = (a, b) => { const d = (new Date(b.p.date) - new Date(a.p.date)) / 864e5; return d < 7 ? 1 : d < 40 ? 2 : 3; };
-  const units = 6 + order.reduce((s, o, j) => s + q(len(o)) + (j ? gap(order[j - 1], o) : 1), 0) + 1;
-  const u = Math.max(1, Math.floor(Math.min(innerWidth - 60, 460) / units));
-  let h = `<span class="b g" style="width:${u}px"></span><span style="width:${u}px"></span><span class="b g" style="width:${u}px"></span><span style="width:${u}px"></span>`;
-  order.forEach((o, j) => { if (j) h += `<span style="width:${gap(order[j - 1], o) * u}px"></span>`;
-    h += `<button class="b" data-i="${o.i}" style="width:${q(len(o)) * u}px" title="${esc(o.p.title)}" aria-label="${esc(o.p.title)}"></button>`; });
-  h += `<span style="width:${u * 2}px"></span><span class="b g" style="width:${u}px"></span><span style="width:${u}px"></span><span class="b g" style="width:${u}px"></span>`;
+  const gap = (a, b) => { const d = (new Date(b.p.date) - new Date(a.p.date)) / 864e5; return d < 7 ? 2 : d < 40 ? 3 : 5; };
+  const units = 10 + order.reduce((s, o, j) => s + q(len(o)) * .6 + (j ? gap(order[j - 1], o) : 2), 0);
+  const u = Math.max(1.5, Math.min(innerWidth - 60, 420) / units), px = v => Math.max(1, Math.round(v)) + 'px';
+  let h = `<span class="b g" style="width:${px(u * .6)}"></span><span style="width:${px(u * 1.5)}"></span><span class="b g" style="width:${px(u * .6)}"></span><span style="width:${px(u * 2)}"></span>`;
+  order.forEach((o, j) => { if (j) h += `<span style="width:${px(gap(order[j - 1], o) * u)}"></span>`;
+    h += `<button class="b${barAt === o.i ? ' open' : ''}" data-i="${o.i}" style="width:${px(q(len(o)) * u * .6)}" title="${esc(o.p.title)}" aria-label="${esc(o.p.title)}"></button>`; });
+  h += `<span style="width:${px(u * 2)}"></span><span class="b g" style="width:${px(u * .6)}"></span><span style="width:${px(u * 1.5)}"></span><span class="b g" style="width:${px(u * .6)}"></span>`;
   bars.innerHTML = h;
+  $$('#bars [data-i]').forEach(b => b.onclick = () => openBar(+b.dataset.i));
   const ymd = d => date(d).replace(/\./g, '');
   $('#num').textContent = `${String(order.length).padStart(3, '0')} ${ymd(order[0].p.date)} ${ymd(order[order.length - 1].p.date)}`;
 }
-function openDrop(i){
+function openDrop(i, el){
   if (dropAt === i){ closeReader(); return; }
-  dropAt = i; render();
-  const fig = $('#list'), y = fig.getBoundingClientRect().top + scrollY + ((300 - OFFY) * fig.clientWidth / 1000) - innerHeight * .3;
-  scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
+  const fig = $('#list'), fr = fig.getBoundingClientRect(), br = el.getBoundingClientRect(), W = fig.clientWidth;
+  dropPos = { x: (br.left + br.width / 2 - fr.left) / W, y: (br.top - fr.top) / W };
+  dropAt = i; drawFig();
 }
-function closeReader(){ if (dropAt == null) return; dropAt = null; render(); }
+function closeReader(){ if (dropAt == null) return; dropAt = null; dropPos = null; drawFig(); }
 /* the barcode on its own: pressing a bar runs that post down out of the bar, under the barcode */
 let barAt = null;
 function openBar(i, quiet){
@@ -292,7 +306,7 @@ function openBar(i, quiet){
   bindActs();
   if (!quiet) d.firstElementChild.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
 }
-function closeBar(){ barAt = null; $('#drop').hidden = true; $$('#bars .b.open').forEach(b => b.classList.remove('open')); }
+function closeBar(){ barAt = null; $('#drop').hidden = true; $('#drop').innerHTML = ''; $$('#bars .b.open').forEach(b => b.classList.remove('open')); }
 addEventListener('keydown', e => { if (e.key !== 'Escape' || !$('#needLogin').hidden) return; if (barAt != null) closeBar(); else if (dropAt != null) closeReader(); });
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (posts.length) render(); grain(); }, 200); });
 function grain(){
@@ -387,7 +401,7 @@ if (!sb) picksDone = true;
 
 /* going out to a post (title, 더보기, 원문) needs a log-in; the list itself stays open to everyone */
 let lastOpener = null;
-[$('#after'), $('#drop')].forEach(el => el.addEventListener('click', e => {
+[$('#list'), $('#drop')].forEach(el => el.addEventListener('click', e => {
   const a = e.target.closest('a[target="_blank"]:not([href="#"])'); if (!a || U.me) return;
   e.preventDefault(); e.stopPropagation(); lastOpener = a;
   $('#needLogin').hidden = false; $('#nlClose').focus();
