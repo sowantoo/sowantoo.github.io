@@ -68,6 +68,24 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .orbit{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s}
 .view.zoomed .orbit{opacity:1;transition-delay:.7s}
 .orbit svg{position:absolute;inset:0;width:100%;height:100%}
+/* projects: small planets near their goal, only once you have zoomed in far enough */
+.pp{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:2px;z-index:2;
+  opacity:0;pointer-events:none;transition:opacity .5s;-webkit-tap-highlight-color:transparent}
+.world.near .pp{opacity:1;pointer-events:auto}
+.view.zoomed .pp{opacity:0!important;pointer-events:none!important}
+.pp canvas{width:24px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;transition:filter .3s}
+.pp:hover canvas,.pp:focus-visible canvas,.pp.on canvas{filter:drop-shadow(0 0 6px rgba(242,235,211,.6))}
+.pp b{font-family:var(--font-pixel);font-weight:400;font-size:6px;letter-spacing:.06em;color:#8e97f2;white-space:nowrap}
+.pcard{position:fixed;z-index:30;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none;display:grid;gap:10px;padding:16px 16px 18px;
+  background:rgba(4,6,24,.9);border:1px solid #2a2f66;border-radius:4px;animation:sin .3s cubic-bezier(.2,.8,.2,1)}
+.pcard::-webkit-scrollbar{display:none}
+.pcard h3{margin:0;font-family:"Gowun Batang",serif;font-weight:400;font-size:19px;line-height:1.35;color:var(--paper);overflow-wrap:anywhere}
+.pcard .pd{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:#6a70b0}
+.pcard p{margin:0;font-family:var(--font-text);font-size:13.5px;line-height:1.8;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere}
+.pcard img{width:100%;height:auto;max-height:46vh;object-fit:contain;display:block;border:1px solid #1c2050}
+.pcard .tg{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:#8e97f2}
+.pcard .ed{justify-self:start;font-family:var(--font-pixel);font-size:10px;letter-spacing:.06em;color:#8e97f2;border-bottom:1px solid currentColor;padding:0 0 2px}
+.pcard .ed:hover{color:#fff}
 .sat{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;font-family:"Gowun Batang",serif;font-size:14px;color:#6a70b0;transition:color .3s,opacity .3s;-webkit-tap-highlight-color:transparent}
 .sat.done{color:var(--paper);text-shadow:0 0 10px rgba(242,235,211,.5)}
 .sat.proj{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2}
@@ -203,7 +221,7 @@ async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
   const { data, error } = await sb.from('projects').select('*').order('created_at', { ascending: false });
   if (error){ $('#state').textContent = '프로젝트를 불러오지 못했어요.'; return; }
-  rows = data; render(); if (focus) zoomTo(focus, true);
+  rows = data; render(); if (goals.length) drawMap(); if (focus) zoomTo(focus, true);
 }
 const pad = n => String(n).padStart(2, '0');
 function render(){
@@ -438,6 +456,7 @@ let segs = [];                                     // every line on the chart, f
 function paintCam(){
   world.style.transform = `translate(${CAM.x}px,${CAM.y}px) scale(${CAM.z})`;
   world.style.setProperty('--gk', Math.min(3, Math.max(1, .8 / CAM.z)).toFixed(3));
+  world.classList.toggle('near', CAM.z >= 1.5);
 }
 
 /* the chart: transit-map lines between the goals, lines running far out into the dark, little lit stops along them */
@@ -478,7 +497,37 @@ function drawMap(){
     b.onclick = e => { e.stopPropagation(); if (dragged) return; focus === g.id ? zoomOut() : zoomTo(g.id); };
     world.appendChild(b);
   });
+  // each project, a small planet a little way off its goal (loose ones drift somewhere on the chart)
+  rows.forEach(pr => {
+    const g = goals.find(x => x.id === pr.goal_id), r = rand(pr.id * 7919 + 3), a = r() * Math.PI * 2, d = 70 + r() * 40;
+    const [gx, gy] = g ? wpos(g) : [(.1 + r() * .8) * BW, (.1 + r() * .8) * BH], x = gx + Math.cos(a) * d, y = gy + Math.sin(a) * d * .8;
+    const b = document.createElement('button'); b.className = 'pp'; b.dataset.pid = pr.id;
+    b.style.setProperty('--px', x + 'px'); b.style.setProperty('--py', y + 'px');
+    b.appendChild(pixelArt(ARTS[Math.floor(r() * ARTS.length)], 40, pr.id * 31 + 7));
+    b.insertAdjacentHTML('beforeend', `<b>${esc(pr.title)}</b>`); b.setAttribute('aria-label', pr.title);
+    b.onclick = e => { e.stopPropagation(); if (dragged) return; projCard(pr, b); };
+    b.ondblclick = e => { e.stopPropagation(); goLink(pr); };
+    world.appendChild(b);
+  });
   paintCam();
+}
+/* pressing a project: its words and picture come up right beside it (not a window); pressing it twice goes to its link */
+const goLink = pr => { const go = safeUrl(pr.url) || safeUrl(pr.repo_url); if (go) open(go, '_blank', 'noopener'); };
+function closeCard(){ const c = $('#pcard'); if (c) c.remove(); $$('.pp.on,.sat.proj.on').forEach(x => x.classList.remove('on')); }
+function projCard(pr, el){
+  const same = $('#pcard') && $('#pcard').dataset.pid === String(pr.id); closeCard(); if (same) return;
+  const c = document.createElement('div'); c.className = 'pcard'; c.id = 'pcard'; c.dataset.pid = pr.id;
+  ['pointerdown', 'wheel', 'click', 'dblclick'].forEach(t => c.addEventListener(t, e => e.stopPropagation()));
+  const img = srcOf(pr), admin = !!(U.me && U.me.is_admin);
+  c.innerHTML = `<h3>${esc(pr.title)}</h3>${pr.period ? `<span class="pd">${esc(pr.period)}</span>` : ''}
+    ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}${pr.summary ? `<p>${esc(pr.summary)}</p>` : ''}
+    ${(pr.tags || []).length ? `<div class="tg">${pr.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}${admin ? '<button type="button" class="ed">EDIT</button>' : ''}`;
+  const ed = c.querySelector('.ed'); if (ed) ed.onclick = () => { closeCard(); openEditor(pr); };
+  document.body.appendChild(c); el.classList.add('on');
+  const r = el.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
+  const left = r.right + 14 + w < innerWidth - 12 ? r.right + 14 : Math.max(12, r.left - 14 - w);
+  c.style.left = left + 'px'; c.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + r.height / 2 - h / 2)) + 'px';
+  const im = c.querySelector('img'); if (im) im.onload = () => { const hh = c.offsetHeight; c.style.top = Math.max(12, Math.min(innerHeight - hh - 12, r.top + r.height / 2 - hh / 2)) + 'px'; };
 }
 // the nearest line under a screen point, snapped onto it
 function onLine(cx, cy){
@@ -532,7 +581,7 @@ function zoomTo(id, quiet){
   if (!quiet){ cancelAnimationFrame(raf); raf = requestAnimationFrame(spin); }
 }
 function zoomOut(stay){
-  if (!focus) return; undive(true);
+  if (!focus) return; undive(true); closeCard();
   focus = null; if (back && !stay){ glide(); Object.assign(CAM, back); paintCam(); } back = null;
   view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
   cancelAnimationFrame(raf); setTimeout(() => { if (!focus) orbitEl.innerHTML = ''; }, 600);
@@ -552,7 +601,8 @@ function buildOrbit(g){
     if (o.step){ b.className = 'sat' + (o.step.done ? ' done' : ''); b.textContent = o.step.title; if (o.step.color) b.style.color = o.step.color;
       b.onclick = e => { e.stopPropagation(); if (dv && dv.el === b){ undive(); return; } dive(sats.find(x => x.el === b), g); }; }
     else { b.className = 'sat proj'; b.textContent = o.proj.title;
-      b.onclick = e => { e.stopPropagation(); if (admin){ openEditor(o.proj); return; } const go = safeUrl(o.proj.url) || safeUrl(o.proj.repo_url); if (go) open(go, '_blank', 'noopener'); }; }
+      b.onclick = e => { e.stopPropagation(); projCard(o.proj, b); };
+      b.ondblclick = e => { e.stopPropagation(); goLink(o.proj); }; }
     b.addEventListener('pointerenter', () => paused = true); b.addEventListener('pointerleave', () => paused = false);
     orbitEl.appendChild(b);
     return { ...o, el: b, ring: all.length > 4 ? i % 2 : 0, off: i / Math.max(1, all.length) * Math.PI * 2, rx: [rx1, rx2] };
@@ -628,7 +678,7 @@ addEventListener('pointermove', e => {
     if (focus) zoomOut(true); CAM.x += cx - pinch.cx; CAM.y += cy - pinch.cy; zoomAt(cx, cy, d / pinch.d); pinch = { d, cx, cy }; dragged = true; return; }
   if (drag){
     if (!dragged && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
-    if (!dragged){ dragged = true; if (focus) zoomOut(true); view.classList.add('grabbing'); }
+    if (!dragged){ dragged = true; closeCard(); if (focus) zoomOut(true); view.classList.add('grabbing'); }
     CAM.x += e.clientX - drag.x; CAM.y += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; paintCam(); return;
   }
   if (U.me && U.me.is_admin && e.pointerType === 'mouse' && !focus) view.classList.toggle('online', !!(e.target.closest('#view') && !e.target.closest('.goal') && onLine(e.clientX, e.clientY)));
@@ -692,18 +742,20 @@ function stepCard(st, g){
   document.body.appendChild(c);
 }
 view.addEventListener('click', e => {
-  if (dragged || e.target.closest('.goal,.sat')) return;
+  if (dragged || e.target.closest('.goal,.sat,.pp')) return;
+  if ($('#pcard')){ closeCard(); return; }
   if (dv){ undive(); return; }
   if (focus){ zoomOut(); return; }
   const hit = U.me && U.me.is_admin && onLine(e.clientX, e.clientY);
   if (hit){ goalForm([hit[0], hit[1]]); const f = $('.gform'); if (f){ f.style.left = Math.min(innerWidth - 300, e.clientX + 10) + 'px'; f.style.top = Math.min(innerHeight - 260, e.clientY + 10) + 'px'; f.style.right = 'auto'; } }
 });
-view.addEventListener('wheel', e => { e.preventDefault(); if (focus) zoomOut(true);
+view.addEventListener('wheel', e => { e.preventDefault(); closeCard(); if (focus) zoomOut(true);
   if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006));
   else { CAM.x -= e.deltaX; CAM.y -= e.deltaY; paintCam(); } }, { passive: false });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,select')) return;
   if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
   if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, .8); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pcard')){ closeCard(); e.stopImmediatePropagation(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && focus && $('#sheet').hidden){ if (dv) undive(); else zoomOut(); } });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (focus) zoomTo(focus, true); }, 150); });
 
