@@ -926,27 +926,20 @@ $('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#
 
 /* ---------- guestbook ink: drag on background to stamp entries letter by letter ---------- */
 const ink = $('#inkLayer');
-const gbPool = () => (GB.length ? GB.map(e => e.message) : GB_SAMPLE.map(e => e.m)).filter(Boolean);
-/* every guestbook message takes a turn before any repeats (shuffled deck), and never the same one twice in a row */
-let sentence = '', idx = 0, gbDeck = [], lastMsg = '';
-function nextSentence(){
-  const pool = gbPool();
-  gbDeck = gbDeck.filter(m => pool.includes(m));          // drop deleted ones
-  if (!gbDeck.length){
-    gbDeck = pool.slice().sort(() => Math.random() - .5);
-    if (gbDeck.length > 1 && gbDeck[gbDeck.length - 1] === lastMsg) gbDeck.unshift(gbDeck.pop());
-  }
-  const m = gbDeck.pop() || ''; lastMsg = m; sentence = `${m}   `; idx = 0;
-}
-// a message just written is stamped first, then the others take their turns
-window.__stampNext = (e) => { lastMsg = e.m; gbDeck = gbDeck.filter(m => m !== e.m); sentence = `${e.m}   `; idx = 0; };
+/* only the newest guestbook message is written on the background, over and over as you drag */
+const newestMsg = () => ((GB[0] && GB[0].message) || (!GB.length && GB_SAMPLE[0].m) || '').replace(/\s+/g, ' ').trim();
+let sentence = '', idx = 0;
+function nextSentence(){ const m = newestMsg(); sentence = m ? `${m}   ` : ''; idx = 0; }
+// a message just written becomes the newest, so start it from its first letter
+window.__stampNext = (e) => { sentence = `${String(e.m).replace(/\s+/g, ' ').trim()}   `; idx = 0; };
 const ctxM = document.createElement('canvas').getContext('2d');
 ctxM.font = '18px "Gowun Batang", serif';
 let dragging = false, px = 0, py = 0, carry = 0;
 function sizeInk(){ ink.style.height = '0'; ink.style.height = document.documentElement.scrollHeight + 'px'; }
 addEventListener('resize', sizeInk); addEventListener('load', sizeInk); sizeInk();
 function stamp(x, y, ang){
-  if (!sentence || idx >= sentence.length) nextSentence();
+  if (!sentence || idx >= sentence.length || !sentence.startsWith(newestMsg())) nextSentence();
+  if (!sentence) return 8;
   const ch = sentence[idx++];
   const sp = document.createElement('span'); sp.textContent = ch;
   sp.style.transform = `translate(${x}px,${y - 9}px) rotate(${ang}rad)`;
