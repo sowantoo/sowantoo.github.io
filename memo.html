@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Space+Mono&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
-:root{--exit:#7fc9d6}
+:root{--exit:#c9d4ff}
 .wrap{max-width:1100px}
 .add{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
 .add textarea{flex:1 1 280px;min-height:60px;background:transparent;border:0;border-bottom:1px solid #2a2f66}
@@ -20,26 +20,26 @@
 .bar button{color:var(--ink-soft)}
 .bar button[aria-pressed="true"]{color:var(--paper);text-decoration:underline;text-underline-offset:5px}
 /* the whole page is the hazy deep: the ghost eyes and the haze stay behind everything */
-html,body{background:#010306}
+html,body{background:#03051a}
 body{padding:0}
 .wrap{max-width:none;padding:0}
 /* no page furniture: a back arrow (only outside the main page), the red button and three glyphs float over the scene */
-#peekBtn{position:fixed;z-index:5;right:max(28px,env(safe-area-inset-right,0px));bottom:22px}
+
 .bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:18px;font-size:22px}
-.bar button{color:#4b6a72}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
+.bar button{color:#6a7cd0}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
 .tagrow{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:44px;max-width:60vw;justify-content:flex-end;margin:0}
 .add{position:relative;z-index:4;margin:0;padding:54px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
-#state{position:fixed;z-index:4;left:50%;top:45%;transform:translateX(-50%);margin:0;color:#4b6a72}
-body{background:linear-gradient(#010306,#02090d 50%,#04161b) fixed}
+#state{position:fixed;z-index:4;left:50%;top:45%;transform:translateX(-50%);margin:0;color:#8c9be0}
+body{background:linear-gradient(#02030f,#070c34 30%,#1a2a9a 54%,#8fa4ff 61%,#1a2a9a 64%,#070b2e 82%,#02030c) fixed}
 canvas.sky,canvas.ghost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-canvas.ghost{opacity:.3}
+canvas.ghost{opacity:.42;mix-blend-mode:screen}
 .wrap{position:relative;z-index:1}
 .field{position:relative;height:var(--h,100vh);min-height:560px;overflow:hidden;width:100%}
 .field canvas.pile{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .obj canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .obj{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);padding:0;transition:opacity .3s,filter .3s;-webkit-tap-highlight-color:transparent}
 .obj canvas{display:block;width:100%;height:100%;transition:transform .25s ease}
-.obj:hover canvas,.obj:focus-visible canvas{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 10px rgba(170,230,255,.45))}
+.obj:hover canvas,.obj:focus-visible canvas{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 10px rgba(190,205,255,.6))}
 .obj.open canvas{filter:drop-shadow(0 0 12px rgba(255,255,255,.55))}
 .obj.marked::after{content:"★";position:absolute;right:8%;top:4%;font-size:11px;color:var(--paper)}
 .field.only-marked .obj:not(.marked),.field.only-tag .obj:not(.tagged){opacity:.12;pointer-events:none;filter:grayscale(1)}
@@ -50,13 +50,13 @@ canvas.ghost{opacity:.3}
   box-shadow:inset 0 0 0 1px rgba(220,240,255,.35),inset 0 0 22px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .sleeve::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;
   background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.28) 22%,transparent 27%,transparent 60%,rgba(255,255,255,.16) 63%,transparent 68%)}
-.label{position:relative;background:#eef0ea;color:#111;padding:0 0 10px;display:grid;gap:8px}
-.label .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111;color:#eef0ea;padding:5px 6px 5px 10px;font-family:var(--font-pixel);font-size:13px;letter-spacing:.08em}
+.label{position:relative;background:#f1f3fb;color:#111;padding:0 0 10px;display:grid;gap:8px}
+.label .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#14207a;color:#eef0ea;padding:5px 6px 5px 10px;font-family:var(--font-pixel);font-size:13px;letter-spacing:.08em}
 .label .lh button{color:#eef0ea;font-size:15px;line-height:1;padding:0 4px}
 .label .sub{padding:0 10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #111;padding-bottom:6px}
 .label p{margin:0;padding:0 10px;font-family:var(--font-text);font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .label .ptags{padding:0 10px}
-.label .ptags .chip{background:#111;color:#eef0ea}
+.label .ptags .chip{background:#14207a;color:#eef0ea}
 .label .tagin{border-bottom-color:#999}.label .tagin input{color:#111}
 .label .chip button{color:#bbb}
 .label .lf{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 10px}
@@ -107,14 +107,10 @@ canvas.ghost{opacity:.3}
 .saved li small{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft)}
 /* the little red pixel button beside the title: press it and something opens (a video, a page or a picture the admin chose) */
 .mhead{justify-content:flex-start;align-items:center;gap:18px}
-.peekbtn{position:relative;width:30px;height:24px;padding:0;flex:none;transform:scale(1.5);transform-origin:0 60%;background:none;border:0;cursor:pointer}
-.peekbtn i{position:absolute;display:block}
-.peekbtn .base{left:2px;right:2px;bottom:4px;height:6px;background:var(--ink);box-shadow:0 2px 0 var(--ink-deep),0 4px 0 #0a0e4a;
-  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%)}
-.peekbtn .cap{left:8px;right:8px;bottom:9px;height:9px;background:#ff5f73;box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -3px 0 #c43a50;
-  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%);transition:transform .07s steps(2),box-shadow .07s steps(2)}
-.peekbtn:hover .cap,.peekbtn:focus-visible .cap{transform:translateY(-1px)}
-.peekbtn:active .cap,.peekbtn.down .cap{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -1px 0 #c43a50}
+.peekbtn{position:fixed;z-index:5;width:30px;height:30px;padding:0;background:none;border:0;cursor:pointer;left:calc(72% - 15px);top:calc(28% - 15px);right:auto;bottom:auto}
+.peekbtn svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(215,225,255,.75));transition:transform .3s ease}
+.peekbtn:hover svg,.peekbtn:focus-visible svg{transform:rotate(45deg) scale(1.25)}
+.peekbtn.down svg{transform:scale(.8)}
 .peek{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
 .peek-card{background:#000;border:1px solid #2a2f66;width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column;min-width:0}
 .peek-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0 22px}
@@ -136,7 +132,7 @@ canvas.ghost{opacity:.3}
 <canvas class="sky" id="sky" aria-hidden="true"></canvas><canvas class="ghost" id="ghost" aria-hidden="true"></canvas>
 <div class="wrap">
   <span id="acct" hidden></span>
-  <button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기"><i class="base"></i><i class="cap"></i></button>
+  <button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 -20 C1.4 -5 5 -1.4 20 0 C5 1.4 1.4 5 0 20 C-1.4 5 -5 1.4 -20 0 C-5 -1.4 -1.4 -5 0 -20Z" fill="#f3f0e0"/></svg></button>
 
   <form class="add" id="add" hidden>
     <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
@@ -177,8 +173,17 @@ const { sb, $, $$, esc, day, toast } = U;
 const rand = seed => { seed = Math.abs(Math.floor(seed)) % 2147483646 + 1; return () => (seed = (seed * 16807) % 2147483647) / 2147483647; };
 const pickOf = (rnd, a) => a[Math.floor(rnd() * a.length)];
 
-/* things lying on the floor, drawn glossy: eyeballs, capsules, mushrooms, pills, glass rods.
+/* things lying on the floor: shards and splinters of glass, glass tears, sparkles, crying eyes.
    each draws centred on (0,0) at size s */
+// a teardrop of clear glass, point up, centred on (0,0), height h
+function TEAR(c, h){
+  const w = h * .36;
+  c.beginPath(); c.moveTo(0, -h / 2); c.bezierCurveTo(w * .25, -h * .18, w, h * .05, w, h * .2); c.arc(0, h * .2, w, 0, Math.PI); c.bezierCurveTo(-w, h * .05, -w * .25, -h * .18, 0, -h / 2); c.closePath();
+  const g = c.createRadialGradient(-w * .3, h * .12, w * .1, 0, h * .18, w * 1.3);
+  g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.35, 'rgba(170,190,255,.8)'); g.addColorStop(.8, 'rgba(60,85,230,.75)'); g.addColorStop(1, 'rgba(20,30,120,.9)');
+  c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(240,245,255,.95)'; c.lineWidth = Math.max(1, h * .03); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(-w * .38, h * .1, w * .14, w * .32, .3, 0, 7); c.fill();
+}
 const DRAW = {
   eye(c, s, rnd){
     const r = s / 2, g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
@@ -188,9 +193,9 @@ const DRAW = {
     for (let i = 0; i < 5; i++){ const a = rnd() * 7; c.beginPath(); c.moveTo(Math.cos(a) * r * .97, Math.sin(a) * r * .97);
       c.quadraticCurveTo(Math.cos(a + .3) * r * .7, Math.sin(a + .3) * r * .7, Math.cos(a + .1) * r * .5, Math.sin(a + .1) * r * .5); c.stroke(); }
     const a = rnd() * 7, d = r * (.1 + rnd() * .25), ix = Math.cos(a) * d, iy = Math.sin(a) * d, ir = r * .46;
-    const hue = pickOf(rnd, ['#5fb0c2', '#4d84c8', '#7fb08e', '#b48a4c', '#6f7fd8']);
+    const hue = pickOf(rnd, ['#4d6bff', '#6f86ff', '#2f45d8', '#9fb1ff', '#5a4dff']);
     const ig = c.createRadialGradient(ix, iy, ir * .2, ix, iy, ir);
-    ig.addColorStop(0, '#d9f0f2'); ig.addColorStop(.38, hue); ig.addColorStop(.82, '#173341'); ig.addColorStop(1, '#050d12');
+    ig.addColorStop(0, '#e6ebff'); ig.addColorStop(.38, hue); ig.addColorStop(.82, '#131a52'); ig.addColorStop(1, '#04061a');
     c.fillStyle = ig; c.beginPath(); c.arc(ix, iy, ir, 0, 7); c.fill();
     c.lineWidth = Math.max(.5, s * .006);
     for (let i = 0; i < 46; i++){ const t = i / 46 * Math.PI * 2 + rnd() * .1, r0 = ir * (.4 + rnd() * .15), r1 = ir * (.75 + rnd() * .22);
@@ -199,69 +204,38 @@ const DRAW = {
     c.fillStyle = '#020405'; c.beginPath(); c.arc(ix, iy, ir * .4, 0, 7); c.fill();
     c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.ellipse(-r * .34, -r * .4, r * .17, r * .11, -.6, 0, 7); c.fill();
     c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(ix + ir * .3, iy - ir * .34, ir * .1, 0, 7); c.fill();
+      // and a tear running off it
+    c.save(); c.translate(r * .55, r * .78); c.rotate(-.35); TEAR(c, r * .55); c.restore();
   },
-  capsule(c, s, rnd){
-    const L = s, D = s * .42, R = D / 2, x0 = -L / 2 + R, x1 = L / 2 - R;
-    const half = (left, fill) => { c.beginPath();
-      if (left){ c.moveTo(0, -R); c.lineTo(x0, -R); c.arc(x0, 0, R, -Math.PI / 2, Math.PI / 2, true); c.lineTo(0, R); }
-      else { c.moveTo(0, -R); c.lineTo(x1, -R); c.arc(x1, 0, R, -Math.PI / 2, Math.PI / 2); c.lineTo(0, R); }
-      c.closePath(); fill(); };
-    const COLS = ['#ff2d3a', '#3b6cff', '#ffd43b', '#2fe0a5', '#ff6fd0', '#f4f4f4'];
-    const glassSide = rnd() < .6 ? (rnd() < .5 ? 0 : 1) : -1;
-    [true, false].forEach((left, i) => {
-      if (i === glassSide){
-        half(left, () => { c.fillStyle = 'rgba(150,190,215,.62)'; c.fill(); c.strokeStyle = 'rgba(235,248,255,.95)'; c.lineWidth = Math.max(2.4, s * .05); c.stroke(); });
-        const bx = left ? x0 * .55 : x1 * .55, br = R * .62;
-        for (let k = 0; k < 26; k++){ c.fillStyle = `rgba(230,255,120,${.25 + rnd() * .4})`; c.fillRect(bx + (rnd() - .5) * R * 1.8, (rnd() - .5) * R * 1.4, 1, 1); }
-        const bg = c.createRadialGradient(bx - br * .3, -br * .35, br * .1, bx, 0, br);
-        bg.addColorStop(0, '#fff7a0'); bg.addColorStop(.6, '#e8de1e'); bg.addColorStop(1, '#8a8a08');
-        c.fillStyle = bg; c.beginPath(); c.arc(bx, 0, br, 0, 7); c.fill();
-        c.strokeStyle = '#1a1a08'; c.lineWidth = Math.max(.6, s * .008); const e = br * .32;
-        if (rnd() < .5){ [-1, 1].forEach(sg => { c.beginPath(); c.moveTo(bx + sg * e - e * .3, -e * .9); c.lineTo(bx + sg * e + e * .3, -e * .3); c.moveTo(bx + sg * e + e * .3, -e * .9); c.lineTo(bx + sg * e - e * .3, -e * .3); c.stroke(); });
-          c.beginPath(); c.arc(bx, e * .1, e * 1.2, .3, Math.PI - .3); c.stroke(); }
-        else { [-1, 1].forEach(sg => { c.beginPath(); c.arc(bx + sg * e, -e * .6, e * .28, 0, 7); c.stroke(); });
-          c.beginPath(); c.arc(bx, e * 1.6, e * 1.1, Math.PI + .5, -.5); c.stroke(); }
-      } else {
-        const col = pickOf(rnd, COLS), g = c.createLinearGradient(0, -R, 0, R);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(.18, col); g.addColorStop(.75, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
-        half(left, () => { c.fillStyle = g; c.fill(); c.globalAlpha = .35; c.fillStyle = '#000'; c.fill(); c.globalAlpha = 1; c.fillStyle = g; c.globalAlpha = .8; c.fill(); c.globalAlpha = 1; });
-      }
-    });
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(.6, s * .01); c.beginPath(); c.moveTo(0, -R); c.lineTo(0, R); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(0, -R * .55, L * .36, R * .14, 0, 0, 7); c.fill();
+  // a broken-off piece of a pane: an uneven polygon, pale blue glass, bright cut edges, a crack and a glint inside
+  shard(c, s, rnd){
+    const n = 4 + Math.floor(rnd() * 3), pts = [], a0 = rnd() * 7, sq = .45 + rnd() * .4;
+    for (let i = 0; i < n; i++){ const a = a0 + (i + rnd() * .7) / n * Math.PI * 2, rr = s / 2 * (.45 + rnd() * .55); pts.push([Math.cos(a) * rr, Math.sin(a) * rr * sq]); }
+    c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+    const g = c.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
+    g.addColorStop(0, 'rgba(235,242,255,.9)'); g.addColorStop(.35, 'rgba(120,145,255,.62)'); g.addColorStop(.6, 'rgba(60,80,220,.55)'); g.addColorStop(1, 'rgba(210,222,255,.85)');
+    c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(250,252,255,.95)'; c.lineWidth = Math.max(1.2, s * .03); c.stroke();
+    const p = pts[0], q = pts[2 + Math.floor(rnd() * (n - 3))];
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(.8, s * .015); c.beginPath(); c.moveTo(p[0] * .8, p[1] * .8); c.lineTo((p[0] + q[0]) / 2 + (rnd() - .5) * s * .1, (p[1] + q[1]) / 2); c.lineTo(q[0] * .8, q[1] * .8); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(-s * .2, -s * .05 * sq); c.lineTo(-s * .05, -s * .16 * sq); c.lineTo(-s * .02, -s * .12 * sq); c.lineTo(-s * .17, -s * .01 * sq); c.fill();
   },
-  mushroom(c, s, rnd){
-    const glow = rnd() < .35, cap = glow ? pickOf(rnd, ['#7ee6ff', '#c69bff', '#9dffcf']) : pickOf(rnd, ['#d9303b', '#e9e1cf', '#b4552f', '#d9303b']);
-    const sg = c.createLinearGradient(-s * .12, 0, s * .12, 0); sg.addColorStop(0, '#bfae8e'); sg.addColorStop(.45, '#f6eedc'); sg.addColorStop(1, '#a8977a');
-    c.fillStyle = sg; c.beginPath(); c.moveTo(-s * .1, 0); c.quadraticCurveTo(-s * .14, s * .3, -s * .12, s * .42); c.lineTo(s * .12, s * .42); c.quadraticCurveTo(s * .14, s * .3, s * .1, 0); c.fill();
-    if (glow){ c.shadowColor = cap; c.shadowBlur = s * .35; }
-    const g = c.createRadialGradient(-s * .15, -s * .3, s * .04, 0, -s * .05, s * .55);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.25, cap); g.addColorStop(1, glow ? '#0c2a40' : 'rgba(30,8,8,1)');
-    c.fillStyle = g; c.beginPath(); c.ellipse(0, s * .02, s * .5, s * .48, 0, Math.PI, 0); c.quadraticCurveTo(0, s * .12, -s * .5, s * .02); c.fill();
-    c.shadowBlur = 0;
-    if (!glow && cap !== '#e9e1cf'){ c.fillStyle = 'rgba(255,250,240,.9)';
-      for (let i = 0; i < 6; i++){ const a = Math.PI + .3 + rnd() * (Math.PI - .6), d = s * (.18 + rnd() * .22); c.beginPath(); c.ellipse(Math.cos(a) * d, s * .02 + Math.sin(a) * d * .95, s * .045, s * .03, a, 0, 7); c.fill(); } }
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-s * .18, -s * .3, s * .12, s * .05, -.5, 0, 7); c.fill();
+  // a long thin splinter
+  sliver(c, s, rnd){
+    const L = s / 2, w = s * (.05 + rnd() * .05);
+    c.beginPath(); c.moveTo(-L, w * (rnd() - .5)); c.lineTo(L * .2, -w); c.lineTo(L, w * .3); c.lineTo(L * .1, w); c.closePath();
+    const g = c.createLinearGradient(0, -w, 0, w); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.5, 'rgba(110,135,255,.7)'); g.addColorStop(1, 'rgba(200,212,255,.85)');
+    c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(245,248,255,.9)'; c.lineWidth = Math.max(1, s * .02); c.stroke();
   },
-  pill(c, s, rnd){
-    const col = pickOf(rnd, ['#f1f3f7', '#ffc2d6', '#bfe9ff', '#d7ffb8', '#ffe08a', '#f1f3f7']), w = s / 2, h = s * .21, th = s * .12;
-    c.fillStyle = '#5c6470'; c.beginPath(); c.ellipse(0, th, w, h, 0, 0, 7); c.fill();
-    c.fillRect(-w, 0, w * 2, th);
-    const g = c.createRadialGradient(-w * .3, -h * .4, 1, 0, 0, w); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, col); g.addColorStop(1, '#8b93a0');
-    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, w, h, 0, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = Math.max(.6, s * .015); c.beginPath(); c.moveTo(-w * .7, 0); c.lineTo(w * .7, 0); c.stroke();
-  },
-  rod(c, s, rnd){
-    const w = s * .2, h = s * .9, g = c.createLinearGradient(-w, -h / 2, w, h / 2);
-    ['#ff6fa8', '#ffe066', '#6fffd2', '#6fa8ff', '#d06fff'].forEach((col, i) => g.addColorStop(i / 4, col));
-    c.fillStyle = 'rgba(200,230,255,.08)'; c.fillRect(-w / 2, -h / 2, w, h);
-    c.strokeStyle = 'rgba(230,245,255,.65)'; c.lineWidth = Math.max(.6, s * .012); c.strokeRect(-w / 2, -h / 2, w, h);
-    c.globalAlpha = .55; c.fillStyle = g; c.fillRect(-w / 2 + w * .62, -h / 2 + 2, w * .14, h - 4); c.globalAlpha = 1;
-    c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-w / 2 + w * .15, -h / 2 + 3, w * .1, h - 6);
+  tear(c, s, rnd){ TEAR(c, s * .95); },
+  // a four-pointed sparkle, off-white
+  star(c, s, rnd){
+    const r = s / 2, k = r * (.1 + rnd() * .08);
+    c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(k, -k, r, 0); c.quadraticCurveTo(k, k, 0, r); c.quadraticCurveTo(-k, k, -r, 0); c.quadraticCurveTo(-k, -k, 0, -r); c.closePath();
+    c.fillStyle = '#f3f0e0'; c.fill(); c.strokeStyle = 'rgba(20,28,90,.7)'; c.lineWidth = Math.max(1, s * .025); c.stroke();
   }
 };
-const KINDS = ['eye', 'capsule', 'mushroom', 'pill', 'eye', 'capsule'];
-const SIZE = { eye: 1, capsule: 1.45, mushroom: 1.1, pill: .85, rod: 1.15 };
+const KINDS = ['shard', 'tear', 'shard', 'eye', 'star', 'shard', 'tear', 'sliver'];
+const SIZE = { eye: 1, shard: 1.25, sliver: 1.3, tear: .95, star: .8 };
 function drawThing(c, kind, s, rot, seed){ c.save(); c.rotate(rot); DRAW[kind](c, s, rand(seed)); c.restore(); }
 // the same things, crushed into pixel art: drawn small, hard edges, a few colour steps, ordered dither
 const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16 - .5), PX = 3;
@@ -346,26 +320,55 @@ const DPR = Math.min(2, devicePixelRatio || 1);
 function sky(){
   const cv = $('#sky'), W = innerWidth, H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; const c = cv.getContext('2d'); c.scale(DPR, DPR);
-  const rnd = rand(7);
-  const hz = c.createRadialGradient(W * .5, H * .78, 10, W * .5, H * .78, Math.max(W, H) * .7);
-  hz.addColorStop(0, 'rgba(120,200,215,.16)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = hz; c.fillRect(0, 0, W, H);
-  for (let i = 0; i < W * H / 9000; i++){ c.fillStyle = `rgba(190,230,240,${.05 + rnd() * .2})`; c.fillRect(rnd() * W, rnd() * H * .8, 1, 1); }
-  // smeared, rippling ghost eyes far behind (drawn sharp, the canvas itself is blurred)
-  const g = document.createElement('canvas'); g.width = W; g.height = H; const gc = g.getContext('2d');
-  const one = document.createElement('canvas'), es = Math.min(W, H) * .3; one.width = one.height = Math.ceil(es * 1.1);
+  const rnd = rand(7), R = (a, b) => a + rnd() * (b - a), hy = H * .6;
+  // the horizon burning white, a streak of light across it
+  let g = c.createRadialGradient(W * .5, hy, 4, W * .5, hy, Math.max(W, H) * .55); g.addColorStop(0, 'rgba(235,240,255,.55)'); g.addColorStop(.25, 'rgba(120,145,255,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, hy - 1.5, W, 3); c.globalAlpha = .35; c.fillRect(0, hy - 6, W, 12); c.globalAlpha = 1;
+  // a floor of squares running off to the horizon
+  c.save(); c.beginPath(); c.rect(0, hy + 4, W, H); c.clip();
+  const rows = 14, cols = 16;
+  for (let r = 0; r < rows; r++){ const z0 = r / rows, z1 = (r + 1) / rows, y0 = hy + 4 + Math.pow(z0, 2.2) * (H - hy), y1 = hy + 4 + Math.pow(z1, 2.2) * (H - hy);
+    for (let q = -cols; q < cols; q++){ if ((r + q) % 2) continue; const sp0 = W * (.15 + z0 * 1.6) / cols, sp1 = W * (.15 + z1 * 1.6) / cols;
+      c.fillStyle = `rgba(140,160,255,${.05 + z0 * .09})`; c.beginPath(); c.moveTo(W / 2 + q * sp0, y0); c.lineTo(W / 2 + (q + 1) * sp0, y0); c.lineTo(W / 2 + (q + 1) * sp1, y1); c.lineTo(W / 2 + q * sp1, y1); c.fill(); } }
+  c.restore();
+  // scribbled loops, like a pen that would not stop
+  for (let n = 0; n < 7; n++){
+    let x = R(-.05, 1.05) * W, y = R(.02, .55) * H, a = R(0, 7), v = R(4, 7);
+    c.strokeStyle = n % 2 ? 'rgba(255,255,255,.22)' : 'rgba(90,120,255,.4)'; c.lineWidth = R(.6, 1.3); c.beginPath(); c.moveTo(x, y);
+    for (let i = 0; i < 260; i++){ a += Math.sin(i * .045 + n) * .11 + R(-.05, .05); x += Math.cos(a) * v; y += Math.sin(a) * v * .8; c.lineTo(x + R(-.6, .6), y + R(-.6, .6)); }
+    c.stroke(); }
+  // the pane broke from one point: jagged lines out to the edges, rings joining them
+  const ix = W * .72, iy = H * .28, N = 15, far = Math.hypot(W, H), RINGS = [14, 34, 70, 125, 200, 300, 440], arms = [];
+  for (let k = 0; k < N; k++){ const a = k / N * Math.PI * 2 + R(-.15, .15), pts = [[ix, iy]]; let rr = 0, aa = a;
+    while (rr < far){ rr += R(18, 46); aa = a + R(-.07, .07); pts.push([ix + Math.cos(aa) * rr, iy + Math.sin(aa) * rr]); } arms.push({ a, pts }); }
+  const along = (arm, rr) => { const P = arm.pts; for (let i = 1; i < P.length; i++){ const d = Math.hypot(P[i][0] - ix, P[i][1] - iy); if (d >= rr){ const d0 = Math.hypot(P[i - 1][0] - ix, P[i - 1][1] - iy), t = (rr - d0) / (d - d0 || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; } } return P[P.length - 1]; };
+  // some of the pieces catch the light
+  for (let ri = 0; ri < RINGS.length - 1; ri++) for (let k = 0; k < N; k++){ if (rnd() > .28) continue;
+    const A = arms[k], B = arms[(k + 1) % N], p = [along(A, RINGS[ri]), along(B, RINGS[ri]), along(B, RINGS[ri + 1]), along(A, RINGS[ri + 1])];
+    c.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '150,170,255'},${R(.04, .12)})`; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); }
+  const crack = (col, w, dx) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    arms.forEach(A => { c.moveTo(A.pts[0][0] + dx, A.pts[0][1] + dx); A.pts.forEach(([x, y]) => c.lineTo(x + dx, y + dx)); });
+    RINGS.forEach((rr, ri) => arms.forEach((A, k) => { if (rnd() < .3 + ri * .05) return; const p = along(A, rr), q = along(arms[(k + 1) % N], rr);
+      c.moveTo(p[0] + dx, p[1] + dx); c.lineTo((p[0] + q[0]) / 2 + R(-6, 6) + dx, (p[1] + q[1]) / 2 + R(-6, 6) + dx); c.lineTo(q[0] + dx, q[1] + dx); }));
+    c.stroke(); };
+  const keep = rnd; crack('rgba(80,110,255,.35)', 1.6, 1.5); crack('rgba(240,245,255,.5)', .8, 0);
+  // sparkles, a few of them big
+  const spark = (x, y, r, a) => { const k = r * .14; c.fillStyle = `rgba(243,240,224,${a})`; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x + k, y - k, x + r, y); c.quadraticCurveTo(x + k, y + k, x, y + r); c.quadraticCurveTo(x - k, y + k, x - r, y); c.quadraticCurveTo(x - k, y - k, x, y - r); c.fill(); };
+  for (let i = 0; i < W * H / 9000; i++){ c.fillStyle = `rgba(220,228,255,${R(.1, .6)})`; c.fillRect(R(0, W), R(0, hy), 1.2, 1.2); }
+  for (let i = 0; i < 26; i++) spark(R(0, W), R(0, hy * .95), R(2, 7), R(.4, .9));
+  for (let i = 0; i < 4; i++) spark(R(.04, .96) * W, R(.06, .5) * H, R(12, 26), R(.75, .95));
+  // far behind: a huge eye, crying, smeared (drawn sharp, the canvas itself is blurred once)
+  const gh = document.createElement('canvas'); gh.width = W; gh.height = H; const gc = gh.getContext('2d');
+  const one = document.createElement('canvas'), es = Math.min(W, H) * .34; one.width = one.height = Math.ceil(es * 1.1);
   const oc = one.getContext('2d'); oc.translate(one.width / 2, one.height / 2); DRAW.eye(oc, es, rand(3));
-  [[.64, .22, 1, 0], [.62, .42, 1.05, 1]].forEach(([fx, fy, sc, wavy]) => {
-    const w = one.width * 1.7 * sc, h = one.height * sc, x0 = W * fx - w / 2, y0 = H * fy - h / 2;
-    for (let y = 0; y < one.height; y += 2){
-      const k = y / one.height, dx = Math.sin(y * .09 + fx * 9) * (wavy ? 26 * k : 6) - k * (wavy ? 30 : 0);
-      gc.globalAlpha = wavy ? .55 - k * .35 : .6;
-      gc.drawImage(one, 0, y, one.width, 2, x0 + dx, y0 + y * sc, w, 2 * sc + .5);
-    }
-  });
-  gc.globalAlpha = .18; gc.fillStyle = '#cfe8ee';
-  for (let i = 0; i < 26; i++){ const y = rnd() * H * .7; gc.fillRect(rnd() * W * .3, y, W * (.3 + rnd() * .5), 1 + rnd() * 2); }
-  gc.globalAlpha = 1;
-  const gv = $('#ghost'); gv.width = W; gv.height = H; const vc = gv.getContext('2d'); vc.filter = 'blur(8px) saturate(.4)'; vc.drawImage(g, 0, 0);
+  const ex = W * .3, ey = H * .3, w = one.width * 1.8, h = one.height;
+  for (let y = 0; y < one.height; y += 2){ const kk = y / one.height, dx = Math.sin(y * .08) * 10 * kk; gc.globalAlpha = .65 - kk * .2; gc.drawImage(one, 0, y, one.width, 2, ex - w / 2 + dx, ey - h / 2 + y, w, 2.5); }
+  gc.globalAlpha = 1; let tg = gc.createLinearGradient(0, ey + h * .35, 0, H); tg.addColorStop(0, 'rgba(200,215,255,.8)'); tg.addColorStop(1, 'rgba(200,215,255,0)');
+  gc.fillStyle = tg; gc.beginPath(); gc.moveTo(ex + w * .12, ey + h * .3); gc.quadraticCurveTo(ex + w * .16, ey + h, ex + w * .13, H); gc.lineTo(ex + w * .1, H); gc.quadraticCurveTo(ex + w * .13, ey + h, ex + w * .1, ey + h * .3); gc.fill();
+  gc.save(); gc.translate(ex + w * .135, ey + h * 1.15); TEAR(gc, es * .3); gc.restore();
+  const gv = $('#ghost'); gv.width = W; gv.height = H; const vc = gv.getContext('2d'); vc.filter = 'blur(7px) saturate(.6)'; vc.drawImage(gh, 0, 0);
 }
 function render(){
   const admin = U.me && U.me.is_admin, field = $('#field');
@@ -403,19 +406,19 @@ function pile(){
   const bins = new Array(Math.ceil(W / 6) + 1).fill(0), cap = H * .3;
   const things = [];
   const decoys = Math.max(30, Math.round(W / 22)) ;
-  for (let i = 0; i < decoys; i++) things.push({ kind: rnd() < .12 ? 'rod' : pickOf(rnd, KINDS), seed: 1000 + i });
+  for (let i = 0; i < decoys; i++) things.push({ kind: rnd() < .14 ? 'sliver' : pickOf(rnd, KINDS), seed: 1000 + i });
   memos.forEach(m => { const r = rand(m.id * 9973 + 17); things.push({ kind: pickOf(r, KINDS), seed: m.id * 131 + 7, memo: m }); });
   // memos go on last, so they lie on top of the heap
   const order = things.filter(t => !t.memo).concat(things.filter(t => t.memo));
   // floor shadow
-  const fg = c.createLinearGradient(0, floor - 40, 0, H); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = fg; c.fillRect(0, floor - 40, W, H);
+  const fg = c.createLinearGradient(0, floor - 40, 0, H); fg.addColorStop(0, 'rgba(4,6,30,0)'); fg.addColorStop(1, 'rgba(4,6,30,.75)'); c.fillStyle = fg; c.fillRect(0, floor - 40, W, H);
   order.forEach((t, i) => {
     const r = rand(t.seed * 7 + 3), s = u * SIZE[t.kind] * (.85 + r() * .3) * (t.memo ? 1.12 : 1);
     const gx = (r() + r() + r() - 1.5) / 1.5, x = Math.max(s * .6, Math.min(W - s * .6, W / 2 + gx * W * .62));
     const a = Math.max(0, Math.floor((x - s * .4) / 6)), b = Math.min(bins.length - 1, Math.ceil((x + s * .4) / 6));
     let top = 0; for (let k = a; k <= b; k++) top = Math.max(top, bins[k]);
     top = Math.min(top, cap);
-    const y = floor - top - s * .28, rot = t.kind === 'mushroom' ? (r() - .5) * .9 : (r() - .5) * Math.PI * 1.2;
+    const y = floor - top - s * .28, rot = t.kind === 'tear' ? (r() - .5) * .9 : (r() - .5) * Math.PI * 1.2;
     for (let k = a; k <= b; k++) bins[k] = Math.max(bins[k], top + s * .3 * (1 - Math.abs(k * 6 - x) / (s * .9)));
     if (!t.memo){
       // darkened in the pixels themselves: a canvas filter here stalled the whole screen for over a second

@@ -1747,7 +1747,7 @@ function pill(fr, done){
     g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(4,20,26,.35)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(side > 0 ? 3 : -(len - R * .6), -R * .62, len - R * .6 - 3, R * .2);
   };
-  const A = ['#ffffff', '#f3efe3', '#c9c2ae'], B = ['#d9f6fa', '#7fc9d6', '#2f6d78'];
+  const A = ['#ffffff', '#f3efe3', '#c9c2ae'], B = ['#e3e8ff', '#7f95ff', '#2a3aa8'];
   const step = now => {
     const t = now - t0, dt = Math.min(3, (now - last) / 16.7); last = now;
     g.clearRect(0, 0, W, H);
@@ -1758,7 +1758,7 @@ function pill(fr, done){
     else { const u = Math.min(1, (t - CRACK) / 700), e = 1 - Math.pow(1 - u, 3); gap = 2 + e * Math.max(W, H) * .5; spin = e * 1.4; alpha = 1 - Math.max(0, (u - .45) / .55);
       if (!split){ split = true;
         for (let i = 0; i < 170; i++){ const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 15;
-          bits.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, r: .8 + Math.random() * 2.6, c: ['#ffffff', '#cfeff2', '#7fc9d6', '#f3efe3'][i % 4], a: 1 }); }
+          bits.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, r: .8 + Math.random() * 2.6, c: ['#ffffff', '#dfe5ff', '#7f95ff', '#f3efe3'][i % 4], a: 1 }); }
         fr.style.visibility = ''; void fr.offsetWidth;
         fr.style.transition = 'clip-path .8s cubic-bezier(.55,0,.2,1)'; fr.style.clipPath = `circle(${Math.ceil(Math.hypot(W, H) / 2) + 10}px at 50% 50%)`;
         setTimeout(() => { fr.style.transition = ''; fr.style.clipPath = ''; done(); }, 850); } }
