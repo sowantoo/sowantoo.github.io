@@ -34,3 +34,5 @@ input::placeholder,textarea::placeholder{color:#5a609c}
 .toast{position:fixed;z-index:96;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid #2a2f66;color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);text-align:center}
 .redact{background:var(--paper);color:transparent;user-select:none;border-radius:1px}
 .mine-hidden{background:rgba(142,151,242,.25);outline:1px dashed var(--ink-soft)}
+/* no scrollbar rail at the side: every page is one picture */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
