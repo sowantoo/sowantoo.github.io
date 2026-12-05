@@ -13,65 +13,77 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="page.css">
 <style>
-:root{--exit:#ffffff;--font-text:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-html,body{height:100%;overflow:hidden;background:#1b6f7a}
+:root{--exit:#ffffff;--font-text:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--sys:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Pretendard Variable",sans-serif}
+html,body{height:100%;overflow:hidden;background:#05070f}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.desk{position:fixed;inset:0 0 34px 0;overflow:hidden;touch-action:none}
+.exit{top:1px!important;padding:3px 6px!important}
+.desk{position:fixed;inset:26px 0 0 0;overflow:hidden;touch-action:none}
 #wall{position:absolute;inset:0;width:100%;height:100%}
-/* desktop icons */
-.ic{position:absolute;width:86px;display:grid;justify-items:center;gap:3px;padding:4px 2px;cursor:default;text-align:center;-webkit-tap-highlight-color:transparent}
-.ic svg{display:block;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
-.ic .nm{max-width:84px;font-family:var(--font-text);font-size:12px;line-height:1.25;color:#fff;padding:1px 4px;background:rgba(0,0,40,.42);text-shadow:0 1px 1px #000;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.ic.sel .nm{background:#0a246a;outline:1px dotted #fff}
-.ic.sel svg{filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35)) brightness(.8) sepia(.4) hue-rotate(180deg) saturate(2)}
+/* the menu bar */
+.mbar{position:fixed;left:0;right:0;top:0;height:26px;z-index:110;display:flex;align-items:center;gap:18px;padding:0 14px 0 46px;background:rgba(18,20,28,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  color:#f2f2f2;font-family:var(--sys);font-size:13px;white-space:nowrap;overflow:hidden}
+.mbar b{font-weight:700}.mbar .sp{flex:1}
+.mbar #acct{font-family:var(--sys);font-size:13px;color:#f2f2f2}
+.mbar #acct a,.mbar #acct button{color:#f2f2f2;text-decoration:none;font:inherit}
+@media (max-width:560px){.mbar .m{display:none}}
+/* icons */
+.ic{position:absolute;width:84px;display:grid;justify-items:center;align-content:start;gap:4px;padding:3px 2px;text-align:center;-webkit-tap-highlight-color:transparent}
+.ic .th{display:grid;place-items:end center;height:52px}
+.ic svg,.ic canvas,.ic img{display:block}
+.ic.photo .th canvas,.ic.photo .th img{border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.6);background:#222;object-fit:cover}
+.ic .nm{max-width:82px;font-family:var(--sys);font-size:11px;line-height:1.2;font-weight:600;color:#fff;padding:1px 4px;border-radius:3px;text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.ic.sel .nm{background:#2a62d9;text-shadow:none}
+.ic.sel .th{filter:brightness(.75)}
 .ic.can{cursor:grab}
-.ic.lift{opacity:.35}
-.ic.over svg{transform:scale(1.12)}.ic.over .nm{background:#0a246a}
+.ic.lift{opacity:.3}
+.ic.over .th{transform:scale(1.12)}.ic.over .nm{background:#2a62d9}
 .ghost{position:fixed;z-index:400;pointer-events:none;opacity:.85}
-/* windows, the old way */
-.w{position:fixed;z-index:200;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 60px);display:flex;flex-direction:column;background:#c0c0c0;color:#000;
-  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,6px 8px 0 rgba(0,0,0,.25);padding:3px;font-family:var(--font-text)}
+/* windows */
+.w{position:fixed;z-index:200;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 50px);display:flex;flex-direction:column;background:#ececec;color:#111;border-radius:10px;overflow:hidden;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.6),0 22px 70px rgba(0,0,0,.6);font-family:var(--font-text);animation:wpop .18s ease-out}
+@keyframes wpop{from{transform:scale(.96);opacity:0}}
 .w[hidden]{display:none}
-.wt{display:flex;align-items:center;gap:8px;height:24px;padding:0 3px 0 6px;background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font-size:12px;font-weight:700;cursor:move;touch-action:none;flex:none}
-.wt span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.wt .ico{flex:none;width:14px;height:14px}
-.wx{width:18px;height:16px;line-height:12px;font-size:13px;font-weight:700;background:#c0c0c0;color:#000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;flex:none}
-.wx:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff}
-.wb{overflow:auto;margin-top:3px;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #0a0a0a;padding:16px 18px;user-select:text;-webkit-user-select:text;scrollbar-width:thin}
-.w .menu{display:flex;gap:14px;font-size:12px;padding:3px 4px;color:#000}
-.w .status{font-size:11px;padding:3px 6px;margin-top:3px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;color:#222}
-/* a folder window: icons on white */
-.fgrid{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:180px;padding:6px;background:#fff}
+.wt{position:relative;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:linear-gradient(#ebebeb,#d5d5d5);border-bottom:1px solid #b8b8b8;cursor:default;touch-action:none;flex:none}
+.wt span{position:absolute;left:70px;right:70px;text-align:center;font-family:var(--sys);font-size:13px;font-weight:600;color:#333;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+.wx,.tl{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.wx{background:#ff5f57}.tl.y{background:#febc2e}.tl.g{background:#28c840}
+.wx:hover{background:#ff5f57 radial-gradient(circle,#7a1010 0 1.5px,transparent 2px)}
+.wb{overflow:auto;background:#fff;padding:18px 20px;user-select:text;-webkit-user-select:text;scrollbar-width:thin}
+.w .status{font-family:var(--sys);font-size:11px;padding:4px 10px;color:#666;background:#ececec;border-top:1px solid #d0d0d0}
+.fgrid{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:200px;padding:10px;background:#fff}
 .fgrid .ic{position:relative}
-.fgrid .ic .nm{color:#000;background:none;text-shadow:none}
-.fgrid .ic.sel .nm{background:#0a246a;color:#fff}
+.fgrid .ic .nm{color:#111;text-shadow:none}
+.fgrid .ic.sel .nm{background:#2a62d9;color:#fff}
 .w.fwin .wb{padding:0}
-.w.fwin.over .wb{box-shadow:inset 0 0 0 3px #0a246a}
+.w.fwin.over .wb{box-shadow:inset 0 0 0 3px #2a62d9}
+.w.view{width:auto;max-width:calc(100vw - 16px)}
+.w.view .wb{padding:0;background:#1e1e1e;display:grid;place-items:center}
+.w.view .wb img,.w.view .wb canvas{display:block;max-width:min(86vw,900px);max-height:calc(100vh - 110px);width:auto;height:auto}
 /* reader */
 .w.read{width:min(680px,calc(100vw - 16px))}
-.read .meta{font-family:var(--font-mono);font-size:11px;color:#555;display:flex;gap:10px;flex-wrap:wrap}
-.read .meta b{font-family:var(--font-text);font-weight:600;color:#000}
+.read .meta{font-family:var(--font-mono);font-size:11px;color:#777;display:flex;gap:10px;flex-wrap:wrap}
+.read .meta b{font-family:var(--font-text);font-weight:600;color:#111}
 .read h2{margin:8px 0 20px;font-size:clamp(20px,3.4vw,26px);line-height:1.35;overflow-wrap:anywhere}
 .read .body{font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
-.read .redact{background:#000}
-.read .mine-hidden{background:rgba(10,36,106,.15);outline:1px dashed #0a246a}
+.read .redact{background:#111}
+.read .mine-hidden{background:rgba(42,98,217,.12);outline:1px dashed #2a62d9}
 .read .imgs{display:grid;gap:12px;margin-top:22px}
 .read .imgs img{max-width:100%;height:auto;display:block}
-.read .foot{margin-top:34px;padding-top:12px;border-top:1px solid #c0c0c0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.read .foot{margin-top:34px;padding-top:12px;border-top:1px solid #e2e2e2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .reacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.rc,.add,.picker button,.wbtn{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:26px;padding:0 8px;background:#c0c0c0;color:#000;font-size:14px;line-height:1;
-  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.rc,.add,.picker button,.wbtn{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:6px;background:#fff;color:#111;font-size:13px;line-height:1;box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.12)}
 .rc b{font-family:var(--font-mono);font-weight:400;font-size:11px}
-.rc[aria-pressed="true"],.rc:active,.add:active,.wbtn:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080}
+.rc[aria-pressed="true"]{background:#2a62d9;color:#fff}
 .rc.pop{animation:pop .35s ease}@keyframes pop{40%{transform:scale(1.15)}}
 .picker{display:flex;gap:2px}.picker button{width:28px;padding:0}
-.wbtn{font-size:12px;padding:0 14px}
-.wbtn.x:hover{color:#b00}
+.wbtn{font-family:var(--sys);font-size:12px;padding:0 14px}
+.wbtn.pri{background:#2a62d9;color:#fff}
+.wbtn.x{color:#c22}
 /* editor */
 .w.edit{width:min(620px,calc(100vw - 16px))}
-.w input,.w textarea{color:#000;background:#fff;border:0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #0a0a0a;padding:6px 8px;font-family:var(--font-text);font-size:14px}
-.w input::placeholder,.w textarea::placeholder{color:#888}
-.w input:focus,.w textarea:focus{outline:1px dotted #000;outline-offset:-4px}
+.w input,.w textarea{color:#111;background:#fff;border:0;border-radius:5px;box-shadow:0 0 0 1px #c8c8c8;padding:7px 9px;font-family:var(--font-text);font-size:14px}
+.w input::placeholder,.w textarea::placeholder{color:#999}
+.w input:focus,.w textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(42,98,217,.35),0 0 0 1px #2a62d9}
 .editor{display:grid;gap:12px}
 .editor .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .editor input[type=text]{width:100%;font-size:16px}
@@ -79,38 +91,30 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .seg{display:flex;gap:14px;font-size:12px}
 .seg label{display:flex;gap:5px;align-items:center;cursor:pointer}
 .seg input{box-shadow:none;margin:0}
-.editor .hint{color:#444;font-size:12px}
-.preview{font-size:14px;line-height:1.8;white-space:pre-wrap;border-left:2px solid #c0c0c0;padding:2px 12px;min-height:1.8em}
-.preview .redact{background:#000}
+.editor .hint{color:#555;font-size:12px}
+.preview{font-size:14px;line-height:1.8;white-space:pre-wrap;border-left:2px solid #ddd;padding:2px 12px;min-height:1.8em}
+.preview .redact{background:#111}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ph{display:grid;gap:4px}.ph canvas{width:100%;height:auto;display:block;background:#eee;touch-action:none}
 .ph.partial canvas{cursor:crosshair}
-.ph .tools{display:flex;gap:12px;font-size:11px}.ph .tools button{color:#0a246a;text-decoration:underline}
-.tlink{font-size:12px;color:#0a246a;text-decoration:underline;cursor:pointer}
-.editor .err{color:#b00}
+.ph .tools{display:flex;gap:12px;font-size:11px}.ph .tools button{color:#2a62d9}
+.tlink{font-size:12px;color:#2a62d9;cursor:pointer}
+.editor .err{color:#c22}
 /* right-click menu */
-.ctx{position:fixed;z-index:500;min-width:150px;background:#c0c0c0;padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,3px 3px 0 rgba(0,0,0,.3);font-family:var(--font-text);font-size:13px}
-.ctx button,.ctx a{display:block;width:100%;text-align:left;padding:5px 22px;color:#000;text-decoration:none}
-.ctx button:hover,.ctx a:hover,.ctx button:focus,.ctx a:focus{background:#0a246a;color:#fff;outline:none}
-.ctx hr{border:0;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 2px}
-/* taskbar */
-.bar{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:150;background:#c0c0c0;box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 6px}
-.tray{display:flex;align-items:center;gap:12px;height:24px;padding:0 10px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;font-size:12px;color:#000;font-family:var(--font-text)}
-.tray #acct{font-family:var(--font-text);font-size:12px;color:#000}
-.tray #acct a,.tray #acct button{color:#000;text-decoration:underline;font:inherit}
-.tasks{display:flex;gap:4px;margin-right:auto;margin-left:84px;min-width:0;overflow:hidden}
-.tasks button{height:24px;max-width:150px;padding:0 8px;font-size:12px;color:#000;background:#c0c0c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
-.tasks button.on{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff;background:#d8d8d8}
-.toast{background:#ffffe1;color:#000;border:1px solid #000;bottom:46px}
-@media (max-width:560px){.tasks{display:none}}
+.ctx{position:fixed;z-index:500;min-width:170px;padding:5px;border-radius:7px;background:rgba(236,236,236,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);font-family:var(--sys);font-size:13px}
+.ctx button,.ctx a{display:block;width:100%;text-align:left;padding:4px 12px;border-radius:4px;color:#111;text-decoration:none}
+.ctx button:hover,.ctx a:hover,.ctx button:focus,.ctx a:focus{background:#2a62d9;color:#fff;outline:none}
+.ctx hr{border:0;border-top:1px solid rgba(0,0,0,.15);margin:4px 6px}
+.toast{background:rgba(236,236,236,.95);color:#111;border:0;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);bottom:24px}
 </style>
 </head>
 <body>
+<header class="mbar"><b>Finder</b><span class="m">File</span><span class="m">Edit</span><span class="m">View</span><span class="m">Go</span><span class="m">Window</span><span class="m">Help</span><span class="sp"></span><span id="acct"></span><span id="clock"></span></header>
 <main class="desk" id="desk" aria-label="일기 바탕화면"><canvas id="wall" aria-hidden="true"></canvas><div id="icons"></div></main>
-<footer class="bar"><div class="tasks" id="tasks"></div><div class="tray"><span id="acct"></span><span id="clock"></span></div></footer>
+<input type="file" id="phFile" accept="image/*" hidden>
 
 <section class="w edit" id="wEdit" hidden role="dialog" aria-label="새 일기">
-  <header class="wt"><span>새 일기.txt</span><button type="button" class="wx" aria-label="닫기">×</button></header>
+  <header class="wt"><button type="button" class="wx" aria-label="닫기"></button><i class="tl y"></i><i class="tl g"></i><span>새 일기.txt</span></header>
   <div class="wb">
   <form class="editor" id="editor">
     <input type="text" id="eTitle" maxlength="80" placeholder="제목" aria-label="제목" required>
@@ -125,13 +129,13 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     </div>
     <div class="row"><label class="tlink">+ 사진 추가<input type="file" id="ePhotos" accept="image/*" multiple hidden></label></div>
     <div class="photos" id="ePhotoList"></div>
-    <div class="row"><button class="wbtn" id="eSubmit">저장</button><button type="button" class="wbtn" id="eCancel">취소</button></div>
+    <div class="row"><button class="wbtn pri" id="eSubmit">저장</button><button type="button" class="wbtn" id="eCancel">취소</button></div>
     <p class="err" id="eErr" hidden></p>
   </form>
   </div>
 </section>
 <section class="w read" id="wRead" hidden role="dialog" aria-label="일기">
-  <header class="wt"><span id="wReadTitle"></span><button type="button" class="wx" aria-label="닫기">×</button></header>
+  <header class="wt"><button type="button" class="wx" aria-label="닫기"></button><i class="tl y"></i><i class="tl g"></i><span id="wReadTitle"></span></header>
   <div class="wb" id="reader"></div>
 </section>
 
@@ -143,142 +147,151 @@ const { sb, SB_URL, $, $$, esc, day, toast } = U;
 const EMOJI = ['❤️','😂','😢','✨','👀','🔥','🌙','🙏'];
 const cp = s => Array.from(s);                 // code points (matches Postgres char offsets)
 const toCp = (text, i) => Array.from(text.slice(0, i)).length;
-const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rand = seed => { seed = (Math.abs(seed | 0) % 2147483646) + 1; return () => (seed = (seed * 16807) % 2147483647) / 2147483647; };
 const FOLDERS = [['me', 'Me'], ['happy', 'happy'], ['sad', 'sad'], ['soso', 'soso'], ['angry', 'angry'], ['tired', 'tired'], ['love', 'love']];
 const desk = $('#desk'), icons = $('#icons');
 const admin = () => !!(U.me && U.me.is_admin);
 const canMove = r => !!U.me && (r.is_mine || admin());
+const canFolder = k => !!U.me && (k === 'me' || admin());
+const tasks = () => {};
 
-/* ---------- the wallpaper: an old homepage that was never cleaned up ---------- */
+/* ---------- the wallpaper: a dark galaxy buried under years of downloads ---------- */
 function wall(){
   const cv = $('#wall'), W = desk.clientWidth, H = desk.clientHeight, d = Math.min(2, devicePixelRatio || 1);
   cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
-  const r = rand(20251205), R = (a, b) => a + r() * (b - a), pick = a => a[Math.floor(r() * a.length)];
-  let g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#118a8f'); g.addColorStop(.5, '#2a58b8'); g.addColorStop(1, '#7b3aa6'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // plasma blobs
-  for (let i = 0; i < 7; i++){ const x = R(0, W), y = R(0, H), rr = R(120, 380), gg = c.createRadialGradient(x, y, 0, x, y, rr);
-    gg.addColorStop(0, pick(['rgba(255,120,200,.45)', 'rgba(120,255,240,.4)', 'rgba(255,240,120,.35)', 'rgba(140,120,255,.45)'])); gg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gg; c.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
-  // checkered strips
-  for (let i = 0; i < 3; i++){ c.save(); c.translate(R(0, W), R(0, H)); c.rotate(R(-.6, .6)); c.globalAlpha = .22; const s = 10, L = R(300, 900);
-    for (let x = -L / 2, k = 0; x < L / 2; x += s, k++) for (let y = 0; y < s * 4; y += s){ c.fillStyle = ((x / s + y / s) & 1) ? '#000' : '#fff'; c.fillRect(x, y, s, s); } c.restore(); }
-  // tiny sparkles
-  c.fillStyle = 'rgba(255,255,255,.75)';
-  for (let i = 0; i < W * H / 5000; i++){ const x = R(0, W) | 0, y = R(0, H) | 0, k = r() < .2 ? 2 : 1; c.fillRect(x - k, y, k * 2 + 1, 1); c.fillRect(x, y - k, 1, k * 2 + 1); }
-  // rainbow rules
-  const RB = ['#ff0000', '#ff8000', '#ffff00', '#00c000', '#0080ff', '#4000c0', '#a000ff'];
-  for (let i = 0; i < 4; i++){ const y = R(0, H), x = R(-100, W * .5), w = R(W * .3, W * .8), rg = c.createLinearGradient(x, 0, x + w, 0); RB.forEach((k, j) => rg.addColorStop(j / 6, k)); c.fillStyle = rg; c.globalAlpha = .75; c.fillRect(x, y, w, 3); }
-  c.globalAlpha = 1;
-  const bevel = (x, y, w, h) => { c.fillStyle = '#c0c0c0'; c.fillRect(x, y, w, h); c.fillStyle = '#fff'; c.fillRect(x, y, w, 1); c.fillRect(x, y, 1, h); c.fillStyle = '#404040'; c.fillRect(x, y + h - 1, w, 1); c.fillRect(x + w - 1, y, 1, h); };
-  const things = [];
-  const N = Math.round(W * H / 26000);
-  for (let i = 0; i < N; i++) things.push(pick(['win', 'win', 'burst', 'link', 'link', 'link', 'cursor', 'smile', 'heart', 'heart', 'globe', 'counter', 'marquee', 'construction']));
-  const LINKS = ['click here!', 'ENTER', 'my homepage', 'guestbook', 'links ★', 'download now', 'best viewed in 800×600', 'sign my guestbook', 'webring ◀ ▶', 'under construction', 'e-mail me', 'NEW!! diary', 'cool sites', 'home', 'visitor #000127'];
-  const TITLES = ['Untitled - Notepad', 'Inbox (3)', 'Error', 'Downloading...', 'paint.exe', 'My Pictures', 'chatroom', 'Winamp', 'C:\\diary', 'Welcome!!'];
-  for (const k of things){
-    const x = R(-40, W), y = R(-20, H); c.save();
-    if (k === 'win'){ const w = R(130, 250), h = R(80, 170); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x + 5, y + 6, w, h); bevel(x, y, w, h);
-      const tg = c.createLinearGradient(x, 0, x + w, 0); tg.addColorStop(0, '#0a246a'); tg.addColorStop(1, '#a6caf0'); c.fillStyle = tg; c.fillRect(x + 3, y + 3, w - 6, 15);
-      c.fillStyle = '#fff'; c.font = 'bold 10px sans-serif'; c.fillText(pick(TITLES), x + 7, y + 14);
-      c.fillStyle = '#fff'; c.fillRect(x + 5, y + 21, w - 10, h - 26);
-      const kind = r();
-      if (kind < .3){ c.fillStyle = '#999'; for (let l = 0; l < (h - 34) / 9; l++) c.fillRect(x + 10, y + 28 + l * 9, R(w * .3, w - 24), 3); }
-      else if (kind < .5){ c.fillStyle = '#000'; c.font = '11px sans-serif'; c.fillText(pick(['Loading...', 'Please wait', 'Connecting...']), x + 12, y + 40); c.strokeStyle = '#808080'; c.strokeRect(x + 12, y + 50, w - 30, 14); c.fillStyle = '#0a246a';
-        for (let b = 0; b < R(3, (w - 40) / 10); b++) c.fillRect(x + 15 + b * 10, y + 53, 8, 9); }
-      else if (kind < .7){ c.fillStyle = '#d00'; c.beginPath(); c.arc(x + 26, y + 46, 12, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 20, y + 40); c.lineTo(x + 32, y + 52); c.moveTo(x + 32, y + 40); c.lineTo(x + 20, y + 52); c.stroke();
-        c.fillStyle = '#000'; c.font = '11px sans-serif'; c.fillText(pick(['Page not found', 'Error 404', 'This program has', 'An error occurred']), x + 46, y + 44); c.fillText(pick(['OK?', 'try again', 'Abort, Retry, Ignore']), x + 46, y + 58); }
-      else { const sg = c.createLinearGradient(0, y + 21, 0, y + h - 5); sg.addColorStop(0, '#5ab4ff'); sg.addColorStop(1, '#c8f0ff'); c.fillStyle = sg; c.fillRect(x + 5, y + 21, w - 10, h - 26);
-        c.fillStyle = '#3a9a3a'; c.beginPath(); c.moveTo(x + 5, y + h - 5); c.quadraticCurveTo(x + w / 2, y + h - 40, x + w - 5, y + h - 12); c.lineTo(x + w - 5, y + h - 5); c.fill();
-        c.fillStyle = '#ffe14a'; c.beginPath(); c.arc(x + w - 30, y + 40, 10, 0, 7); c.fill(); } }
-    else if (k === 'burst'){ c.translate(x, y); c.rotate(R(-.5, .5)); const n = 14, a = R(26, 44); c.beginPath();
-      for (let i = 0; i < n * 2; i++){ const rr = i % 2 ? a * .62 : a, t = i / (n * 2) * Math.PI * 2; c.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } c.closePath();
-      c.fillStyle = pick(['#ffee00', '#ff3b8d', '#33ff99']); c.fill(); c.strokeStyle = '#d00'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#d00'; c.font = `bold ${a * .42}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(pick(['NEW!', 'HOT', 'FREE!', 'WOW', 'COOL']), 0, 1); }
-    else if (k === 'link'){ const t = pick(LINKS), fs = R(11, 22); c.font = `${r() < .5 ? 'bold ' : ''}${fs}px "Times New Roman", serif`; c.fillStyle = pick(['#0000ee', '#551a8b', '#0000ee', '#ff00ff', '#ffff00']);
-      c.fillText(t, x, y); const tw = c.measureText(t).width; c.fillRect(x, y + 2, tw, Math.max(1, fs / 12)); }
-    else if (k === 'cursor'){ c.translate(x, y); const s = R(1, 2.2); c.scale(s, s); c.beginPath(); [[0, 0], [0, 16], [4, 12], [7, 18], [9, 17], [6, 11], [11, 11]].forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath();
-      c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1 / s; c.stroke(); }
-    else if (k === 'smile'){ const rr = R(12, 30); c.fillStyle = '#ffe000'; c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill(); c.strokeStyle = '#000'; c.lineWidth = Math.max(1, rr / 10); c.stroke();
-      c.fillStyle = '#000'; c.fillRect(x - rr * .4, y - rr * .35, rr * .18, rr * .35); c.fillRect(x + rr * .22, y - rr * .35, rr * .18, rr * .35); c.beginPath(); c.arc(x, y + rr * .05, rr * .55, .3, Math.PI - .3); c.stroke(); }
-    else if (k === 'heart'){ const s = Math.round(R(2, 5)), H8 = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']; c.fillStyle = pick(['#ff4fa3', '#ff2d55', '#ff9bd2']);
-      H8.forEach((row, yy) => [...row].forEach((v, xx) => { if (v === '1') c.fillRect(x + xx * s, y + yy * s, s, s); })); }
-    else if (k === 'globe'){ const rr = R(16, 34); const gg = c.createRadialGradient(x - rr / 3, y - rr / 3, 2, x, y, rr); gg.addColorStop(0, '#9fe0ff'); gg.addColorStop(1, '#1658b0'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; for (let m = -2; m <= 2; m++){ c.beginPath(); c.ellipse(x, y, Math.abs(m) * rr / 3 || .5, rr, 0, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(x - rr, y); c.lineTo(x + rr, y); c.stroke(); }
-    else if (k === 'counter'){ const n = String(Math.floor(R(100, 99999))).padStart(6, '0'); c.fillStyle = '#000'; c.fillRect(x, y, 6 * 13 + 4, 20); c.font = 'bold 15px monospace'; c.fillStyle = '#39ff14';
-      [...n].forEach((ch, i) => { c.fillStyle = '#111'; c.fillRect(x + 2 + i * 13, y + 2, 11, 16); c.fillStyle = '#39ff14'; c.fillText(ch, x + 4 + i * 13, y + 15); }); }
-    else if (k === 'marquee'){ const w = R(220, 520); c.fillStyle = '#000'; c.fillRect(x, y, w, 20); c.save(); c.beginPath(); c.rect(x, y, w, 20); c.clip(); c.fillStyle = pick(['#ffff00', '#00ffff', '#ff66ff']); c.font = 'bold 13px "Courier New", monospace';
-      c.fillText('★ WELCOME TO MY LOGBOOK ★ YOU ARE VISITOR ★ THANKS FOR STOPPING BY ★ ', x - R(0, 200), y + 15); c.restore(); }
-    else if (k === 'construction'){ const w = R(120, 220); c.save(); c.beginPath(); c.rect(x, y, w, 18); c.clip(); for (let s = -20; s < w; s += 16){ c.fillStyle = '#ffd400'; c.beginPath(); c.moveTo(x + s, y + 18); c.lineTo(x + s + 8, y); c.lineTo(x + s + 16, y); c.lineTo(x + s + 8, y + 18); c.fill(); }
-      c.restore(); c.fillStyle = '#ffd400'; c.fillRect(x, y + 18, w, 14); c.fillStyle = '#000'; c.font = 'bold 10px sans-serif'; c.fillText('UNDER CONSTRUCTION', x + 6, y + 29); }
-    c.restore();
-  }
-  // a little shade so the icons stay readable
-  c.fillStyle = 'rgba(0,0,30,.14)'; c.fillRect(0, 0, W, H);
+  const r = rand(5150), R = (a, b) => a + r() * (b - a);
+  c.fillStyle = '#04060d'; c.fillRect(0, 0, W, H);
+  const blob = (x, y, rr, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2); };
+  blob(W * .5, H * .45, Math.max(W, H) * .6, 'rgba(40,70,140,.55)');
+  blob(W * .3, H * .6, Math.max(W, H) * .35, 'rgba(90,50,140,.35)');
+  blob(W * .7, H * .3, Math.max(W, H) * .3, 'rgba(30,110,160,.3)');
+  // the galaxy itself, tilted, bright in the middle
+  c.save(); c.translate(W * .52, H * .48); c.rotate(-.45); c.scale(1, .34);
+  blob(0, 0, Math.min(W, H) * .55, 'rgba(160,190,255,.45)'); blob(0, 0, Math.min(W, H) * .22, 'rgba(255,240,220,.75)'); blob(0, 0, Math.min(W, H) * .07, 'rgba(255,255,255,.95)'); c.restore();
+  for (let i = 0; i < W * H / 260; i++){ c.fillStyle = `rgba(255,255,255,${R(.05, .7)})`; const s = r() < .05 ? 1.6 : .8; c.fillRect(R(0, W), R(0, H), s, s); }
+  // years of files nobody opened again: a dense heap on the left, columns of screenshots on the right
+  const names = ['Screen Shot', 'tumblr_', 'IMG_', 'original_', 'download', 'Untitled', 'image', 'KakaoTalk_', 'Screenshot 2025-', 'scan', 'export_', 'final_final'];
+  const tiny = (x, y, k, light) => {
+    const w = k * (r() < .5 ? 1 : .75), h = k * (r() < .5 ? .75 : 1);
+    if (light){ c.fillStyle = '#e9e9e9'; c.fillRect(x - w / 2, y - h, w, h); c.fillStyle = '#9aa0a8'; for (let l = 0; l < 3; l++) c.fillRect(x - w / 2 + 2, y - h + 3 + l * 3, w * R(.3, .8), 1); }
+    else { c.fillStyle = '#fff'; c.fillRect(x - w / 2 - 1, y - h - 1, w + 2, h + 2); c.fillStyle = `hsl(${R(0, 360)},${R(10, 60)}%,${R(25, 80)}%)`; c.fillRect(x - w / 2, y - h, w, h);
+      c.fillStyle = `hsla(${R(0, 360)},50%,${R(20, 90)}%,.8)`; c.fillRect(x - w / 2 + R(0, w * .5), y - h + R(0, h * .5), w * R(.2, .6), h * R(.2, .6)); }
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = `600 ${Math.max(6, k * .32)}px -apple-system, sans-serif`; c.textAlign = 'center';
+    const nm = names[Math.floor(r() * names.length)] + Math.floor(R(10, 99999));
+    c.fillText(nm.slice(0, 12), x, y + k * .38); if (r() < .6) c.fillText(nm.slice(12, 20) || '...' + ['jpg', 'png', 'webp', 'PM'][Math.floor(r() * 4)], x, y + k * .72); };
+  const heap = W * H / 900;
+  for (let i = 0; i < heap; i++){ const gx = (r() + r() + r()) / 3, gy = (r() + r()) / 2; tiny(W * (.02 + gx * .7), H * (.05 + gy * .92), R(12, 24), false); }
+  for (let x = W * .62; x < W - 40; x += R(44, 56)) for (let y = 30; y < H - 20; y += R(40, 52)) if (r() < .85) tiny(x + R(-4, 4), y, R(14, 18), r() < .7);
+  c.textAlign = 'start';
 }
 
-/* ---------- icons ---------- */
-const FILE = (r) => `<svg width="40" height="50" viewBox="0 0 40 50" aria-hidden="true"><path d="M2 1h26l10 10v38H2z" fill="#fff" stroke="#000"/><path d="M28 1v10h10" fill="#dcdcdc" stroke="#000"/>
-  ${[16, 21, 26, 31, 36, 41].map((y, i) => `<rect x="7" y="${y}" width="${[24, 26, 20, 25, 18, 22][i]}" height="2" fill="${r.visibility === 'partial' && i % 3 === 1 ? '#000' : '#7a8aa8'}"/>`).join('')}
-  ${r.photos && r.photos.length ? '<rect x="20" y="30" width="15" height="12" fill="#5ab4ff" stroke="#000"/><path d="M20 42l5-5 3 3 2-2 5 4z" fill="#2f8a2f"/>' : ''}</svg>`;
-const FOLDER = (full) => `<svg width="58" height="46" viewBox="0 0 58 46" aria-hidden="true"><path d="M2 8h18l4-5h14l3 5h15v34H2z" fill="#d9b200" stroke="#6b5400"/>
-  ${full ? '<path d="M8 12h40v20H8z" fill="#fff" stroke="#999"/><path d="M12 9h34v6H12z" fill="#f4f4f4" stroke="#aaa"/>' : ''}<path d="M2 16h54l-3 26H5z" fill="#f7d417" stroke="#6b5400"/><path d="M5 18h48" stroke="#fff3a0" stroke-width="2"/></svg>`;
-const fname = r => r.title + '.txt';
-let rows = [], sel = null;
-function autoSpot(i){
-  const H = desk.clientHeight, rowsN = Math.max(1, Math.floor((H - 70) / 96)), col = Math.floor(i / rowsN), row = i % rowsN;
-  return [14 + col * 92, 52 + row * 96];
+/* ---------- stand-in pictures until I put real ones in ---------- */
+const PH = new Map();
+function standIn(seed, w){
+  const key = seed + ':' + w; if (PH.has(key)) return PH.get(key);
+  const r = rand(seed * 7919), R = (a, b) => a + r() * (b - a), kind = seed % 5, port = r() < .55;
+  const cv = document.createElement('canvas'); cv.width = port ? Math.round(w * .75) : w; cv.height = port ? w : Math.round(w * .75); const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  if (kind === 0){ // tiled wall with a sign
+    c.fillStyle = `hsl(${R(70, 160)},30%,${R(70, 82)}%)`; c.fillRect(0, 0, W, H); c.fillStyle = `hsl(${R(10, 30)},45%,${R(55, 65)}%)`; c.fillRect(0, 0, W, H * .38);
+    const s = W / 14; c.strokeStyle = 'rgba(60,60,60,.5)'; c.lineWidth = Math.max(.5, W / 400);
+    for (let y = 0; y < H; y += s * .5){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = (y / (s * .5)) % 2 ? 0 : s / 2; x < W; x += s){ c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + s * .5); c.stroke(); } }
+    c.fillStyle = '#fff'; c.fillRect(W * .1, H * .25, W * .8, H * .08); c.fillStyle = '#111'; for (let i = 0; i < 5; i++) c.fillRect(W * (.14 + i * .155), H * .265, W * .11, H * .05);
+    c.fillStyle = '#1e9e4a'; c.fillRect(W * .38, H * .45, W * .24, H * .3); c.fillStyle = '#fff'; c.beginPath(); c.arc(W * .5, H * .54, W * .06, 0, 7); c.fill(); }
+  else if (kind === 1){ // sky and a field
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `hsl(${R(195, 225)},70%,${R(45, 60)}%)`); g.addColorStop(1, `hsl(${R(30, 50)},70%,${R(75, 88)}%)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = `hsl(${R(80, 130)},35%,${R(25, 40)}%)`; c.beginPath(); c.moveTo(0, H * .7); c.quadraticCurveTo(W * .5, H * R(.55, .7), W, H * .72); c.lineTo(W, H); c.lineTo(0, H); c.fill(); }
+  else if (kind === 2){ // night lights
+    c.fillStyle = '#0b0b14'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++){ const x = R(0, W), y = R(0, H), rr = R(W * .02, W * .09), g = c.createRadialGradient(x, y, 0, x, y, rr); const h = R(0, 60); g.addColorStop(0, `hsla(${h},90%,70%,.7)`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2); } }
+  else if (kind === 3){ // a room, blurry
+    c.fillStyle = `hsl(${R(20, 50)},20%,${R(60, 80)}%)`; c.fillRect(0, 0, W, H);
+    c.fillStyle = `hsl(${R(0, 360)},25%,${R(30, 55)}%)`; c.fillRect(W * R(.1, .4), H * R(.3, .5), W * R(.3, .5), H * R(.3, .5));
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(W * R(.55, .7), H * .1, W * .2, H * .35); }
+  else { // sea
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#cfe3ef'); g.addColorStop(.45, '#9cc4dc'); g.addColorStop(.46, `hsl(${R(195, 210)},55%,${R(30, 45)}%)`); g.addColorStop(1, '#0d2d44'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // grain
+  const im = c.getImageData(0, 0, W, H), dd = im.data; for (let i = 0; i < dd.length; i += 4){ const n = (r() - .5) * 26; dd[i] += n; dd[i + 1] += n; dd[i + 2] += n; } c.putImageData(im, 0, 0);
+  PH.set(key, cv); return cv;
 }
+const photoSrc = p => p.image_path ? `${SB_URL}/storage/v1/object/public/desk/${p.image_path.split('/').map(encodeURIComponent).join('/')}` : p.image_url || null;
+
+/* ---------- icons ---------- */
+const FILE = r => `<svg width="38" height="48" viewBox="0 0 38 48" aria-hidden="true"><path d="M3 1h22l11 11v34a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z" fill="#fdfdfd" stroke="#9a9a9a"/><path d="M25 1v10a1 1 0 0 0 1 1h10" fill="#e2e2e2" stroke="#9a9a9a"/>
+  ${[16, 20, 24, 28, 32].map((y, i) => `<rect x="7" y="${y}" width="${[20, 24, 18, 23, 15][i]}" height="1.6" fill="${r.visibility === 'partial' && i % 2 ? '#111' : '#b5b5b5'}"/>`).join('')}
+  <text x="19" y="43" text-anchor="middle" font-size="6" font-family="-apple-system,sans-serif" font-weight="700" fill="#888">TXT</text>
+  ${r.photos && r.photos.length ? '<rect x="21" y="28" width="12" height="9" rx="1" fill="#6db3f2" stroke="#555" stroke-width=".6"/>' : ''}</svg>`;
+const FOLDER = full => `<svg width="56" height="44" viewBox="0 0 56 44" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h15l4 4h27a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#3f8fd8"/>
+  ${full ? '<rect x="9" y="9" width="38" height="16" rx="1" fill="#fff"/>' : ''}<path d="M3 14a2 2 0 0 1 2-2h46a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#69b7f4"/><path d="M3 14a2 2 0 0 1 2-2h46a2 2 0 0 1 2 2v1H3z" fill="#8fcbf8"/></svg>`;
+const fname = r => r.title + '.txt';
+let rows = [], pics = [], spots = {}, meSpot = null, sel = null;
+function autoSpot(i){ const H = desk.clientHeight, n = Math.max(1, Math.floor((H - 40) / 92)); return [14 + Math.floor(i / n) * 88, 40 + (i % n) * 92]; }
+function folderSpot(k, i){
+  const W = desk.clientWidth, H = desk.clientHeight;
+  const s = k === 'me' ? meSpot : spots[k]; if (s) return [s[0] * W, s[1] * H];
+  return [W - 96, 14 + i * Math.min(86, (H - 30) / FOLDERS.length)];
+}
+const clampPos = (x, y) => [Math.min(desk.clientWidth - 86, Math.max(0, x)), Math.min(desk.clientHeight - 80, Math.max(0, y))];
 function renderDesk(){
-  const W = desk.clientWidth, H = desk.clientHeight, fx = W - 92;
-  let html = FOLDERS.map(([k, n], i) => { const full = k === 'me' ? rows.some(r => r.is_mine) : rows.some(r => r.folder === k);
-    return `<div class="ic folder" data-folder="${k}" style="left:${fx}px;top:${14 + i * Math.min(88, (H - 20) / FOLDERS.length)}px" tabindex="0" role="button" aria-label="${n} 폴더">${FOLDER(full)}<span class="nm">${n}</span></div>`; }).join('');
+  const W = desk.clientWidth, H = desk.clientHeight;
+  icons.innerHTML = '';
+  const frag = document.createDocumentFragment(), add = (html, x, y) => { const t = document.createElement('template'); t.innerHTML = html; const el = t.content.firstElementChild; const [cx, cy] = clampPos(x, y); el.style.left = cx + 'px'; el.style.top = cy + 'px'; frag.appendChild(el); return el; };
+  pics.forEach(p => { const el = add(`<div class="ic photo${admin() ? ' can' : ''}${sel === 'p' + p.id ? ' sel' : ''}" data-photo="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="th"></div><span class="nm">${esc(p.name)}</span></div>`, p.pos_x * W, p.pos_y * H);
+    el.querySelector('.th').appendChild(thumb(p)); });
   let auto = 0;
-  rows.filter(r => !r.folder).forEach(r => {
-    const [x, y] = r.pos_x != null ? [r.pos_x * W, r.pos_y * H] : autoSpot(auto++);
-    html += fileHTML(r, `left:${Math.min(W - 90, Math.max(0, x))}px;top:${Math.min(H - 80, Math.max(0, y))}px`); });
-  icons.innerHTML = html;
+  rows.filter(r => !r.folder).forEach(r => { const [x, y] = r.pos_x != null ? [r.pos_x * W, r.pos_y * H] : autoSpot(auto++); add(fileHTML(r), x, y); });
+  FOLDERS.forEach(([k, n], i) => { const full = k === 'me' ? rows.some(r => r.is_mine) : rows.some(r => r.folder === k), [x, y] = folderSpot(k, i);
+    add(`<div class="ic folder${canFolder(k) ? ' can' : ''}" data-folder="${k}" tabindex="0" role="button" aria-label="${n} 폴더"><div class="th">${FOLDER(full)}</div><span class="nm">${n}</span></div>`, x, y); });
+  icons.appendChild(frag);
   $$('.fwin').forEach(fillFolder);
 }
-const fileHTML = (r, style) => `<div class="ic file${canMove(r) ? ' can' : ''}${sel === r.id ? ' sel' : ''}" data-id="${r.id}"${style ? ` style="${style}"` : ''} tabindex="0" role="button" aria-label="${esc(r.title)}">${FILE(r)}<span class="nm">${esc(fname(r))}</span></div>`;
+function thumb(p){
+  const src = photoSrc(p);
+  if (src){ const im = new Image(); im.src = src; im.alt = ''; im.loading = 'lazy'; im.style.width = '46px'; im.style.height = '46px'; return im; }
+  const cv = standIn(p.seed || p.id, 60), c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
+  const k = 46 / Math.max(cv.width, cv.height); c.style.width = cv.width * k + 'px'; c.style.height = cv.height * k + 'px'; return c;
+}
+const fileHTML = r => `<div class="ic file${canMove(r) ? ' can' : ''}${sel === r.id ? ' sel' : ''}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.title)}"><div class="th">${FILE(r)}</div><span class="nm">${esc(fname(r))}</span></div>`;
 
 /* ---------- windows ---------- */
 let Z = 210, cascade = 0;
-function front(w){ w.style.zIndex = ++Z; tasks(); }
+function front(w){ w.style.zIndex = ++Z; }
 function place(w){
-  const W = innerWidth, H = innerHeight - 34, ww = w.offsetWidth, wh = Math.min(w.offsetHeight, H - 20);
+  const W = innerWidth, H = innerHeight, ww = w.offsetWidth, wh = Math.min(w.offsetHeight, H - 40);
   cascade = (cascade + 1) % 6;
-  w.style.left = Math.max(8, Math.round((W - ww) / 2 + (cascade - 3) * 22)) + 'px'; w.style.top = Math.max(8, Math.round((H - wh) / 2 + (cascade - 3) * 18)) + 'px';
+  w.style.left = Math.max(8, Math.round((W - ww) / 2 + (cascade - 3) * 22)) + 'px'; w.style.top = Math.max(32, Math.round((H - wh) / 2 + (cascade - 3) * 18)) + 'px';
 }
 function dragWin(w){
   const bar = w.querySelector('.wt');
   bar.addEventListener('pointerdown', e => { if (e.target.closest('.wx')) return; front(w); const r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top; bar.setPointerCapture(e.pointerId);
-    const mv = ev => { w.style.left = Math.max(-r.width + 60, Math.min(innerWidth - 60, ev.clientX - ox)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - oy)) + 'px'; };
+    const mv = ev => { w.style.left = Math.max(-r.width + 60, Math.min(innerWidth - 60, ev.clientX - ox)) + 'px'; w.style.top = Math.max(26, Math.min(innerHeight - 40, ev.clientY - oy)) + 'px'; };
     const upw = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', upw); };
     bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', upw); });
   w.addEventListener('pointerdown', () => front(w));
 }
-function tasks(){
-  const ws = $$('.w').filter(w => !w.hidden), top = ws.reduce((a, w) => +w.style.zIndex > (a ? +a.style.zIndex : 0) ? w : a, null);
-  $('#tasks').innerHTML = ws.map(w => `<button type="button" data-w="${w.id}" class="${w === top ? 'on' : ''}">${esc(w.querySelector('.wt span').textContent)}</button>`).join('');
-  $$('#tasks [data-w]').forEach(b => b.onclick = () => front($('#' + b.dataset.w)));
-}
 ['wEdit', 'wRead'].forEach(id => dragWin($('#' + id)));
 $('#wEdit .wx').onclick = () => resetEditor();
 $('#wRead .wx').onclick = () => closeEntry();
-
+function shell(id, cls, title){
+  let w = $('#' + id); const fresh = !w;
+  if (fresh){ w = document.createElement('section'); w.id = id; w.className = 'w ' + cls; w.setAttribute('role', 'dialog');
+    w.innerHTML = `<header class="wt"><button type="button" class="wx" aria-label="닫기"></button><i class="tl y"></i><i class="tl g"></i><span></span></header><div class="wb"></div>`;
+    document.body.appendChild(w); dragWin(w); w.querySelector('.wx').onclick = () => w.remove(); }
+  w.querySelector('.wt span').textContent = title; return [w, fresh];
+}
 function openFolder(k){
-  let w = $('#fw-' + k);
-  if (!w){ w = document.createElement('section'); w.className = 'w fwin'; w.id = 'fw-' + k; w.dataset.fwin = k; w.setAttribute('role', 'dialog');
-    const n = FOLDERS.find(f => f[0] === k)[1];
-    w.innerHTML = `<header class="wt"><svg class="ico" viewBox="0 0 58 46">${FOLDER(false).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><span>${esc(n)}</span><button type="button" class="wx" aria-label="닫기">×</button></header><div class="wb"><div class="fgrid"></div></div><div class="status"></div>`;
-    document.body.appendChild(w); dragWin(w); w.querySelector('.wx').onclick = () => { w.remove(); tasks(); };
-    fillFolder(w); place(w); }
-  else fillFolder(w);
-  front(w);
+  const [w, fresh] = shell('fw-' + k, 'fwin', FOLDERS.find(f => f[0] === k)[1]); w.dataset.fwin = k;
+  if (fresh){ w.querySelector('.wb').innerHTML = '<div class="fgrid"></div>'; w.insertAdjacentHTML('beforeend', '<div class="status"></div>'); }
+  fillFolder(w); if (fresh) place(w); front(w);
 }
 function fillFolder(w){
   const k = w.dataset.fwin, list = k === 'me' ? rows.filter(r => r.is_mine) : rows.filter(r => r.folder === k);
-  w.querySelector('.fgrid').innerHTML = list.map(r => fileHTML(r)).join('');
-  w.querySelector('.status').textContent = `${list.length}개`;
+  w.querySelector('.fgrid').innerHTML = list.map(fileHTML).join('');
+  w.querySelector('.status').textContent = `${list.length}개 항목`;
+}
+function openPhoto(p){
+  const [w, fresh] = shell('pv-' + p.id, 'view', p.name), b = w.querySelector('.wb'), src = photoSrc(p);
+  b.innerHTML = ''; if (src){ const im = new Image(); im.src = src; im.alt = p.name; b.appendChild(im); im.onload = () => { if (fresh) place(w); }; } else b.appendChild(standIn(p.seed || p.id, 900));
+  if (fresh) place(w); front(w);
 }
 
 /* ---------- pressing, dragging, dropping ---------- */
@@ -286,40 +299,51 @@ let press = null, ctxEl = null, lp = 0;
 const target = (x, y) => { const el = document.elementFromPoint(x, y); if (!el) return null;
   const f = el.closest('.folder'); if (f) return { folder: f.dataset.folder, el: f };
   const fw = el.closest('.fwin'); if (fw) return { folder: fw.dataset.fwin, el: fw };
-  if (el.closest('.w,.bar,.ctx')) return null;
+  if (el.closest('.w,.mbar,.ctx')) return null;
   if (el.closest('#desk')) return { desk: true };
   return null; };
+const what = ic => ic.dataset.id ? { kind: 'file', r: rows.find(x => x.id === +ic.dataset.id) }
+  : ic.dataset.photo ? { kind: 'photo', p: pics.find(x => x.id === +ic.dataset.photo) } : { kind: 'folder', k: ic.dataset.folder };
+const movable = t => t.kind === 'file' ? t.r && canMove(t.r) : t.kind === 'photo' ? admin() : canFolder(t.k);
 document.addEventListener('pointerdown', e => {
   if (ctxEl && !e.target.closest('.ctx')){ ctxEl.remove(); ctxEl = null; }
-  const ic = e.target.closest('.ic'); if (e.button !== 0) return;
-  if (!ic){ if (e.target.closest('#desk') && e.pointerType !== 'mouse'){ const x = e.clientX, y = e.clientY; clearTimeout(lp); lp = setTimeout(() => menu(x, y), 520); press = { lp: true, sx: x, sy: y }; }
-    if (e.target.closest('#desk')){ sel = null; $$('.ic.sel').forEach(x => x.classList.remove('sel')); } return; }
-  const r = ic.dataset.id ? rows.find(x => x.id === +ic.dataset.id) : null;
-  $$('.ic.sel').forEach(x => x.classList.remove('sel')); ic.classList.add('sel'); sel = r ? r.id : null;
+  if (e.button !== 0) return;
+  const ic = e.target.closest('.ic');
+  if (!ic){ if (e.target.closest('#desk')){ $$('.ic.sel').forEach(x => x.classList.remove('sel')); sel = null;
+      if (e.pointerType !== 'mouse'){ const x = e.clientX, y = e.clientY; clearTimeout(lp); lp = setTimeout(() => menu(x, y), 520); press = { lp: true, sx: x, sy: y }; } } return; }
+  $$('.ic.sel').forEach(x => x.classList.remove('sel')); ic.classList.add('sel');
+  const t = what(ic); sel = t.kind === 'file' ? t.r && t.r.id : t.kind === 'photo' ? 'p' + t.p.id : null;
   const b = ic.getBoundingClientRect();
-  press = { ic, r, sx: e.clientX, sy: e.clientY, ox: e.clientX - b.left, oy: e.clientY - b.top, moved: false, type: e.pointerType };
+  press = { ic, t, sx: e.clientX, sy: e.clientY, ox: e.clientX - b.left, oy: e.clientY - b.top, moved: false, type: e.pointerType };
+  if (e.pointerType !== 'mouse' && t.kind === 'photo' && admin()){ const x = e.clientX, y = e.clientY; clearTimeout(lp); lp = setTimeout(() => { if (press && !press.moved){ press = null; photoMenu(t.p, x, y); } }, 560); }
 });
 addEventListener('pointermove', e => {
   if (!press) return;
   const far = Math.hypot(e.clientX - press.sx, e.clientY - press.sy) > 6;
   if (press.lp){ if (far){ clearTimeout(lp); press = null; } return; }
-  if (!press.moved){ if (!far || !press.r || !canMove(press.r)) return; press.moved = true;
-    press.ghost = press.ic.cloneNode(true); press.ghost.classList.add('ghost'); press.ghost.classList.remove('lift'); document.body.appendChild(press.ghost); press.ic.classList.add('lift'); }
+  if (!press.moved){ if (!far || !movable(press.t)) return; clearTimeout(lp); press.moved = true;
+    press.ghost = press.ic.cloneNode(true); press.ghost.classList.add('ghost'); press.ghost.style.left = press.ghost.style.top = ''; document.body.appendChild(press.ghost); press.ic.classList.add('lift'); }
   press.ghost.style.left = (e.clientX - press.ox) + 'px'; press.ghost.style.top = (e.clientY - press.oy) + 'px';
   $$('.over').forEach(x => x.classList.remove('over'));
-  const t = target(e.clientX, e.clientY); if (t && t.el && t.folder !== 'me') t.el.classList.add('over');
+  if (press.t.kind === 'file'){ const t = target(e.clientX, e.clientY); if (t && t.el && t.folder !== 'me') t.el.classList.add('over'); }
 });
 const release = async e => {
   clearTimeout(lp); const p = press; press = null; if (!p || p.lp) return;
   $$('.over').forEach(x => x.classList.remove('over'));
   if (!p.moved){ if (e.type === 'pointerup' && p.type !== 'mouse') activate(p.ic); return; }
   p.ghost.remove(); p.ic.classList.remove('lift');
-  const t = e.type === 'pointerup' ? target(e.clientX, e.clientY) : null, r = p.r;
-  if (!t || t.folder === 'me') return;
-  const W = desk.clientWidth, H = desk.clientHeight;
+  const t = e.type === 'pointerup' ? target(e.clientX, e.clientY) : null;
+  const W = desk.clientWidth, H = desk.clientHeight, dr = desk.getBoundingClientRect();
+  const fx = Math.max(0, Math.min(1, (e.clientX - p.ox - dr.left) / W)), fy = Math.max(0, Math.min(1, (e.clientY - p.oy - dr.top) / H));
+  if (p.t.kind === 'photo'){ if (!t || !t.desk && !t.folder) return; const ph = p.t.p, o = [ph.pos_x, ph.pos_y]; ph.pos_x = fx; ph.pos_y = fy; renderDesk();
+    const { error } = await sb.from('desk_photos').update({ pos_x: fx, pos_y: fy }).eq('id', ph.id); if (error){ [ph.pos_x, ph.pos_y] = o; renderDesk(); toast('옮기지 못했어요.'); } return; }
+  if (p.t.kind === 'folder'){ if (!t || !t.desk && !t.folder) return; const k = p.t.k;
+    if (k === 'me'){ meSpot = [fx, fy]; renderDesk(); const { error } = await sb.from('desk_prefs').upsert({ user_id: U.me.id, me_x: fx, me_y: fy }); if (error) toast('옮기지 못했어요.'); }
+    else { spots[k] = [fx, fy]; renderDesk(); const { error } = await sb.from('desk_folders').upsert({ key: k, pos_x: fx, pos_y: fy }); if (error) toast('옮기지 못했어요.'); }
+    return; }
+  const r = p.t.r; if (!t || t.folder === 'me') return;
   let x = r.pos_x, y = r.pos_y, folder = null;
-  if (t.desk){ x = Math.max(0, Math.min(1, (e.clientX - p.ox) / W)); y = Math.max(0, Math.min(1, (e.clientY - p.oy) / H)); }
-  else folder = t.folder;
+  if (t.desk){ x = fx; y = fy; } else folder = t.folder;
   if (folder === r.folder && !t.desk) return;
   const old = { x: r.pos_x, y: r.pos_y, f: r.folder };
   r.pos_x = x; r.pos_y = y; r.folder = folder; renderDesk();
@@ -329,25 +353,50 @@ const release = async e => {
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 document.addEventListener('dblclick', e => { const ic = e.target.closest('.ic'); if (ic) activate(ic); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('ic')) activate(e.target); });
-function activate(ic){ if (ic.dataset.folder) openFolder(ic.dataset.folder); else if (ic.dataset.id) location.hash = 'd-' + ic.dataset.id; }
+function activate(ic){ const t = what(ic); if (t.kind === 'folder') openFolder(t.k); else if (t.kind === 'photo') t.p && openPhoto(t.p); else location.hash = 'd-' + ic.dataset.id; }
 
-/* right-click on the desktop: a new file there */
-let newAt = null;
-desk.addEventListener('contextmenu', e => { e.preventDefault(); if (e.target.closest('.ic')) return; menu(e.clientX, e.clientY); });
-function menu(x, y){
+/* right-click: a new diary on the desktop; for me also pictures */
+let newAt = null, phTarget = null;
+desk.addEventListener('contextmenu', e => { e.preventDefault(); const ic = e.target.closest('.ic');
+  if (ic){ const t = what(ic); if (t.kind === 'photo' && admin()) photoMenu(t.p, e.clientX, e.clientY); return; }
+  menu(e.clientX, e.clientY); });
+function popMenu(x, y, html){
   if (ctxEl) ctxEl.remove();
-  ctxEl = document.createElement('div'); ctxEl.className = 'ctx'; ctxEl.setAttribute('role', 'menu');
-  ctxEl.innerHTML = U.me ? '<button type="button" role="menuitem" data-a="new">새 일기</button><hr><button type="button" role="menuitem" data-a="tidy">새로 고침</button>'
-    : '<a role="menuitem" href="./?login&amp;back=diary.html">로그인하고 일기 쓰기</a>';
-  document.body.appendChild(ctxEl);
-  ctxEl.style.left = Math.min(x, innerWidth - ctxEl.offsetWidth - 4) + 'px'; ctxEl.style.top = Math.min(y, innerHeight - ctxEl.offsetHeight - 38) + 'px';
-  const W = desk.clientWidth, H = desk.clientHeight;
-  const nw = ctxEl.querySelector('[data-a=new]'); if (nw) nw.onclick = () => { ctxEl.remove(); ctxEl = null; newAt = [Math.max(0, Math.min(1, (x - 43) / W)), Math.max(0, Math.min(1, (y - 30) / H))];
-    const w = $('#wEdit'); w.hidden = false; place(w); front(w); $('#eTitle').focus(); };
-  const td = ctxEl.querySelector('[data-a=tidy]'); if (td) td.onclick = () => { ctxEl.remove(); ctxEl = null; load(); };
-  const f = ctxEl.querySelector('button,a'); f && f.focus();
+  ctxEl = document.createElement('div'); ctxEl.className = 'ctx'; ctxEl.setAttribute('role', 'menu'); ctxEl.innerHTML = html; document.body.appendChild(ctxEl);
+  ctxEl.style.left = Math.min(x, innerWidth - ctxEl.offsetWidth - 4) + 'px'; ctxEl.style.top = Math.min(y, innerHeight - ctxEl.offsetHeight - 4) + 'px';
+  const f = ctxEl.querySelector('button,a'); f && f.focus(); return ctxEl;
 }
-addEventListener('keydown', e => { if (e.key === 'Escape' && ctxEl){ ctxEl.remove(); ctxEl = null; } });
+const shut = () => { if (ctxEl){ ctxEl.remove(); ctxEl = null; } };
+function menu(x, y){
+  const dr = desk.getBoundingClientRect(), at = [Math.max(0, Math.min(1, (x - 42 - dr.left) / dr.width)), Math.max(0, Math.min(1, (y - 30 - dr.top) / dr.height))];
+  const m = popMenu(x, y, U.me ? `<button type="button" role="menuitem" data-a="new">새 일기</button>${admin() ? '<button type="button" role="menuitem" data-a="pic">사진 추가…</button>' : ''}<hr><button type="button" role="menuitem" data-a="re">새로 고침</button>`
+    : '<a role="menuitem" href="./?login&amp;back=diary.html">로그인하고 일기 쓰기</a>');
+  const on = (a, f) => { const b = m.querySelector(`[data-a=${a}]`); if (b) b.onclick = () => { shut(); f(); }; };
+  on('new', () => { newAt = at; const w = $('#wEdit'); w.hidden = false; place(w); front(w); $('#eTitle').focus(); });
+  on('pic', () => { phTarget = { at }; $('#phFile').click(); });
+  on('re', load);
+}
+function photoMenu(p, x, y){
+  const m = popMenu(x, y, '<button type="button" role="menuitem" data-a="open">열기</button><hr><button type="button" role="menuitem" data-a="swap">사진 바꾸기…</button><button type="button" role="menuitem" data-a="name">이름 바꾸기…</button><hr><button type="button" role="menuitem" data-a="del">지우기</button>');
+  const on = (a, f) => { m.querySelector(`[data-a=${a}]`).onclick = () => { shut(); f(); }; };
+  on('open', () => openPhoto(p));
+  on('swap', () => { phTarget = { p }; $('#phFile').click(); });
+  on('name', async () => { const n = (prompt('파일 이름', p.name) || '').trim().slice(0, 80); if (!n || n === p.name) return;
+    const { error } = await sb.from('desk_photos').update({ name: n }).eq('id', p.id); if (error){ toast('바꾸지 못했어요.'); return; } p.name = n; renderDesk(); });
+  on('del', async () => { if (!confirm(`"${p.name}"을(를) 지울까요?`)) return;
+    const { error } = await sb.from('desk_photos').delete().eq('id', p.id); if (error){ toast('지우지 못했어요.'); return; }
+    if (p.image_path) sb.storage.from('desk').remove([p.image_path]); pics = pics.filter(x => x !== p); renderDesk(); const w = $('#pv-' + p.id); if (w) w.remove(); });
+}
+$('#phFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; const t = phTarget; phTarget = null; if (!f || !t) return;
+  const path = `photos/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(f.type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/g, '')}`;
+  const up = await sb.storage.from('desk').upload(path, f, { contentType: f.type }); if (up.error){ toast('올리지 못했어요.'); return; }
+  if (t.p){ const old = t.p.image_path; const { error } = await sb.from('desk_photos').update({ image_path: path, image_url: null }).eq('id', t.p.id);
+    if (error){ toast('바꾸지 못했어요.'); sb.storage.from('desk').remove([path]); return; } if (old) sb.storage.from('desk').remove([old]); t.p.image_path = path; renderDesk(); const w = $('#pv-' + t.p.id); if (w) openPhoto(t.p); }
+  else { const { data, error } = await sb.from('desk_photos').insert({ name: f.name.slice(0, 80) || 'image.jpg', image_path: path, pos_x: t.at[0], pos_y: t.at[1] }).select().single();
+    if (error){ toast('올리지 못했어요.'); sb.storage.from('desk').remove([path]); return; } pics.push(data); renderDesk(); }
+};
+addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 
 /* ---------- data ---------- */
 // one id per browser (shared with the main page): a reaction is a toggle, and a view counts once
@@ -355,12 +404,17 @@ const cid = (() => { const k = 'sowon:cid'; try { const v = JSON.parse(localStor
   const v = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return v; })();
 async function load(){
   if (!sb){ toast('서버에 연결하지 못했어요.'); return; }
-  const { data, error } = await sb.rpc('diary_feed', { p_author: null, p_dow: null, p_title: null, p_client: cid });
-  if (error){ toast('일기를 불러오지 못했어요.'); return; }
-  rows = data; renderDesk(); route();
+  const [a, b, c, d] = await Promise.all([
+    sb.rpc('diary_feed', { p_author: null, p_dow: null, p_title: null, p_client: cid }),
+    sb.from('desk_photos').select('*').order('id'), sb.from('desk_folders').select('*'),
+    U.me ? sb.from('desk_prefs').select('me_x,me_y').maybeSingle() : Promise.resolve({ data: null })]);
+  if (a.error){ toast('일기를 불러오지 못했어요.'); return; }
+  rows = a.data; pics = b.data || []; spots = {}; (c.data || []).forEach(f => spots[f.key] = [f.pos_x, f.pos_y]);
+  meSpot = d.data && d.data.me_x != null ? [d.data.me_x, d.data.me_y] : null;
+  renderDesk(); route();
 }
 U.onMe(me => { if (!me) $('#wEdit').hidden = true; load(); });
-const clock = () => { const d = new Date(); $('#clock').textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; };
+const clock = () => { const d = new Date(), w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()]; $('#clock').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${w}) ${d.getHours() < 12 ? '오전' : '오후'} ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 clock(); setInterval(clock, 15000);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { wall(); renderDesk(); }, 150); });
 wall(); renderDesk();
