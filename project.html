@@ -103,6 +103,53 @@
 .pick .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
 .pick .row button{color:var(--ink-soft)}.pick .row button:hover{color:var(--paper)}
 .sheet .go{display:flex;gap:12px;align-items:center;margin-top:6px}
+/* ---- goals as stars: each one a little pixel world; press it and its steps orbit around it ---- */
+.map{position:relative;height:max(78vh,560px);margin:0 0 40px;border-bottom:1px solid #1c2050}
+.goal{position:absolute;left:calc(var(--x) * 100%);top:calc(var(--y) * 100%);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;padding:4px;-webkit-tap-highlight-color:transparent}
+.goal canvas{width:clamp(96px,13vw,150px);image-rendering:pixelated;image-rendering:crisp-edges;display:block;transition:transform .3s steps(3),filter .3s}
+.goal:hover canvas,.goal:focus-visible canvas{transform:scale(1.08);filter:drop-shadow(0 0 14px rgba(242,235,211,.35))}
+.goal b{font-family:var(--font-pixel);font-weight:400;font-size:12px;letter-spacing:.06em;color:var(--paper);white-space:nowrap}
+.goal small{font-family:var(--font-mono);font-size:10px;color:#4b5190}
+.goal .bob{animation:gbob 7s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes gbob{50%{translate:0 -7px}}
+.newgoal{position:absolute;right:0;bottom:12px;font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;color:#4b5190}
+.newgoal:hover{color:var(--paper)}
+.gform{position:absolute;right:0;bottom:40px;z-index:5;background:#000;border:1px solid #2a2f66;padding:14px;display:grid;gap:10px;width:min(320px,100%)}
+.gform .arts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.gform .arts button{padding:2px;border:1px solid transparent}.gform .arts button[aria-pressed="true"]{border-color:var(--paper)}
+.gform .arts canvas{width:100%;image-rendering:pixelated;display:block}
+.gform .go{display:flex;gap:14px;justify-content:flex-end;font-family:var(--font-pixel);font-size:11px}
+.gform .go button{color:var(--ink-soft)}.gform .go button:hover{color:var(--paper)}
+/* the zoomed-in system */
+.sys{position:fixed;inset:0;z-index:70;background:radial-gradient(closest-side at 50% 46%,rgba(33,48,230,.14),rgba(0,0,0,.96) 75%),#000;overflow:hidden}
+.sys .core{position:absolute;left:50%;top:46%;width:min(46vmin,380px);transform:translate(-50%,-50%);image-rendering:pixelated;image-rendering:crisp-edges;z-index:2;pointer-events:none}
+.sys .ring{position:absolute;left:50%;top:46%;border:1px dashed #2a2f66;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .6s .35s}
+.sys.on .ring,.sys.on .sat,.sys.on .shead,.sys.on .side{opacity:1}
+.sat{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .5s .5s;white-space:nowrap;font-family:var(--font-text);font-size:13px;color:var(--ink-soft);-webkit-tap-highlight-color:transparent}
+.sat i{width:12px;height:12px;flex:none;border:2px solid var(--ink-soft);background:#000;image-rendering:pixelated}
+.sat.done{color:var(--paper)}.sat.done i{background:var(--paper);border-color:var(--paper);box-shadow:0 0 10px rgba(242,235,211,.6)}
+.sat img{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 0 8px rgba(80,95,255,.5))}
+.sat:hover,.sat:focus-visible{color:var(--paper)}
+.sat.back{opacity:.4!important}
+.sat.rt{flex-direction:row-reverse}
+.shead{position:absolute;left:max(20px,env(safe-area-inset-left,0px));top:20px;right:70px;display:grid;gap:8px;opacity:0;transition:opacity .5s .3s;z-index:3}
+.shead h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:clamp(22px,4vw,34px)}
+.shead .meter{display:flex;gap:3px;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.shead .meter i{width:10px;height:10px;background:#1c2050}.shead .meter i.f{background:var(--paper)}
+.shead .meter span{margin-left:10px}
+.sys .x{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:16px;z-index:4;font-family:var(--font-pixel);font-size:13px;color:var(--ink-soft);padding:6px}
+.sys .x:hover{color:var(--paper)}
+.side{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:20px;z-index:3;width:min(300px,calc(100% - 40px));max-height:40vh;overflow:auto;opacity:0;transition:opacity .5s .4s;display:grid;gap:8px;font-family:var(--font-text);font-size:13px}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.side li{display:flex;gap:10px;align-items:center;color:var(--ink-soft)}
+.side li.done{color:var(--paper)}
+.side li button{color:inherit;text-align:left;flex:1}
+.side li .rm{flex:none;color:#4b5190;font-family:var(--font-mono);font-size:11px}.side li .rm:hover{color:#ff6b7a}
+.side form{display:flex;gap:8px}.side form input{flex:1;font-size:13px}
+.side .gadm{display:flex;gap:14px;font-family:var(--font-mono);font-size:11px}.side .gadm button,.side .gadm select{color:#4b5190;font-family:var(--font-mono);font-size:11px;background:#000;border:0}
+.side .gadm button:hover{color:var(--paper)}.side .gadm .del:hover{color:#ff6b7a}
+@media (max-width:640px){.side{left:20px;right:20px;width:auto;max-height:30vh}.sys .core{top:40%}.sys .ring{top:40%}}
+@media (prefers-reduced-motion:reduce){.goal .bob{animation:none}}
 @media (prefers-reduced-motion:reduce){.ex{opacity:1;transform:none;transition:none}.stage .float,.stage .orbit::after{animation:none}.tags span{opacity:1;transform:none}}
 </style>
 </head>
@@ -117,6 +164,7 @@
     <h1>PROJECT</h1><span class="count" id="count"></span>
     <button class="plus" id="add" type="button" aria-label="프로젝트 추가" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" fill="currentColor"/></svg></button>
   </div>
+  <section class="map" id="map" aria-label="목표"></section>
   <ul class="toc" id="toc"></ul>
   <p class="hint" id="state">불러오는 중…</p>
   <div id="list"></div>
@@ -141,6 +189,7 @@
       <label>기간<input id="pPeriod" maxlength="40" placeholder="2026.01 — 2026.03"></label>
       <label>태그 (쉼표)<input id="pTags" placeholder="web, game"></label>
     </div>
+    <label>목표<select id="pGoal"></select></label>
     <label>링크<input id="pUrl" type="url" placeholder="https://"></label>
     <label>GitHub<input id="pRepo" type="url" placeholder="https://github.com/…"></label>
     <label>설명<textarea id="pSummary" maxlength="1000"></textarea></label>
@@ -184,7 +233,7 @@ async function load(){
   if (!sb){ $('#state').textContent = '서버에 연결하지 못했어요.'; return; }
   const { data, error } = await sb.from('projects').select('*').order('created_at', { ascending: false });
   if (error){ $('#state').textContent = '프로젝트를 불러오지 못했어요.'; return; }
-  rows = data; render();
+  rows = data; render(); drawMap();
 }
 const pad = n => String(n).padStart(2, '0');
 function render(){
@@ -259,6 +308,7 @@ function openEditor(r){
   if (r){ $('#pTitle').value = r.title || ''; $('#pPeriod').value = r.period || ''; $('#pTags').value = (r.tags || []).join(', ');
     $('#pUrl').value = r.url || ''; $('#pRepo').value = r.repo_url || ''; $('#pSummary').value = r.summary || '';
     $('#pImgUrl').value = r.image_path ? '' : (r.image_url || ''); }
+  $('#pGoal').innerHTML = '<option value="">—</option>' + goals.map(g => `<option value="${g.id}"${r && r.goal_id === g.id ? ' selected' : ''}>${esc(g.title)}</option>`).join('');
   preview(r ? srcOf(r) : null);
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; $('#pTitle').focus();
 }
@@ -302,7 +352,7 @@ $('#editor').onsubmit = async e => { e.preventDefault();
   const old = editing && editing.image_path; let uploaded = null;
   try {
     const row = { title: $('#pTitle').value.trim(), period: $('#pPeriod').value.trim(), summary: $('#pSummary').value.trim(),
-      url: url || null, repo_url: repo || null, tags: $('#pTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 12) };
+      url: url || null, repo_url: repo || null, goal_id: +$('#pGoal').value || null, tags: $('#pTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 12) };
     if (newFile){
       const { blob, ext } = await shrink(newFile);
       uploaded = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -323,8 +373,265 @@ $('#editor').onsubmit = async e => { e.preventDefault();
   btn.disabled = false;
 };
 
-U.onMe(render);
-load();
+/* =================== goals: pixel worlds on a star map =================== */
+let goals = [], steps = [];
+const rand = seed => { seed = Math.abs(Math.floor(seed)) % 2147483646 + 1; return () => (seed = (seed * 16807) % 2147483647) / 2147483647; };
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16 - .5);
+const spark = (c, x, y, k, col) => { c.fillStyle = col || '#fff'; c.fillRect(x - k, y, k * 2 + 1, 1); c.fillRect(x, y - k, 1, k * 2 + 1); };
+const ART = {
+  egg(c, L, r){                       // a galaxy, fried
+    c.save(); c.rotate(-.24); c.save(); c.scale(1, .42);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, L * .47);
+    g.addColorStop(0, '#fff'); g.addColorStop(.35, '#e6e9f2'); g.addColorStop(.72, '#8d95ad'); g.addColorStop(1, 'rgba(60,64,90,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, L * .47, 0, 7); c.fill(); c.restore();
+    for (let arm = 0; arm < 2; arm++) for (let t = 0; t < 1; t += .012){
+      const a = arm * Math.PI + t * 4.4, d = L * (.1 + t * .36);
+      c.fillStyle = 'rgba(70,72,96,.9)'; c.fillRect(Math.cos(a + .4) * d, Math.sin(a + .4) * d * .42, 1, 1);
+      if (r() < .5){ c.fillStyle = '#fff'; c.fillRect(Math.cos(a) * d + (r() - .5) * 3, Math.sin(a) * d * .42 + (r() - .5) * 2, 1, 1); } }
+    const y = c.createRadialGradient(-L * .03, -L * .03, 0, 0, 0, L * .14);
+    y.addColorStop(0, '#ffe0a0'); y.addColorStop(.45, '#ff9c1c'); y.addColorStop(1, '#e06400');
+    c.fillStyle = y; c.beginPath(); c.ellipse(0, 0, L * .14, L * .085, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-L * .07, -L * .04, 3, 1);
+    c.restore();
+    for (let i = 0; i < 5; i++) spark(c, (r() - .5) * L * .9, (r() - .5) * L * .9, 1 + Math.floor(r() * 2));
+  },
+  blackhole(c, L, r){
+    c.save(); c.rotate(-.18);
+    const disk = () => { const g = c.createLinearGradient(-L * .47, 0, L * .47, 0);
+      ['#ff4a12', '#ffb43b', '#fff1c0', '#ffb43b', '#ff4a12'].forEach((k, i) => g.addColorStop(i / 4, k));
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, L * .47, L * .15, 0, 0, 7); c.ellipse(0, 0, L * .22, L * .07, 0, 0, 7, true); c.fill('evenodd'); };
+    c.save(); c.beginPath(); c.rect(-L, -L, L * 2, L); c.clip(); disk(); c.restore();
+    c.strokeStyle = '#ffc45a'; c.lineWidth = L * .035; c.beginPath(); c.arc(0, 0, L * .2, 0, 7); c.stroke();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, L * .175, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.rect(-L, 0, L * 2, L); c.clip(); disk(); c.restore();
+    c.restore();
+    for (let i = 0; i < 4; i++) spark(c, (r() - .5) * L * .9, (r() - .5) * L * .9, 1, '#ffe0a0');
+  },
+  apple(c, L, r){                     // an apple with a ring around it
+    const ring = (from, to) => { c.save(); c.rotate(-.35); c.lineWidth = L * .05; c.strokeStyle = '#d9ecff';
+      c.beginPath(); c.ellipse(0, L * .02, L * .46, L * .13, 0, from, to); c.stroke();
+      c.lineWidth = L * .015; c.strokeStyle = '#6f93c8'; c.beginPath(); c.ellipse(0, L * .02, L * .39, L * .1, 0, from, to); c.stroke(); c.restore(); };
+    ring(Math.PI, Math.PI * 2);
+    const g = c.createRadialGradient(-L * .12, -L * .12, L * .02, 0, 0, L * .32);
+    g.addColorStop(0, '#ff9a9a'); g.addColorStop(.4, '#e3141f'); g.addColorStop(1, '#6a0008');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, -L * .2);
+    c.bezierCurveTo(L * .2, -L * .32, L * .36, -L * .12, L * .3, L * .08); c.bezierCurveTo(L * .25, L * .26, L * .1, L * .32, 0, L * .27);
+    c.bezierCurveTo(-L * .1, L * .32, -L * .25, L * .26, -L * .3, L * .08); c.bezierCurveTo(-L * .36, -L * .12, -L * .2, -L * .32, 0, -L * .2); c.fill();
+    c.strokeStyle = '#5a3a1a'; c.lineWidth = L * .03; c.beginPath(); c.moveTo(0, -L * .19); c.lineTo(L * .03, -L * .3); c.stroke();
+    c.fillStyle = '#4fb34a'; c.beginPath(); c.ellipse(L * .09, -L * .28, L * .06, L * .025, -.5, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-L * .14, -L * .1, L * .04, L * .025, -.7, 0, 7); c.fill();
+    ring(0, Math.PI);
+  },
+  vinyl(c, L, r){
+    c.save(); c.rotate(-.2); c.scale(1, .6);
+    c.fillStyle = '#121212'; c.beginPath(); c.arc(0, 0, L * .45, 0, 7); c.fill();
+    c.strokeStyle = '#2c2c2c'; c.lineWidth = 1; for (let k = L * .2; k < L * .44; k += L * .035){ c.beginPath(); c.arc(0, 0, k, 0, 7); c.stroke(); }
+    c.strokeStyle = '#9a9a9a'; c.lineWidth = 1.2; [.26, .33, .4].forEach(k => { c.beginPath(); c.arc(0, 0, L * k, -1.2, -.7); c.stroke(); c.beginPath(); c.arc(0, 0, L * k, 1.9, 2.4); c.stroke(); });
+    c.fillStyle = '#ff4d6d'; c.beginPath(); c.arc(0, 0, L * .15, 0, 7); c.fill();
+    c.fillStyle = '#ffd36b'; c.fillRect(-L * .1, -L * .02, L * .2, L * .03);
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, L * .025, 0, 7); c.fill();
+    c.restore();
+    for (let i = 0; i < 3; i++) spark(c, (r() - .5) * L * .9, (r() - .5) * L * .9, 1);
+  },
+  disco(c, L, r){
+    const R = L * .34, t = L * .06;
+    c.fillStyle = '#9aa0a8'; c.fillRect(-.5, -L * .5, 1, L * .5 - R);
+    c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip(); c.fillStyle = '#1b1d24'; c.fillRect(-R, -R, R * 2, R * 2);
+    for (let y = -R; y < R; y += t) for (let x = -R; x < R; x += t){
+      const lit = 1 - Math.hypot(x + R * .35, y + R * .35) / (R * 2.2), q = r();
+      c.fillStyle = q < .08 ? ['#ff6fd0', '#6fe8ff', '#ffe066'][Math.floor(r() * 3)] : `rgb(${[0, 0, 0].map(() => Math.round(90 + 165 * Math.max(0, Math.min(1, lit + (q - .5) * .4)))).join(',')})`;
+      c.fillRect(x + .5, y + .5, t - 1, t - 1); }
+    c.restore();
+    for (let i = 0; i < 7; i++) spark(c, (r() - .5) * L * .95, (r() - .5) * L * .95, 1 + Math.floor(r() * 3), ['#fff', '#ff6fd0', '#6fe8ff'][i % 3]);
+  },
+  pizza(c, L, r){
+    c.fillStyle = '#c97a30'; c.beginPath(); c.arc(0, 0, L * .38, 0, 7); c.fill();
+    c.fillStyle = '#ffd25a'; c.beginPath(); c.arc(0, 0, L * .32, 0, 7); c.fill();
+    c.fillStyle = '#f0a83a'; for (let i = 0; i < 10; i++){ const a = r() * 7, d = r() * L * .28; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, L * .03, 0, 7); c.fill(); }
+    for (let i = 0; i < 6; i++){ const a = i / 6 * 7 + r() * .4, d = L * (.12 + r() * .12);
+      c.fillStyle = '#7a1016'; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, L * .065, 0, 7); c.fill();
+      c.fillStyle = '#c8262e'; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, L * .052, 0, 7); c.fill(); }
+  },
+  donut(c, L, r){
+    c.save(); c.scale(1, .78);
+    c.fillStyle = '#c66f2c'; c.beginPath(); c.arc(0, 0, L * .38, 0, 7); c.fill();
+    c.fillStyle = '#ff7fb0'; c.beginPath(); for (let a = 0; a < 7; a += .2){ const k = L * (.33 + Math.sin(a * 5) * .02); a ? c.lineTo(Math.cos(a) * k, Math.sin(a) * k) : c.moveTo(k, 0); } c.fill();
+    ['#fff', '#6fe8ff', '#ffe066', '#7ee08a'].forEach(col => { c.fillStyle = col; for (let i = 0; i < 6; i++){ const a = r() * 7, d = L * (.17 + r() * .13); c.fillRect(Math.cos(a) * d, Math.sin(a) * d, 2, 1); } });
+    c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, 0, L * .11, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over';
+    c.restore();
+  },
+  watermelon(c, L, r){
+    c.save(); c.beginPath(); c.arc(0, 0, L * .33, 0, 7); c.clip();
+    c.fillStyle = '#3aa64a'; c.fillRect(-L, -L, L * 2, L * 2);
+    c.strokeStyle = '#13521f'; c.lineWidth = L * .05; for (let k = -3; k <= 3; k++){ c.beginPath(); c.ellipse(0, 0, Math.abs(k) * L * .1 + 1, L * .33, 0, 0, 7); c.stroke(); }
+    const g = c.createRadialGradient(-L * .12, -L * .14, 0, 0, 0, L * .4); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+    c.fillStyle = g; c.fillRect(-L, -L, L * 2, L * 2); c.restore();
+  },
+  macaron(c, L, r){
+    const shell = (y, h) => { const g = c.createLinearGradient(0, y - h, 0, y + h); g.addColorStop(0, '#b8fff3'); g.addColorStop(1, '#2fae9c');
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, y, L * .34, h, 0, 0, 7); c.fill(); };
+    shell(L * .1, L * .12);
+    c.fillStyle = '#f4f0dc'; c.fillRect(-L * .3, -L * .04, L * .6, L * .08);
+    shell(-L * .08, L * .13);
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(-L * .16, -L * .15, L * .1, 2);
+  }
+};
+const ARTS = Object.keys(ART);
+// draw smooth, then crush it into pixels: hard alpha, few colour steps, ordered dither (same feel as the main page)
+function pixelArt(kind, L, seed){
+  const cv = document.createElement('canvas'); cv.width = cv.height = L; const c = cv.getContext('2d');
+  c.translate(L / 2, L / 2); (ART[kind] || ART.egg)(c, L, rand(seed));
+  const im = c.getImageData(0, 0, L, L), d = im.data;
+  for (let i = 0; i < d.length; i += 4){
+    const px = (i / 4) % L, py = Math.floor(i / 4 / L), b = BAYER[(py % 4) * 4 + px % 4];
+    if (d[i + 3] + b * 120 < 110){ d[i + 3] = 0; continue; }
+    const k = d[i + 3] / 255; d[i + 3] = 255;
+    for (let ch = 0; ch < 3; ch++) d[i + ch] = Math.max(0, Math.min(255, Math.round((d[i + ch] * (k < 1 ? k : 1) + b * 60) / 51) * 51));
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(im, 0, 0); return cv;
+}
+const stepsOf = id => steps.filter(x => x.goal_id === id);
+const projOf = id => rows.filter(x => x.goal_id === id);
+
+async function loadGoals(){
+  if (!sb) return;
+  const [a, b] = await Promise.all([sb.from('goals').select('*').order('created_at'), sb.from('goal_steps').select('*').order('created_at')]);
+  if (a.error || b.error) return;
+  goals = a.data; steps = b.data; drawMap(); if (sysGoal) drawSys();
+}
+function drawMap(){
+  const map = $('#map'), admin = !!(U.me && U.me.is_admin);
+  map.innerHTML = '';
+  goals.forEach((g, i) => {
+    const r = rand(g.id * 4099 + 1), st = stepsOf(g.id), done = st.filter(x => x.done).length;
+    const b = document.createElement('button'); b.className = 'goal'; b.dataset.id = g.id;
+    b.style.setProperty('--x', g.x != null ? g.x : (.12 + r() * .76)); b.style.setProperty('--y', g.y != null ? g.y : (.15 + r() * .7));
+    b.style.setProperty('--d', (-i * 1.7) + 's');
+    const cv = pixelArt(g.art, 64, g.id * 13 + 5); const wrap = document.createElement('span'); wrap.className = 'bob'; wrap.appendChild(cv);
+    b.appendChild(wrap);
+    b.insertAdjacentHTML('beforeend', `<b>${esc(g.title)}</b><small>${st.length ? `${done}/${st.length}` : ''}</small>`);
+    b.setAttribute('aria-label', g.title);
+    b.onclick = () => openSys(g.id, cv);
+    map.appendChild(b);
+  });
+  if (admin){
+    const nb = document.createElement('button'); nb.className = 'newgoal'; nb.textContent = '+ GOAL'; nb.onclick = goalForm; map.appendChild(nb);
+  }
+}
+function goalForm(){
+  const map = $('#map'); let f = map.querySelector('.gform'); if (f){ f.remove(); return; }
+  let art = ARTS[Math.floor(Math.random() * ARTS.length)];
+  f = document.createElement('form'); f.className = 'gform';
+  f.innerHTML = `<input maxlength="40" placeholder="목표" aria-label="목표" required><div class="arts"></div><div class="go"><button type="button" class="c">CANCEL</button><button>MAKE ✦</button></div>`;
+  const arts = f.querySelector('.arts');
+  ARTS.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', k === art); b.setAttribute('aria-label', k);
+    b.appendChild(pixelArt(k, 40, 7)); b.onclick = () => { art = k; arts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; arts.appendChild(b); });
+  f.querySelector('.c').onclick = () => f.remove();
+  f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('input').value.trim(); if (!t) return;
+    // find a free spot on the map
+    let best = null; for (let k = 0; k < 30; k++){ const x = .1 + Math.random() * .8, y = .14 + Math.random() * .7;
+      const far = goals.every(g => Math.hypot((g.x ?? .5) - x, ((g.y ?? .5) - y) * .7) > .17); if (far || k === 29){ best = [x, y]; break; } }
+    const { error } = await sb.from('goals').insert({ title: t, art, x: best[0], y: best[1] });
+    if (error){ toast('만들지 못했어요.'); return; } f.remove(); loadGoals(); };
+  map.appendChild(f); f.querySelector('input').focus();
+}
+
+/* ---- zoom into one goal: the star grows to the middle, its steps orbit around it ---- */
+let sysGoal = null, sysEl = null, raf = 0, paused = false, ang = 0, fromCv = null;
+function openSys(id, cv){
+  sysGoal = id; fromCv = cv;
+  sysEl = document.createElement('div'); sysEl.className = 'sys'; sysEl.setAttribute('role', 'dialog'); sysEl.setAttribute('aria-modal', 'true');
+  document.body.appendChild(sysEl); document.body.style.overflow = 'hidden';
+  drawSys(true);
+}
+function drawSys(first){
+  const g = goals.find(x => x.id === sysGoal); if (!g){ closeSys(); return; }
+  const admin = !!(U.me && U.me.is_admin), st = stepsOf(g.id), pj = projOf(g.id), done = st.filter(x => x.done).length;
+  const pct = st.length ? Math.round(done / st.length * 100) : 0;
+  sysEl.setAttribute('aria-label', g.title);
+  sysEl.innerHTML = `<button class="x" aria-label="닫기">CLOSE ×</button>
+    <div class="shead"><h2>${esc(g.title)}</h2>${st.length ? `<div class="meter">${Array.from({ length: 12 }, (_, i) => `<i class="${i < Math.round(pct / 100 * 12) ? 'f' : ''}"></i>`).join('')}<span>${done}/${st.length} · ${pct}%</span></div>` : ''}</div>
+    <span class="ring r1"></span><span class="ring r2"></span>
+    <div class="side"><ul>${st.map(x => `<li class="${x.done ? 'done' : ''}"><button data-step="${x.id}" ${admin ? '' : 'tabindex="-1"'}>${x.done ? '■' : '□'} ${esc(x.title)}</button>${admin ? `<button class="rm" data-rm="${x.id}" aria-label="지우기">×</button>` : ''}</li>`).join('')}</ul>
+      ${admin ? `<form id="stepForm"><input maxlength="80" placeholder="+ 진척" aria-label="진척 추가"><button class="btn">ADD</button></form>
+      <div class="gadm"><select id="gArt" aria-label="그림">${ARTS.map(k => `<option${k === g.art ? ' selected' : ''}>${k}</option>`).join('')}</select><button class="del" id="gDel">목표 지우기</button></div>` : ''}</div>`;
+  const core = pixelArt(g.art, 64, g.id * 13 + 5); core.className = 'core'; sysEl.appendChild(core);
+  const sats = [...st.map(x => ({ step: x })), ...pj.map(x => ({ proj: x }))];
+  sats.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'sat' + (o.step && o.step.done ? ' done' : '');
+    if (o.step){ b.innerHTML = `<i></i><span>${esc(o.step.title)}</span>`; b.dataset.step = o.step.id; }
+    else { const src = srcOf(o.proj); b.innerHTML = `${src ? `<img alt="" src="${esc(src)}">` : '<i></i>'}<span>${esc(o.proj.title)}</span>`; b.dataset.proj = o.proj.id; }
+    o.el = b; o.ring = i % 2; o.off = i / Math.max(1, sats.length) * Math.PI * 2; sysEl.appendChild(b);
+  });
+  sysEl.__sats = sats;
+  sysEl.querySelector('.x').onclick = closeSys;
+  sysEl.onclick = e => { if (e.target === sysEl) closeSys(); };
+  sysEl.querySelectorAll('[data-step]').forEach(b => b.onclick = async () => {
+    if (!admin) return; const x = steps.find(s => s.id === +b.dataset.step); if (!x) return;
+    const { error } = await sb.from('goal_steps').update({ done: !x.done }).eq('id', x.id);
+    if (error){ toast('바꾸지 못했어요.'); return; } x.done = !x.done; drawSys(); drawMap(); });
+  sysEl.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => { const id = b.dataset.proj; closeSys(); setTimeout(() => { const el = document.getElementById('p' + id); if (el) el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); }, 300); });
+  sysEl.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.from('goal_steps').delete().eq('id', +b.dataset.rm);
+    if (error){ toast('지우지 못했어요.'); return; } steps = steps.filter(s => s.id !== +b.dataset.rm); drawSys(); drawMap(); });
+  const sf = sysEl.querySelector('#stepForm'); if (sf) sf.onsubmit = async e => { e.preventDefault(); const v = sf.querySelector('input').value.trim(); if (!v) return;
+    const { data, error } = await sb.from('goal_steps').insert({ goal_id: g.id, title: v }).select().single();
+    if (error){ toast('추가하지 못했어요.'); return; } steps.push(data); drawSys(); drawMap(); sysEl.querySelector('#stepForm input').focus(); };
+  const ga = sysEl.querySelector('#gArt'); if (ga) ga.onchange = async () => { const { error } = await sb.from('goals').update({ art: ga.value }).eq('id', g.id);
+    if (error){ toast('바꾸지 못했어요.'); return; } g.art = ga.value; drawSys(); drawMap(); };
+  const gd = sysEl.querySelector('#gDel'); if (gd) gd.onclick = async () => { if (!confirm(`"${g.title}" 목표를 지울까요? 진척도 함께 지워져요.`)) return;
+    const { error } = await sb.from('goals').delete().eq('id', g.id); if (error){ toast('지우지 못했어요.'); return; }
+    goals = goals.filter(x => x.id !== g.id); closeSys(); drawMap(); };
+  sysEl.addEventListener('pointerover', e => { paused = !!e.target.closest('.sat,.side'); });
+  sysEl.addEventListener('pointerleave', () => { paused = false; });
+  layout();
+  if (first){
+    if (!still && fromCv){
+      const a = fromCv.getBoundingClientRect(), b = core.getBoundingClientRect();
+      core.animate([{ transform: `translate(calc(-50% + ${a.left + a.width / 2 - (b.left + b.width / 2)}px), calc(-50% + ${a.top + a.height / 2 - (b.top + b.height / 2)}px)) scale(${a.width / b.width})` },
+        { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      sysEl.animate([{ backgroundColor: 'rgba(0,0,0,0)', opacity: .4 }, { opacity: 1 }], { duration: 400 });
+    }
+    requestAnimationFrame(() => sysEl && sysEl.classList.add('on'));
+    sysEl.querySelector('.x').focus({ preventScroll: true });
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(spin);
+  } else sysEl.classList.add('on');
+}
+function layout(){
+  if (!sysEl) return;
+  const core = sysEl.querySelector('.core'), cw = core.getBoundingClientRect().width || 300;
+  const rx1 = Math.min(innerWidth * .4, cw * .95), rx2 = Math.min(innerWidth * .46, cw * 1.35);
+  sysEl.__rings = [[rx1, rx1 * .34], [rx2, rx2 * .36]];
+  sysEl.querySelectorAll('.ring').forEach((r, i) => { const [a, b] = sysEl.__rings[i]; r.style.width = a * 2 + 'px'; r.style.height = b * 2 + 'px'; });
+  place();
+}
+function place(){
+  const cx = innerWidth / 2, cy = innerHeight * (innerWidth <= 640 ? .4 : .46);
+  (sysEl.__sats || []).forEach(o => {
+    const [rx, ry] = sysEl.__rings[o.ring], a = o.off + ang * (o.ring ? .7 : 1), x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+    const back = Math.sin(a) < -.25;
+    const rt = x > cx; if (o.el.classList.contains('rt') !== rt) o.el.classList.toggle('rt', rt);
+    o.el.style.transform = `translate(${Math.round(rt ? x + 7 - o.el.offsetWidth : x - 7)}px, ${Math.round(y - 8)}px)`;
+    o.el.style.zIndex = back ? 1 : 3; o.el.classList.toggle('back', back);
+  });
+}
+function spin(){
+  if (!sysEl) return;
+  if (!paused && !still) ang += .0035;
+  place(); raf = requestAnimationFrame(spin);
+}
+function closeSys(){
+  if (!sysEl) return; cancelAnimationFrame(raf);
+  const el = sysEl; sysEl = null; sysGoal = null; document.body.style.overflow = '';
+  const back = $(`.goal[data-id="${el.querySelector('.core') ? (goals.find(g => g.title === el.getAttribute('aria-label')) || {}).id : ''}"]`);
+  if (still){ el.remove(); } else el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => el.remove();
+  if (back) back.focus({ preventScroll: true });
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && sysEl && $('#sheet').hidden) closeSys(); });
+addEventListener('resize', () => sysEl && layout());
+
+U.onMe(() => { render(); drawMap(); if (sysEl) drawSys(); });
+load(); loadGoals();
 })();
 </script>
 </body>
