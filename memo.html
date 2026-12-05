@@ -448,8 +448,8 @@ let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(
 
 /* ---------- a memo unfolds out of the thing you clicked and stays pinned on the background ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const POS_K = 'memo:pos';
-let POS = {}; try { POS = JSON.parse(localStorage.getItem(POS_K) || '{}') || {}; } catch (e) {}
+const POS = {};
+try { localStorage.removeItem('memo:pos'); } catch (e) {}
 function place(el){
   const saved = POS[el.dataset.id], field = $('#field');
   if (saved){ const W = field.clientWidth, w = el.offsetWidth;
@@ -531,7 +531,7 @@ $('#cards').addEventListener('pointerdown', e => {
     el.style.left = Math.max(-el.offsetWidth * .6, Math.min(field.clientWidth - el.offsetWidth * .4, x0 + dx)) + 'px';
     el.style.top = Math.max(0, Math.min(field.clientHeight - 40, y0 + dy)) + 'px'; };
   const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('held');
-    if (!moved) return; POS[el.dataset.id] = [el.offsetLeft / field.clientWidth, el.offsetTop]; try { localStorage.setItem(POS_K, JSON.stringify(POS)); } catch (e) {} };
+    if (!moved) return; POS[el.dataset.id] = [el.offsetLeft / field.clientWidth, el.offsetTop]; };
   el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && opened.size && $('#needLogin').hidden){ const last = [...$('#cards').children].pop(); if (last) closeMemo(+last.dataset.id); } });
