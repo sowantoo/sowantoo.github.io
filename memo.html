@@ -31,6 +31,10 @@ body{padding:0}
 
 .bar{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:14px;margin:0;gap:18px;font-size:22px}
 .bar button{color:#6a7cd0}.bar button[aria-pressed="true"]{color:var(--paper);text-decoration:none}
+.bar #q{width:5.2em;height:1.15em;padding:0 2px;font:inherit;font-family:var(--font-text);font-size:15px;letter-spacing:0;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #6a7cd0;border-radius:0;outline:0;-webkit-appearance:none;appearance:none}
+.bar #q:focus{border-bottom-color:var(--paper)}
+.bar #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.field.only-found .obj:not(.found){opacity:.12;pointer-events:none;filter:grayscale(1)}
 .tagrow{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right,0px));top:44px;max-width:60vw;justify-content:flex-end;margin:0}
 .add{position:relative;z-index:4;margin:0;padding:54px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
 #state{position:fixed;z-index:4;left:50%;top:45%;transform:translateX(-50%);margin:0;color:#8c9be0}
@@ -152,6 +156,7 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
   <div class="bar" id="bar">
     <button id="showAll" aria-pressed="true" aria-label="전부">✦<span id="allCount" hidden>0</span></button>
     <button id="showMarked" aria-pressed="false" aria-label="북마크">★<span id="markCount" hidden>0</span></button>
+    <input id="q" type="search" aria-label="메모 검색" autocomplete="off" spellcheck="false">
     <button id="showTags" aria-pressed="false" aria-label="태그">#<span id="tagCount" hidden>0</span></button>
   </div>
   <div class="tagrow" id="tagrow" hidden></div>
@@ -386,6 +391,11 @@ function sky(){
   gc.save(); gc.translate(ex + w * .135, ey + h * 1.15); TEAR(gc, es * .3); gc.restore();
   const gv = $('#ghost'); gv.width = W; gv.height = H; const vc = gv.getContext('2d'); vc.filter = 'blur(7px) saturate(.6)'; vc.drawImage(gh, 0, 0);
 }
+let q = '';
+const found = m => !q || [m.body, ...(m.tags || []), code(m)].some(x => String(x || '').toLowerCase().includes(q));
+function applySearch(){ $('#field').classList.toggle('only-found', !!q); $$('.obj').forEach(o => { const m = memos.find(x => x.id === +o.dataset.id); o.classList.toggle('found', !!m && found(m)); }); }
+$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); applySearch(); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.target.value = ''; q = ''; applySearch(); e.target.blur(); } });
 function render(){
   const admin = U.me && U.me.is_admin, field = $('#field');
   if (!U.me && view === 'marked') view = 'all';
@@ -443,7 +453,7 @@ function pile(){
       c.drawImage(pc, Math.round(x - bw / 2), Math.round(y - bw / 2), bw, bw); c.restore();
     } else {
       const m = t.memo, box = Math.ceil(s * 1.5), b2 = document.createElement('button');
-      b2.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
+      b2.className = 'obj' + (q && found(m) ? ' found' : '') + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
       b2.style.setProperty('--x', x + 'px'); b2.style.setProperty('--y', y + 'px'); b2.style.setProperty('--s', box + 'px');
       b2.dataset.id = m.id; b2.setAttribute('aria-label', '메모 ' + code(m));
       const oc = pix(t.kind, s, rot, t.seed); b2.style.setProperty('--s', oc.width * PX + 'px');
