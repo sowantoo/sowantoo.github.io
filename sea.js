@@ -109,7 +109,7 @@
     sparks = Array.from({ length: Math.max(12, Math.round(W / 70)) }, () => ({ x: R(0, W), y: Y(R(.15, .95)), r: R(4, 9), c: rnd() < .25 ? GOLD : (rnd() < .5 ? CY2 : '#ffffff'), t: R(0, 6) }));
     bubbles = Array.from({ length: 10 }, () => ({ ...oneBubble(), age: 99 }));
     fish = makeFish();
-    jellies = Array.from({ length: 10 }, (_, i) => ({ x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
+    jellies = Array.from({ length: 10 }, (_, i) => ({ i, said: 0, x: R(.08, .92) * W, y: Y(R(.25, .95)), r: [46, 30, 22, 36, 18, 40, 26, 20, 32, 16][i] * (W < 600 ? .7 : 1), ph: R(0, 6), v: R(.05, .14) }));
     sharks = Array.from({ length: 16 }, () => ({ x: R(.08, .92) * W, y: Y(R(.7, .97)), h: R(0, Math.PI * 2), sp: R(.35, .75), sz: R(.45, 1), ph: R(0, 6),
       ox: R(-1, 1), oy: R(-1, 1), out: false }))
       .sort((a, b) => a.sz - b.sz);
@@ -193,6 +193,20 @@
     g.restore();
   }
   // x-ray jellyfish: glowing rim, see-through body, four loops inside, trailing threads
+  const JELLY_SAYS = [
+    '방명록으로 우주를 꾸밀 수 있어', '너만의 메모를 찾아봐', '일기는 비밀 일기로도 쓸 수 있어', null,
+    '경고 표지판은 두 번 눌러 봐', null, '버킷리스트 하늘에 별을 남겨 줘', '상어는 건드리지 않는 게 좋아', null, '나는 그냥 떠다니는 중이야'];
+  const jellyX = (j, t) => j.x + Math.sin(t / 4000 + j.ph) * 14;
+  // a pressed jellyfish's words surface above it and follow it up, then fade
+  function jellyTalk(j, t){
+    if (!j.said) return;
+    const k = (t - j.said) / 1000; if (k > 3.6){ j.said = 0; return; }
+    const a = k < .4 ? k / .4 : k < 2.5 ? 1 : Math.max(0, 1 - (k - 2.5) / 1.1);
+    g.save(); g.globalAlpha = a * .92; g.fillStyle = '#dbeef2'; g.font = `${W < 600 ? 14 : 16}px "Gowun Batang", serif`; g.textAlign = 'center';
+    g.shadowColor = 'rgba(79,216,255,.55)'; g.shadowBlur = 10;
+    const x = Math.max(90, Math.min(W - 90, jellyX(j, t)));
+    g.fillText(JELLY_SAYS[j.i], x, j.y - j.r * .9 - 16 - k * 5); g.restore();
+  }
   function jelly(j, t){
     const p = Math.sin(t / 900 + j.ph), rx = j.r * (1 + p * .06), ry = j.r * .78 * (1 - p * .06);
     const x = j.x + Math.sin(t / 4000 + j.ph) * 14, y = j.y;
@@ -290,7 +304,7 @@
       const a = Math.min(1, (b.y - b.top) / 70, b.age / 40);
       bubble(b, a * .8);
     }
-    jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.18)) j.y = Y(.98); } if (vis(j.y, j.r * 3.5)) jelly(j, t); });
+    jellies.forEach(j => { if (!still){ j.y -= j.v; if (j.y < Y(.18)){ j.y = Y(.98); j.said = 0; } } if (vis(j.y, j.r * 3.5)){ jelly(j, t); jellyTalk(j, t); } });
     for (let i = fish.length - 1; i >= 0; i--){
       const f = fish[i];
       if (f.pop != null){ f.fade = 1 - (t - f.pop) / 450; if (f.fade <= 0){ fish.splice(i, 1); if (!fish.length) allPopped(); continue; } }
@@ -309,6 +323,10 @@
       const dx = Math.abs(p.x - f.x), dy = Math.abs(p.y - fishY(f, t));
       if (dx < f.len * .5 + 10 && dy < Math.max(14, fishHalf(f) + 10)){ const d = dx + dy; if (d < bd){ bd = d; best = f; } } }
     return best;
+  }
+  // only the jellyfish that have something to say answer a press
+  function hitJelly(p, t){
+    return jellies.find(j => JELLY_SAYS[j.i] && Math.abs(p.x - jellyX(j, t)) < j.r + 8 && p.y > j.y - j.r * .8 - 8 && p.y < j.y + j.r * 1.2) || null;
   }
   function hitShark(p){
     if (mode !== 'roam') return null;
@@ -387,6 +405,8 @@
     const p = seaPt(e.clientX, e.clientY), t = performance.now();
     const f = hitFish(p, t);
     if (f){ e.stopPropagation(); e.preventDefault(); popFish(f, t); return; }
+    const j = hitJelly(p, t);
+    if (j){ e.stopPropagation(); e.preventDefault(); j.said = t; kick(); return; }
     const s = hitShark(p);
     if (s){ e.stopPropagation(); e.preventDefault(); mode = 'follow'; followSince = t; travel = []; ptr = { x: e.clientX, y: e.clientY }; kick(); }
   }, true);
@@ -402,7 +422,7 @@
     }
     if (e.pointerType !== 'mouse' || busy()) return;
     const r = abyss.getBoundingClientRect(), inSea = e.clientY > r.top - TOP && e.clientY < r.bottom;
-    const p = seaPt(e.clientX, e.clientY), over = inSea && !!(hitFish(p, t) || hitShark(p));
+    const p = seaPt(e.clientX, e.clientY), over = inSea && !!(hitFish(p, t) || hitJelly(p, t) || hitShark(p));
     if (over !== hov){ hov = over; document.documentElement.classList.toggle('sea-hover', over); }
   }, { passive: true });
   // scrolling the page moves the pointer over the sea too
