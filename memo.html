@@ -64,6 +64,31 @@
 .saved li{border-top:1px solid #1c2050;padding:12px 0}
 .saved li button{text-align:left;font-family:var(--font-text);font-size:15px;line-height:1.7;display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 .saved li small{font-family:var(--font-mono);font-size:10px;color:var(--ink-soft)}
+/* the little red pixel button beside the title: press it and something opens (a video, a page or a picture the admin chose) */
+.mhead{justify-content:flex-start;align-items:center;gap:18px}
+.peekbtn{position:relative;width:30px;height:24px;padding:0;flex:none;transform:scale(1.5);transform-origin:0 60%;background:none;border:0;cursor:pointer}
+.peekbtn i{position:absolute;display:block}
+.peekbtn .base{left:2px;right:2px;bottom:4px;height:6px;background:var(--ink);box-shadow:0 2px 0 var(--ink-deep),0 4px 0 #0a0e4a;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%)}
+.peekbtn .cap{left:8px;right:8px;bottom:9px;height:9px;background:#ff5f73;box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -3px 0 #c43a50;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%);transition:transform .07s steps(2),box-shadow .07s steps(2)}
+.peekbtn:hover .cap,.peekbtn:focus-visible .cap{transform:translateY(-1px)}
+.peekbtn:active .cap,.peekbtn.down .cap{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -1px 0 #c43a50}
+.peek{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.peek-card{background:#000;border:1px solid #2a2f66;width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column;min-width:0}
+.peek-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0 22px}
+.peek-bar h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:.12em;color:var(--ink-soft)}
+.peek-bar button{width:28px;height:28px;color:var(--ink-soft);font-size:18px;background:none;border:0;cursor:pointer}
+.peek-body{padding:16px 22px 0;min-height:0;overflow:auto;display:grid;place-items:center}
+.peek-body .yt{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.peek-body .page{width:100%;height:min(72vh,760px);border:0;display:block;background:#fff}
+.peek-body img{max-width:100%;max-height:74vh;display:block}
+.peek-body .empty{font-family:var(--font-text);font-size:15px;color:var(--ink-soft);padding:40px 0}
+.peek-foot{padding:12px 22px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.peek-foot a{color:var(--ink-soft)}.peek-foot a:hover{color:var(--paper)}
+.peek-foot form{display:flex;gap:10px;align-items:center;flex:1 1 320px}
+.peek-foot input{flex:1;min-width:0;font-size:12px}
+.peek-foot button{color:var(--ink-soft);font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;background:none;border:0;cursor:pointer}.peek-foot button:hover{color:var(--paper)}
 </style>
 </head>
 <body>
@@ -72,7 +97,7 @@
     <a class="home" href="./">← UNIVERSE</a>
     <span id="acct"></span>
   </header>
-  <header class="top"><h1>MEMO</h1></header>
+  <header class="top mhead"><h1>MEMO</h1><button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기" title="눌러 보기"><i class="base"></i><i class="cap"></i></button></header>
 
   <form class="add" id="add" hidden>
     <textarea id="mBody" maxlength="500" placeholder="떠오른 조각" aria-label="새 메모" required></textarea>
@@ -308,6 +333,57 @@ $('#add').onsubmit = async e => { e.preventDefault(); const v = $('#mBody').valu
 
 U.onMe(async () => { await loadMarks(); render(); });
 load();
+})();
+</script>
+<div class="peek" id="peek" hidden>
+  <section class="peek-card" role="dialog" aria-modal="true" aria-label="열어 본 것">
+    <div class="peek-bar"><h2>✦ PEEK</h2><button id="peekX" aria-label="닫기">X</button></div>
+    <div class="peek-body" id="peekBody"></div>
+    <div class="peek-foot" id="peekFoot"></div>
+  </section>
+</div>
+<script>
+/* PEEK: the red pixel button beside MEMO opens what the admin put there */
+(() => {
+  const { sb, $, esc, toast } = U;
+  const box = $('#peek'), body = $('#peekBody'), foot = $('#peekFoot'), btn = $('#peekBtn');
+  let url = '', paused = false;
+  if (sb) sb.from('site_config').select('value').eq('key', 'peek').maybeSingle().then(({ data }) => { if (data && data.value && data.value.url) url = data.value.url; });
+  const ytOf = v => { const m = (v || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; };
+  const isImg = v => /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(v || '');
+  const okUrl = v => /^https?:\/\//i.test(v || '');
+  // the main page's music keeps playing behind this page; a video here lets it rest
+  const music = () => { try { return window.parent !== window && window.parent.__music; } catch (e) { return null; } };
+  function show(){
+    const id = ytOf(url);
+    if (!url) body.innerHTML = '<p class="empty">아직 아무것도 없어요.</p>';
+    else if (id) body.innerHTML = `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    else if (isImg(url)) body.innerHTML = `<img src="${esc(url)}" alt="">`;
+    else body.innerHTML = `<iframe class="page" src="${esc(url)}" title="웹 화면" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>`;
+    const admin = !!(U.me && U.me.is_admin);
+    foot.innerHTML = `${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>` : '<span></span>'}
+      ${admin ? `<form id="peekForm"><input id="peekUrl" type="url" value="${esc(url)}" placeholder="유튜브 · 웹 주소 · 이미지 주소" aria-label="링크"><button>SAVE</button></form>` : ''}`;
+    const f = $('#peekForm');
+    if (f) f.onsubmit = async e => { e.preventDefault();
+      const v = $('#peekUrl').value.trim();
+      if (v && !okUrl(v)){ toast('http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.'); return; }
+      const { error } = sb ? await sb.from('site_config').upsert({ key: 'peek', value: { url: v }, updated_at: new Date().toISOString() }) : { error: 1 };
+      if (error){ toast('저장하지 못했어요.'); return; }
+      url = v; toast('바꿨어요.'); show(); };
+  }
+  function openPeek(){
+    const m = music(); if (ytOf(url) && m) paused = m.pause();
+    show(); box.hidden = false; $('#peekX').focus();
+  }
+  function closePeek(){
+    box.hidden = true; body.innerHTML = ''; foot.innerHTML = '';
+    const m = music(); if (paused && m) m.resume(); paused = false;
+    btn.focus({ preventScroll: true });
+  }
+  btn.addEventListener('click', () => { btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 140); setTimeout(openPeek, 120); });
+  $('#peekX').onclick = closePeek;
+  box.addEventListener('click', e => { if (e.target === box) closePeek(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden){ e.stopPropagation(); closePeek(); } }, true);
 })();
 </script>
 </body>

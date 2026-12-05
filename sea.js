@@ -318,7 +318,7 @@
   // clicks on a fish or a shark belong to the sea (they don't start the ink on the background)
   document.addEventListener('pointerdown', e => {
     if (busy() || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,.peek,nav,#seaCoord')) return;
+    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,.ads,nav,#seaCoord')) return;
     const r = abyss.getBoundingClientRect(); if (e.clientY < r.top - TOP || e.clientY > r.bottom) return;
     const p = seaPt(e.clientX, e.clientY), t = performance.now();
     const f = hitFish(p, t);

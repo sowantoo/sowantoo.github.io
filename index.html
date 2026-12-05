@@ -59,6 +59,19 @@ body.editing .frag.poem{opacity:.9;visibility:visible;transition:none}
 .tile{position:absolute;z-index:3;width:clamp(76px,10vw,128px);aspect-ratio:1}
 .tile canvas{width:100%;height:100%}
 #scanGb{z-index:6;cursor:pointer}
+#dustTile{z-index:6;cursor:pointer;pointer-events:auto;padding:0}
+/* DUST: a flood of old-internet pop-up ads */
+.ads{position:fixed;inset:0;z-index:88;pointer-events:none}
+.ad{position:absolute;pointer-events:auto;background:#000;border:2px solid var(--c);box-shadow:4px 4px 0 var(--c2);min-width:150px;max-width:min(260px,70vw);font-family:var(--font-pixel);color:var(--paper);user-select:none}
+.ad .ab{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c);color:#000;font-size:10px;letter-spacing:.06em;padding:3px 4px 3px 7px;white-space:nowrap;overflow:hidden}
+.ad .ab button{width:16px;height:16px;line-height:14px;border:2px solid #000;background:var(--paper);color:#000;font-family:var(--font-pixel);font-size:10px;padding:0;flex:none}
+.ad .ac{display:grid;justify-items:center;gap:8px;padding:10px 12px 12px;cursor:pointer}
+.ad canvas{image-rendering:pixelated;display:block}
+.ad b{font-weight:400;font-size:15px;letter-spacing:.06em;text-align:center;animation:adblink .5s steps(2) infinite}
+.ad small{font-family:var(--font-mono);font-size:9px;color:var(--ink-soft);text-decoration:underline;text-align:center}
+@keyframes adblink{50%{color:var(--c)}}
+.adsclose{position:fixed;z-index:89;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--paper);color:#000;font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;padding:8px 14px;border:2px solid #000;box-shadow:3px 3px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){.ad b{animation:none}}
 #scanGb:hover canvas,#scanGb:focus-visible canvas{animation:jig .4s steps(2) infinite}
 #scanGb span{color:var(--paper)}
 .tile span{position:absolute;left:0;top:100%;margin-top:3px;font-family:var(--font-mono);font-size:9px;white-space:nowrap}
@@ -234,29 +247,6 @@ html.paged .music{z-index:120}
 .toast{position:fixed;z-index:96;left:50%;top:max(60px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:4px 4px 0 var(--ink-soft)}
 
 /* ---------- PANELS: black, thin lines, one typeface per role ---------- */
-/* the little red pixel button beside MEMO: press it and something opens (a video, a page or a picture the admin chose) */
-.cats .peekbtn{position:relative;width:30px;height:24px;padding:0;align-self:center;flex:none}
-.peekbtn i{position:absolute;display:block}
-.peekbtn .base{left:2px;right:2px;bottom:4px;height:6px;background:var(--ink);box-shadow:0 2px 0 var(--ink-deep),0 4px 0 #0a0e4a;
-  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%)}
-.peekbtn .cap{left:8px;right:8px;bottom:9px;height:9px;background:#ff5f73;box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -3px 0 #c43a50;
-  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%);transition:transform .07s steps(2),box-shadow .07s steps(2)}
-.peekbtn:hover .cap,.peekbtn:focus-visible .cap{transform:translateY(-1px)}
-.peekbtn:active .cap,.peekbtn.down .cap{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -1px 0 #c43a50}
-.peek{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
-.peek-card{background:#000;border:1px solid #2a2f66;width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column;min-width:0}
-.peek-card h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:.12em;color:var(--ink-soft)}
-.peek-body{padding:16px 22px 0;min-height:0;overflow:auto;display:grid;place-items:center}
-.peek-body .yt{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
-.peek-body .page{width:100%;height:min(72vh,760px);border:0;display:block;background:#fff}
-.peek-body img{max-width:100%;max-height:74vh;display:block;image-rendering:auto}
-.peek-body .empty{font-family:var(--font-text);font-size:15px;color:var(--ink-soft);padding:40px 0}
-.peek-foot{padding:12px 22px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
-.peek-foot a{color:var(--ink-soft)}.peek-foot a:hover{color:var(--paper)}
-.peek-foot form{display:flex;gap:10px;align-items:center;flex:1 1 320px}
-.peek-foot input{flex:1;min-width:0;font:inherit;font-size:12px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:6px 2px}
-.peek-foot input:focus{outline:none;border-bottom-color:var(--ink-soft)}
-.peek-foot button{color:var(--ink-soft);font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em}.peek-foot button:hover{color:var(--paper)}
 .veil{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .win{background:#000;border:1px solid #2a2f66;width:min(560px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;min-width:0;color:var(--paper)}
 .win-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 0 22px}
@@ -389,7 +379,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <canvas class="stars" data-tone="dark" data-seed="17"></canvas>
 
   <div class="tile" style="right:8%;top:9%"><canvas class="px scan" data-seed="11"></canvas><span data-t="SECTOR 7G" aria-hidden="true"></span></div>
-  <div class="tile wide" style="left:46%;top:62%"><canvas class="px scan" data-seed="41"></canvas><span data-t="DUST / 0.003LY" aria-hidden="true"></span></div>
+  <button class="tile wide" id="dustTile" style="left:46%;top:62%" aria-label="먼지 털기"><canvas class="px scan" data-seed="41"></canvas><span data-t="DUST / 0.003LY" aria-hidden="true"></span></button>
   <div class="frag pix" style="left:54%;top:20%" data-t="PLEASE DON'T FEED THE SATELLITES" aria-hidden="true"></div>
   <div class="frag mono wide" style="left:10%;top:90%" data-t="59.988682084286, 6.2643302117123" aria-hidden="true"></div>
   <div class="frag mono v wide" style="right:4%;top:56%" data-t="78.651841147693, 16.401710223154" aria-hidden="true"></div>
@@ -464,7 +454,6 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <nav class="cats" id="cats" aria-label="카테고리" aria-hidden="true">
   <button data-cat="guestbook">GUESTBOOK</button>
   <a href="memo.html">MEMO</a>
-  <button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기" title="눌러 보기"><i class="base"></i><i class="cap"></i></button>
   <a href="diary.html">DIARY</a>
   <a href="bucket.html">BUCKET LIST</a>
   <a href="writing.html">WRITING</a>
@@ -477,13 +466,6 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <section class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="win-bar"><h2 id="winTitle"></h2><button class="win-x" id="winX" aria-label="닫기">X</button></div>
     <div class="win-body" id="winBody"></div>
-  </section>
-</div>
-<div class="peek" id="peek" hidden>
-  <section class="peek-card" role="dialog" aria-modal="true" aria-label="열어 본 것">
-    <div class="win-bar"><h2>✦ PEEK</h2><button class="win-x" id="peekX" aria-label="닫기">X</button></div>
-    <div class="peek-body" id="peekBody"></div>
-    <div class="peek-foot" id="peekFoot"></div>
   </section>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -987,6 +969,7 @@ function useSongs(list){
 }
 if (sb) sb.from('site_config').select('value').eq('key', 'songs').maybeSingle().then(({ data }) => data && useSongs(data.value));
 let yt = null, ytReady = false, wantPlay = false, playing = false, loginBack = null;
+window.__music = { pause(){ if (playing && yt && yt.pauseVideo){ yt.pauseVideo(); return true; } return false; }, resume(){ if (yt && yt.playVideo) yt.playVideo(); } };
 function setMusicUI(on){ playing = on; mBtn.setAttribute('aria-pressed', on); mBtn.textContent = on ? '♪ STOP' : '♪ PLAY'; }
 function loadYT(){
   if (window.YT || loadYT.done) return; loadYT.done = true;
@@ -1013,7 +996,7 @@ function stopMusic(){ wantPlay = false; setMusicUI(false); if (ytReady) yt.pause
 mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
 /* 처음 아무 곳이나 누르면 음악 시작 (한 번만, 음악 버튼 자체는 제외) */
 function firstTouch(e){
-  if (e.target.closest && e.target.closest('#music,#peekBtn,#peek')) return;
+  if (e.target.closest && e.target.closest('#music')) return;
   removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
   if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); }
 }
@@ -1021,45 +1004,46 @@ addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', f
 mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); });
 
 
-/* ---------- PEEK: the red pixel button beside MEMO opens what the admin put there ---------- */
+/* ---------- DUST: press it and old-internet pop-up ads come pouring out ---------- */
 (function(){
-  const box = $('#peek'), body = $('#peekBody'), foot = $('#peekFoot'), btn = $('#peekBtn');
-  let url = '', paused = false;
-  if (sb) sb.from('site_config').select('value').eq('key', 'peek').maybeSingle().then(({ data }) => { if (data && data.value && data.value.url) url = data.value.url; });
-  const ytOf = v => { const m = (v || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; };
-  const isImg = v => /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(v || '') || /^data:image\//.test(v || '');
-  const okUrl = v => /^https?:\/\//i.test(v || '');
-  function show(){
-    const id = ytOf(url);
-    if (!url) body.innerHTML = '<p class="empty">아직 아무것도 없어요.</p>';
-    else if (id) body.innerHTML = `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    else if (isImg(url)) body.innerHTML = `<img src="${esc(url)}" alt="">`;
-    else body.innerHTML = `<iframe class="page" src="${esc(url)}" title="웹 화면" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>`;
-    const admin = !!(me && me.is_admin);
-    foot.innerHTML = `${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>` : '<span></span>'}
-      ${admin ? `<form id="peekForm"><input id="peekUrl" type="url" value="${esc(url)}" placeholder="유튜브 · 웹 주소 · 이미지 주소" aria-label="링크"><button>SAVE</button></form>` : ''}`;
-    const f = $('#peekForm');
-    if (f) f.onsubmit = async e => { e.preventDefault();
-      const v = $('#peekUrl').value.trim();
-      if (v && !okUrl(v)){ toast('http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.'); return; }
-      const { error } = sb ? await sb.from('site_config').upsert({ key: 'peek', value: { url: v }, updated_at: new Date().toISOString() }) : { error: 1 };
-      if (error){ toast('저장하지 못했어요.'); return; }
-      url = v; toast('바꿨어요.'); show(); };
+  const tile = $('#dustTile'); if (!tile) return;
+  const TITLES = ['!!! CONGRATULATIONS !!!', 'FREE STARS ✦', 'YOU WON A UFO', 'HOT PLANETS NEAR YOU', 'DOWNLOAD MORE RAM', 'CLICK HERE ▶▶', '1,000,000th VISITOR', 'LIMITED OFFER', '★ NEW ★ NEW ★', 'SINGLE ASTEROIDS', 'YOUR PC HAS 9 STARS', 'WARNING.EXE'];
+  const SHOUT = ['CLICK!!', 'WOW', 'OMG', 'FREE', '50% OFF THE MOON', 'WINNER!', 'DON\'T CLOSE', 'YES!!', '+999 ♥', 'ACT NOW'];
+  const SMALL = ['지금 바로 클릭하세요', '우주 먼지 무료 증정', '당첨되셨습니다', '오늘만 이 가격', '별 하나 더 받기', '광고 아님 (광고임)'];
+  const COL = [['#ff5f73', '#2130E6'], ['#ffd36b', '#ff5f73'], ['#7ee0b5', '#2130E6'], ['#8E97F2', '#ffd36b'], ['#F2EBD3', '#ff5f73'], ['#2130E6', '#7ee0b5']];
+  const KEYS = Object.keys(SPR).filter(k => k !== 'drop');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let layer = null, closer = null, timers = [], blinkers = [];
+  function ensure(){
+    if (layer) return;
+    layer = document.createElement('div'); layer.className = 'ads'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
+    closer = document.createElement('button'); closer.className = 'adsclose'; closer.textContent = 'CLOSE ALL ✕'; closer.onclick = clearAll; document.body.appendChild(closer);
   }
-  function openPeek(){
-    // a video in the window: let the background song rest meanwhile
-    if (ytOf(url) && playing && yt && yt.pauseVideo){ yt.pauseVideo(); paused = true; }
-    show(); box.hidden = false; $('#peekX').focus();
+  function clearAll(){
+    timers.forEach(clearTimeout); timers = []; blinkers.forEach(clearInterval); blinkers = [];
+    if (layer){ layer.remove(); layer = null; } if (closer){ closer.remove(); closer = null; }
   }
-  function closePeek(){
-    box.hidden = true; body.innerHTML = ''; foot.innerHTML = '';
-    if (paused && yt && yt.playVideo){ yt.playVideo(); } paused = false;
-    btn.focus({ preventScroll: true });
+  function one(){
+    ensure();
+    const [c, c2] = pick(COL), ad = document.createElement('div'); ad.className = 'ad';
+    ad.style.setProperty('--c', c); ad.style.setProperty('--c2', c2);
+    const cv = document.createElement('canvas'), k = pick(KEYS), sc = 4 + Math.floor(Math.random() * 4);
+    const w = paint(cv, SPR[k], true); cv.style.width = w * sc + 'px';
+    ad.innerHTML = `<div class="ab"><span>${esc(pick(TITLES))}</span><button type="button" aria-label="닫기">x</button></div><div class="ac"></div>`;
+    const ac = ad.querySelector('.ac'); ac.appendChild(cv);
+    ac.insertAdjacentHTML('beforeend', `<b>${esc(pick(SHOUT))}</b><small>${esc(pick(SMALL))}</small>`);
+    // flicker like a cheap gif
+    if (!reduce){ let on = false; blinkers.push(setInterval(() => { on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260)); }
+    ad.querySelector('.ab button').onclick = e => { e.stopPropagation(); ad.remove(); if (layer && !layer.children.length) clearAll(); };
+    ac.onclick = () => burst(3);                                   // clicking an ad only brings more ads
+    layer.appendChild(ad);
+    const r = ad.getBoundingClientRect();
+    ad.style.left = Math.round(Math.random() * Math.max(0, innerWidth - r.width - 8) + 4) + 'px';
+    ad.style.top = Math.round(Math.random() * Math.max(0, innerHeight - r.height - 60) + 8) + 'px';
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 140); setTimeout(openPeek, 120); });
-  $('#peekX').onclick = closePeek;
-  box.addEventListener('click', e => { if (e.target === box) closePeek(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden){ e.stopPropagation(); closePeek(); } }, true);
+  function burst(n){ for (let i = 0; i < n; i++) timers.push(setTimeout(one, i * (reduce ? 0 : 70))); }
+  tile.addEventListener('click', e => { e.stopPropagation(); burst(narrow ? 12 : 22); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && layer) clearAll(); });
 })();
 
 /* ---------- guestbook: write from NEBULA SCAN 01 ---------- */
@@ -1088,7 +1072,7 @@ function stamp(x, y, ang){
   ink.appendChild(sp);
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,.veil,.peek,.waterbar,nav,.toast,[contenteditable="true"]');
+const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,.ads,nav,.toast,[contenteditable="true"]');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
@@ -1567,5 +1551,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=11"></script>
+<script src="sea.js?v=12"></script>
 </body></html>
