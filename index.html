@@ -326,7 +326,18 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .win.nbwin .win-bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .win.nbwin .win-x{color:#2b2420;font-family:"Nanum Pen Script",cursive;font-size:30px}
 .win.nbwin .win-body{padding:0;overflow:auto;scrollbar-width:none}
-.nb{position:relative;padding:40px 38px 70px;min-height:min(640px,86vh)}
+.nb{position:relative;padding:40px 38px 70px;min-height:min(640px,86vh);perspective:2400px}
+.nb.opening{animation:nbpop 1.6s var(--nbd,0ms) both}
+.nb.opening > .nb-art,.nb.opening > .nb-pages,.nb.opening > .nb-nav{animation:nbclip 1.6s var(--nbd,0ms) both}
+.nb:not(.wide).opening > .nb-art,.nb:not(.wide).opening > .nb-pages,.nb:not(.wide).opening > .nb-nav{animation:none}
+.nb-cover{position:absolute;z-index:5;pointer-events:none;transform-origin:0 50%;transform-style:preserve-3d;animation:nbflip 1.6s var(--nbd,0ms) both}
+.nb:not(.wide) .nb-cover{animation-name:nbflip1}
+.nb-cover svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
+.nb-cover svg.back{transform:rotateY(180deg)}
+@keyframes nbpop{0%{opacity:0;transform:scale(.94) translateY(10px)}18%,100%{opacity:1;transform:none}}
+@keyframes nbclip{0%,83.9%{clip-path:inset(-60px -60px -60px 50%)}84%,100%{clip-path:inset(-60px)}}
+@keyframes nbflip{0%,22%{transform:rotateY(0)}84%{transform:rotateY(-180deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
+@keyframes nbflip1{0%,22%{transform:rotateY(0);opacity:1}62%{opacity:1}84%,100%{transform:rotateY(-150deg);opacity:0}}
 .nb-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .nb-pages{position:relative;display:grid;grid-template-columns:1fr;gap:0}
 .nb.wide .nb-pages{grid-template-columns:1fr 1fr;gap:56px}
@@ -334,13 +345,13 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .nb-page .pno{position:absolute;bottom:0;font-family:"Nanum Pen Script",cursive;font-size:20px;color:#6b625a}
 .nb-page .pno{left:50%;transform:translateX(-50%)}
 .nb .cell{position:relative;display:grid;align-content:end;gap:2px;padding:8px 4px 7px;text-align:left;min-width:0;color:#2b2420;font:inherit;background:none;border:0}
-.nb .cell .rule{position:absolute;left:0;right:0;bottom:0;width:100%;height:4px;overflow:visible}
-.nb .cell .rule path{fill:none;stroke:#8a8076;stroke-width:1}
+.nb .cell .rule{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:6px;overflow:visible}
+.nb .cell .rule path{fill:none;stroke:#5e554d;stroke-width:1;stroke-linecap:round}
 .nb .cell.empty{cursor:text}
 .nb .cell.empty:hover{background:linear-gradient(transparent 60%,rgba(43,36,32,.05))}
 .nb .cell.empty:hover::after{content:"✎";position:absolute;left:6px;bottom:8px;font-size:15px;color:#8a8076}
-.nb .msg{margin:0;font-family:"Nanum Pen Script",cursive;font-size:25px;line-height:1.1;overflow-wrap:anywhere;color:#231d1a}
-.nb .rep{margin:0 0 0 14px;font-family:"Nanum Pen Script",cursive;font-size:20px;line-height:1.1;color:#5a514a;overflow-wrap:anywhere}
+.nb .msg{margin:0;font-family:"Nanum Pen Script",cursive;font-size:25px;line-height:1.12;overflow-wrap:anywhere;color:#231d1a;transform-origin:0 80%;justify-self:start}
+.nb .rep{transform-origin:0 50%;justify-self:start;margin:0 0 0 14px;font-family:"Nanum Pen Script",cursive;font-size:20px;line-height:1.1;color:#5a514a;overflow-wrap:anywhere}
 .nb .cens{background:#231d1a;color:transparent;border-radius:2px}
 .nb .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-family:var(--font-text);font-size:11px;color:#6b625a}
 .nb .meta .who{font-family:"Nanum Pen Script",cursive;font-size:18px;color:#3d3530}
@@ -824,7 +835,18 @@ const SB_URL = 'https://pauevgilcdmjiksygqlp.supabase.co';
 const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 let GB = [], DIARY_ROWS = [], me = null, current = null, gbReplying = null, gbPage = null, gbWriting = null;
-const NB = 8; let nbRO = null;   // cells on one page of the guestbook
+const NB = 8; let nbRO = null, nbOpenAt = 0;   // cells on one page of the guestbook
+// five handwritings, fetched only when the guestbook is first opened
+let handsOn = false;
+function loadHands(){ if (handsOn || !window.FontFace) return; handsOn = true;
+  for (let i = 1; i <= 5; i++) new FontFace('hand' + i, `url(fonts/hand${i}.woff2) format("woff2")`).load().then(f => document.fonts.add(f)).catch(() => {}); }
+// how one cell was scribbled: which hand, how tilted, how far in, how big, which pen
+function hand(n){ let x = (n * 7919 + 1013) % 233280; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280; r();
+  const f = 'hand' + (1 + Math.floor(r() * 5)), rot = (r() - .5) * 7, dx = r() * 38, dy = (r() - .5) * 6, size = 24 + r() * 9;
+  const col = ['#231d1a', '#1d2a52', '#2b2420', '#3b1d1a', '#231d1a'][Math.floor(r() * 5)], rot2 = (r() - .5) * 6, dx2 = 20 + r() * 60;
+  const ff = `${f},"Nanum Pen Script",cursive`;
+  return { ff, col, msg: `font-family:${ff};font-size:${size.toFixed(1)}px;color:${col};transform:translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg);max-width:calc(100% - ${dx.toFixed(0)}px)`,
+    who: `font-family:${ff};color:${col};display:inline-block;transform:translateX(${dx2.toFixed(0)}px) rotate(${rot2.toFixed(2)}deg);font-size:${(size * .72).toFixed(1)}px` }; }
 let gbState = 'loading', diaryState = 'loading';
 const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); store.set('cid', v); return v; })();
 let liked = new Set(store.get('liked', []));
@@ -841,30 +863,75 @@ function nbArt(){
   const W = nb.clientWidth, H = nb.clientHeight; if (!W || !H) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   let x = 7; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280, j = k => (r() - .5) * k;
-  const line = (x1, y1, x2, y2, k = 2.2) => { const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 60)); let d = `M${(x1 + j(k)).toFixed(1)} ${(y1 + j(k)).toFixed(1)}`;
-    for (let i = 1; i <= n; i++){ const t = i / n; d += ` L${(x1 + (x2 - x1) * t + j(k)).toFixed(1)} ${(y1 + (y2 - y1) * t + j(k)).toFixed(1)}`; } return d; };
-  const twice = (...a) => line(...a) + ' ' + line(...a);
-  const T = 22, B = H - 54, L = 18, R = W - 18, M = W / 2, wide = nb.classList.contains('wide');
-  let ink = '', fill = '';
-  // shadow under the book, scrubbed in
-  for (let i = 0; i < 9; i++){ const y = B + 6 + i * 3.2; ink += line(L + 26 + j(20), y, R - 20 + j(20), y + j(3), 3); }
-  // the paper
-  fill = wide ? `M${L} ${T + 10} Q${M / 2} ${T - 6} ${M} ${T + 12} Q${M + M / 2} ${T - 6} ${R} ${T + 10} L${R} ${B} Q${M + M / 2} ${B - 8} ${M} ${B + 4} Q${M / 2} ${B - 8} ${L} ${B} Z`
-              : `M${L} ${T} L${R} ${T + 4} L${R} ${B} L${L} ${B + 2} Z`;
-  // outline, drawn twice by a slightly unsteady hand
+  // one pen stroke along a quadratic curve: overshoots its ends a little, bows, trembles, smoothed through midpoints
+  const stroke = (x1, y1, cx, cy, x2, y2, k = 2.4) => {
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1, o1 = 1 + r() * 5, o2 = 1 + r() * 5, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const n = Math.max(3, Math.round(len / 34)), pts = [];
+    for (let i = 0; i <= n; i++){ const t = i / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+      let px = a * x1 + b * cx + c * x2, py = a * y1 + b * cy + c * y2;
+      if (i === 0){ px -= ux * o1; py -= uy * o1; } if (i === n){ px += ux * o2; py += uy * o2; }
+      pts.push([px + j(k), py + j(k)]); }
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++){ const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }
+    const z = pts[pts.length - 1]; return d + ` L${z[0].toFixed(1)} ${z[1].toFixed(1)}`; };
+  const seg = (x1, y1, x2, y2, k) => { const bow = j(Math.hypot(x2 - x1, y2 - y1) * .02); return stroke(x1, y1, (x1 + x2) / 2 - (y2 - y1) * bow / 100, (y1 + y2) / 2 + bow, x2, y2, k); };
+  const T = 26, B = H - 56, L = 22, R = W - 22, M = W / 2, wide = nb.classList.contains('wide');
+  let a = '', b = '', hatch = '', fill;
+  // the same line gone over twice: a firm one and a lighter, looser one
+  const twice = (x1, y1, cx, cy, x2, y2) => { a += stroke(x1, y1, cx, cy, x2, y2, 2.6); b += stroke(x1, y1, cx + j(6), cy + j(6), x2, y2, 4.2); };
+  const twiceL = (x1, y1, x2, y2) => twice(x1, y1, (x1 + x2) / 2 + j(8), (y1 + y2) / 2 + j(8), x2, y2);
+  // scribbled shadow down and to the right of the book
+  for (let px = L + 40; px < R + 26; px += 4.2 + r() * 2.4){ const l = 10 + r() * 14 + (px > R - 60 ? 8 : 0); hatch += seg(px, B + 8 + j(4), px - l * .7, B + 8 + l, 1.2); }
+  for (let py = T + 40; py < B + 10; py += 5 + r() * 3){ hatch += seg(R + 10 + j(3), py, R + 24 + j(5), py + 12, 1); }
   if (wide){
-    ink += twice(L, T + 10, M, T + 12) + twice(M, T + 12, R, T + 10) + twice(L, B, M, B + 4) + twice(M, B + 4, R, B) + twice(L, T + 10, L, B) + twice(R, T + 10, R, B);
-    ink += twice(M, T + 12, M, B + 4, 1.4) + line(M - 4, T + 18, M - 3, B - 2, 1.2) + line(M + 4, T + 18, M + 3, B - 2, 1.2);
-    // the stacked page edges on both sides
-    for (let i = 1; i <= 5; i++){ ink += line(L - i * 2.4, T + 12 + i * 2, L - i * 2.4, B + i * 1.2, 1.4) + line(R + i * 2.4, T + 12 + i * 2, R + i * 2.4, B + i * 1.2, 1.4); }
+    const lt = T + 16, ld = B + 2;
+    fill = `M${L} ${lt} Q${M / 2} ${T - 10} ${M} ${T + 14} Q${M * 1.5} ${T - 10} ${R} ${lt} L${R} ${ld} Q${M * 1.5} ${B - 10} ${M} ${B + 8} Q${M / 2} ${B - 10} ${L} ${ld} Z`;
+    twice(L, lt, M / 2, T - 10, M, T + 14); twice(M, T + 14, M * 1.5, T - 10, R, lt);
+    twice(L, ld, M / 2, B - 10, M, B + 8); twice(M, B + 8, M * 1.5, B - 10, R, ld);
+    twiceL(L, lt, L - 2, ld); twiceL(R, lt, R + 2, ld);
+    // the spine sinking in
+    twiceL(M, T + 14, M, B + 8); b += seg(M - 6, T + 24, M - 4, B - 4, 1.6) + seg(M + 6, T + 24, M + 4, B - 4, 1.6);
+    // page edges stacked under both pages and down the outer sides
+    for (let i = 1; i <= 4; i++){ const d = i * 3.4;
+      b += stroke(L + d * .4, ld + d, M / 2, B - 10 + d, M, B + 8 + d * .6, 1.8) + stroke(M, B + 8 + d * .6, M * 1.5, B - 10 + d, R - d * .4, ld + d, 1.8);
+      b += seg(L - d, lt + d * 1.6, L - d - 1, ld + d * .8, 1.6) + seg(R + d, lt + d * 1.6, R + d + 1, ld + d * .8, 1.6); }
   } else {
-    ink += twice(L, T, R, T + 4) + twice(R, T + 4, R, B) + twice(R, B, L, B + 2) + twice(L, B + 2, L, T);
-    for (let i = 1; i <= 4; i++) ink += line(R + i * 2.4, T + 8 + i * 2, R + i * 2.4, B + i, 1.4);
+    fill = `M${L} ${T} L${R} ${T + 4} L${R} ${B} L${L} ${B + 3} Z`;
+    twiceL(L, T, R, T + 4); twiceL(R, T + 4, R, B); twiceL(R, B, L, B + 3); twiceL(L, B + 3, L, T);
+    for (let i = 1; i <= 4; i++){ const d = i * 3.2; b += seg(R + d, T + 6 + d, R + d, B + d * .6, 1.6) + seg(L + 6 + d, B + 3 + d, R + d, B + d * .6, 1.6); }
   }
-  svg.innerHTML = `<path d="${fill}" fill="#f5f1e6"/><path d="${ink}" fill="none" stroke="#2b2420" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
-  // a wobbly rule under every cell
-  $$('#nb .cell').forEach((c, i) => { if (c.querySelector(':scope > svg.rule')) return; x = 31 + i * 17; const w = 100;
-    c.insertAdjacentHTML('beforeend', `<svg class="rule" viewBox="0 0 ${w} 4" preserveAspectRatio="none" aria-hidden="true"><path d="${line(0, 2, w, 2, 1.6)}" vector-effect="non-scaling-stroke"/></svg>`); });
+  // a little sprig leaning on the corner, as in a margin doodle
+  const loop = (cx, cy, rx, ry, rot) => { let d = ''; const n = 9, s0 = r() * 6;
+    for (let i = 0; i <= n + 1; i++){ const t = s0 + i / n * Math.PI * 2, px = Math.cos(t) * rx, py = Math.sin(t) * ry, X = cx + px * Math.cos(rot) - py * Math.sin(rot) + j(1.2), Y = cy + px * Math.sin(rot) + py * Math.cos(rot) + j(1.2);
+      d += (i ? ' L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); } return d; };
+  const sprig = (fx, fy, s, lean) => { let d = stroke(fx, fy, fx + 8 * s * lean, fy + 40 * s, fx + 2 * s * lean, fy + 86 * s, 1.4);
+    d += loop(fx + 9 * s * lean, fy + 46 * s, 9 * s, 3.4 * s, .6 * lean) + loop(fx - 4 * s * lean, fy + 62 * s, 8 * s, 3 * s, -.5 * lean);
+    for (let p = 0; p < 6; p++){ const t = p / 6 * Math.PI * 2; d += loop(fx + Math.cos(t) * 8 * s, fy + Math.sin(t) * 8 * s, 7.5 * s, 4 * s, t); }
+    return d + loop(fx, fy, 3.4 * s, 3.4 * s, 0); };
+  const fl = sprig(L + 2, T - 4, .9, -1) + (wide ? sprig(R + 6, B - 70, .8, 1) : '');
+  // on the night sky the pen's own marks outside the paper show in pale ink; on the paper in dark
+  svg.innerHTML = `<path d="${hatch}" fill="none" stroke="#bdb4a3" stroke-width=".9" stroke-linecap="round" opacity=".75"/>
+    <path d="${b}" fill="none" stroke="#cfc6b4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+    <path d="${fill}" fill="#f5f1e6"/>
+    <path d="${b}" fill="none" stroke="#2b2420" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="${a}" fill="none" stroke="#f5f1e6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${a}" fill="none" stroke="#231d1a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${fl}" fill="none" stroke="#f5f1e6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${fl}" fill="none" stroke="#231d1a" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // the cover, while the book is still opening
+  const cov = nb.querySelector('.nb-cover');
+  if (cov){ const cl = wide ? M : L, cw = R - cl, ch = B - T;
+    Object.assign(cov.style, { left: cl + 'px', top: T + 'px', width: cw + 'px', height: ch + 'px' });
+    const face = (paper, k) => { a = ''; b = ''; const s0 = x; twiceL(2, 2, cw - 2, 6); twiceL(cw - 2, 6, cw - 4, ch - 2); twiceL(cw - 4, ch - 2, 2, ch); twiceL(2, ch, 2, 2);
+      if (k){ twiceL(16, 18, cw - 18, 20); twiceL(cw - 18, 20, cw - 20, ch - 18); twiceL(cw - 20, ch - 18, 16, ch - 16); twiceL(16, ch - 16, 16, 18);
+        for (let py = 30; py < ch - 26; py += 7 + r() * 3) b += seg(cw - 14 + j(2), py, cw - 8, py + 8, .8); }
+      return `<rect x="1" y="1" width="${cw - 2}" height="${ch - 2}" fill="${paper}"/><path d="${b}" fill="none" stroke="#2b2420" stroke-width=".8" opacity=".65" stroke-linecap="round"/><path d="${a}" fill="none" stroke="#231d1a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        ${k ? `<path d="${sprig(cw / 2, ch * .36, 1.3, -1)}" fill="none" stroke="#231d1a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`; };
+    cov.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}">${face('#ebe2cd', 1)}</svg><svg class="back" viewBox="0 0 ${cw} ${ch}">${face('#f5f1e6', 0)}</svg>`; }
+  // a rule under every cell, drawn freehand: overshooting, sometimes lifted halfway
+  $$('#nb .cell').forEach((c, i) => { if (c.querySelector(':scope > svg.rule')) return; x = 31 + i * 17; const w = 300; let d;
+    if (r() < .3){ const cut = 90 + r() * 120; d = seg(0, 3, cut, 3 + j(2), 1.6) + seg(cut - 4, 3 + j(2), w, 3 + j(2), 1.6); } else d = seg(0, 3, w, 3 + j(3), 1.8);
+    c.insertAdjacentHTML('beforeend', `<svg class="rule" viewBox="0 0 ${w} 6" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`); });
 }
 const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
 async function loadGB(){
@@ -965,26 +1032,27 @@ const views = {
     gbPage -= gbPage % per;
     const cell = n => { const e = bySlot.get(n);
       if (gbWriting && gbWriting.slot === n) return `<form class="cell write" data-wslot="${n}">
-          <input class="w-msg" maxlength="80" value="${esc(gbWriting.msg)}" aria-label="남길 말" autocomplete="off">
+          <input class="w-msg" maxlength="80" value="${esc(gbWriting.msg)}" aria-label="남길 말" autocomplete="off" style="font-family:${hand(n).ff};color:${hand(n).col}">
           <div class="meta"><input class="w-name" maxlength="24" value="${esc(gbWriting.name)}" placeholder="이름" aria-label="이름">
           <label class="sec"><input type="checkbox" class="w-sec"${gbWriting.secret ? ' checked' : ''}>비밀</label>
           <button class="ink">쓰기</button><button type="button" class="ink" data-wcancel aria-label="취소">×</button></div></form>`;
       if (!e) return `<button type="button" class="cell empty" data-slot="${n}" aria-label="${n + 1}번째 칸에 쓰기"></button>`;
-      const open = e.message != null;
+      const open = e.message != null, h = hand(e.slot != null ? e.slot : e.id);
       return `<div class="cell full">
-        <p class="msg">${open ? esc(e.message) : censor(e.msg_len, e.id)}</p>
-        ${e.replied_at && gbReplying !== e.id ? `<p class="rep">↳ ${e.reply ? esc(e.reply) : e.reply_len ? censor(e.reply_len, e.id * 7 + 3) : ''}</p>` : ''}
+        <p class="msg" style="${h.msg}">${open ? esc(e.message) : censor(e.msg_len, e.id)}</p>
+        ${e.replied_at && gbReplying !== e.id ? `<p class="rep" style="font-family:${hand(n + 3).ff}">↳ ${e.reply ? esc(e.reply) : e.reply_len ? censor(e.reply_len, e.id * 7 + 3) : ''}</p>` : ''}
         ${admin && gbReplying === e.id ? `<form class="rform" data-rform="${e.id}"><input maxlength="300" value="${esc(e.reply || '')}" aria-label="답글"><button class="ink">저장</button>${e.reply ? '<button type="button" class="ink" data-rclear>지우기</button>' : ''}<button type="button" class="ink" data-rcancel>×</button></form>` : ''}
-        <div class="meta"><span class="who">— ${esc(e.name)}${e.secret ? ' · 비밀' : ''}</span><span>${fmt(e.created_at)}</span>
+        <div class="meta"><span class="who" style="${h.who}">— ${esc(e.name)}${e.secret ? ' · 비밀' : ''}</span><span>${fmt(e.created_at)}</span>
           <span class="acts">${admin && gbReplying !== e.id ? `<button class="ink" data-reply="${e.id}">답글</button>` : ''}${e.mine || admin ? `<button class="ink" data-secret="${e.id}">${e.secret ? '공개' : '비밀'}</button>` : ''}${admin ? `<button class="ink" data-del-gb="${e.id}">삭제</button>` : ''}</span>
           <button class="ink like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></div></div>`; };
     const page = (p, side) => `<section class="nb-page ${side}">${Array.from({ length: NB }, (_, k) => cell(p * NB + k)).join('')}<span class="pno">${p + 1}</span></section>`;
-    return { title: 'GUESTBOOK', html: `<div class="nb${wide ? ' wide' : ''}" id="nb"><svg class="nb-art" id="nbArt" aria-hidden="true"></svg>
+    const since = performance.now() - nbOpenAt, opening = since < 1600;
+    return { title: 'GUESTBOOK', html: `<div class="nb${wide ? ' wide' : ''}${opening ? ' opening' : ''}" id="nb" style="--nbd:${-Math.round(since)}ms"><svg class="nb-art" id="nbArt" aria-hidden="true"></svg>${opening ? '<div class="nb-cover" aria-hidden="true"></div>' : ''}
       <div class="nb-pages">${page(gbPage, wide ? 'l' : 'one')}${wide ? page(gbPage + 1, 'r') : ''}</div>
       <nav class="nb-nav"><button type="button" class="ink" id="nbPrev" aria-label="이전 장"${gbPage ? '' : ' disabled'}>←</button>
       ${gbState === 'error' ? '<span class="err">불러오지 못했어요</span>' : ''}<button type="button" class="ink" id="nbNext" aria-label="다음 장">→</button></nav></div>`,
       bind(){
-        nbArt(); const nb = $('#nb'); if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(() => nbArt()); nbRO.disconnect(); nbRO.observe(nb); }
+        loadHands(); nbArt(); const nb = $('#nb'); if (window.ResizeObserver){ nbRO = nbRO || new ResizeObserver(() => nbArt()); nbRO.disconnect(); nbRO.observe(nb); }
         $('#nbPrev').onclick = () => { gbPage = Math.max(0, gbPage - per); gbWriting = null; rerender('guestbook'); };
         $('#nbNext').onclick = () => { gbPage += per; gbWriting = null; rerender('guestbook'); };
         $$('[data-slot]').forEach(b => b.onclick = () => { gbWriting = { slot: +b.dataset.slot, msg: '', name: me ? me.nickname : (gbWriting && gbWriting.name) || '', secret: false };
@@ -1076,7 +1144,10 @@ const views = {
       } }; }
 };
 const veil = $('#veil'); let opener = null;
-function open(k, keep){ current = k; $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
+let nbDone = 0;
+function open(k, keep){ current = k;
+  if (k === 'guestbook' && !keep && !reduce){ nbOpenAt = performance.now(); clearTimeout(nbDone);
+    nbDone = setTimeout(() => { const nb = $('#nb'); if (nb){ nb.classList.remove('opening'); const c = nb.querySelector('.nb-cover'); c && c.remove(); } }, 1650); } $('.win').classList.toggle('nbwin', k === 'guestbook'); const v = views[k](); $('#winTitle').innerHTML = v.title; $('#winBody').innerHTML = v.html; veil.hidden = false; v.bind && v.bind(); if (!keep) $('#winX').focus(); }
 function close(){ veil.hidden = true; opener && opener.focus({preventScroll:true}); }
 $('#winX').onclick = close;
 $('#acct').addEventListener('click', () => { opener = $('#acct'); open('account'); });
