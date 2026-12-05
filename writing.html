@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="page.css">
 <style>
+:root{--exit:#e9e6de}
 :root{--font-text:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .head{align-items:center}
 .src{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:30px;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
@@ -44,23 +45,31 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 .fig:hover .it{opacity:.42}
 .fig .it:hover,.fig .it:focus-visible{opacity:1;color:#fff;outline:none}
 .fig .it:hover i{color:#cfccc4}
-canvas.ash{display:block;width:var(--w);height:120px;margin:-6px 0 40px;image-rendering:pixelated;pointer-events:none}
+/* three things, one under another: the figure (titles), the wave (a line of each post), the code (one bar per post) */
+.head{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#e9e6de 45%,#bdb9ae);box-shadow:0 0 24px rgba(255,255,255,.18)}
+.fig.wave{margin-top:14px;animation-duration:17s}
+.sn{font-family:var(--font-text);font-size:var(--ss);color:#a19e96;padding:0 .3em 0 0;white-space:nowrap;transition:color .2s}
+.sn:hover,.sn:focus-visible{color:#fff;outline:none}
+.code{position:relative;width:var(--w);height:150px;margin-top:18px}
+.code .b{position:absolute;top:0;background:#e9e6de;padding:0;transition:height .5s cubic-bezier(.2,.8,.2,1),background .2s,opacity .2s}
+.code .b:hover,.code .b.lit{background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.code .b.open{background:#fff}
+.code:hover .b:not(:hover){opacity:.55}
+canvas.ash{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+/* opening a post: it runs down out of its bar */
+.drop{position:relative;width:var(--w);min-height:200px;margin:0 0 90px}
+.drop .col{position:absolute;left:var(--dx);width:min(400px,calc(100% - 20px));padding:0 0 0 16px;display:grid;gap:10px}
+.drop .col::before{content:"";position:absolute;left:0;top:-30px;bottom:0;width:1px;background:linear-gradient(#fff,rgba(255,255,255,.15));transform-origin:top;animation:fall .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fall{from{transform:scaleY(0)}}
+.drop h2{margin:0;font-family:"Gowun Batang",serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.3}
+.drop .ln2{display:block;font-family:var(--font-text);font-size:13px;line-height:1.8;color:#cfccc4;animation:drip .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k) * 55ms + .2s)}
+.drop .say{font-family:"Gowun Batang",serif;font-size:15px;color:#fff}
+@keyframes drip{from{opacity:0;transform:translateY(-16px);filter:blur(3px)}}
+.drop a.out{justify-self:start;font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em;color:#e9e6de;text-decoration:none;border-bottom:1px solid #e9e6de;padding-bottom:2px}
+.drop .acts{display:flex;gap:16px;font-family:var(--font-mono);font-size:11px}.drop .acts button{color:#8d8a82}.drop .acts button:hover{color:#fff}
+@media (prefers-reduced-motion:reduce){.drop .ln2,.drop .col::before{animation:none}}
 @media (prefers-reduced-motion:reduce){.fig{animation:none}}
 /* opening a title: it spreads out like a drop in water */
-.reader{position:fixed;inset:0;z-index:80;background:#e9e6de;color:#111;overflow:auto;clip-path:circle(0 at var(--cx) var(--cy))}
-.reader.on{clip-path:circle(150% at var(--cx) var(--cy))}
-.ripple{position:fixed;z-index:81;left:var(--cx);top:var(--cy);width:20px;height:20px;margin:-10px 0 0 -10px;border:1px solid rgba(233,230,222,.7);border-radius:50%;pointer-events:none;mix-blend-mode:difference;animation:ring 1.1s cubic-bezier(.1,.6,.3,1) forwards}
-@keyframes ring{to{transform:scale(60);opacity:0}}
-.reader article{max-width:680px;margin:0 auto;padding:clamp(28px,8vh,90px) 24px 90px;display:grid;gap:22px}
-.reader .bar{display:flex;justify-content:flex-end;align-items:center}
-.reader .bar button{font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:#6d6a63}.reader .bar button:hover{color:#111}
-.reader h2{margin:0;font-family:"Gowun Batang",serif;font-style:italic;font-weight:400;font-size:clamp(26px,5vw,40px);line-height:1.3;overflow-wrap:anywhere}
-.reader .say{font-family:"Gowun Batang",serif;font-size:16px;line-height:1.7;margin:0}
-.reader .say::before{content:"— "}
-.reader p.body{margin:0;font-family:var(--font-text);font-size:15px;line-height:2;color:#2b2a28;white-space:pre-wrap;overflow-wrap:anywhere}
-.reader a.out{justify-self:start;font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:#111;text-decoration:none;border-bottom:1px solid #111;padding-bottom:2px}
-.reader .acts{display:flex;gap:18px;font-family:var(--font-mono);font-size:11px}
-.reader .acts button{color:#6d6a63}.reader .acts button:hover{color:#111}.reader .acts button.x:hover{color:#c0262d}
 .head{display:flex;gap:10px;justify-content:flex-start}
 .plus{position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right,0px));top:10px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink-soft);transition:color .2s,transform .25s ease}
 .plus svg{shape-rendering:crispEdges}
@@ -92,7 +101,7 @@ canvas.ash{display:block;width:var(--w);height:120px;margin:-6px 0 40px;image-re
 <body>
 <canvas id="grain" aria-hidden="true"></canvas>
 <div class="wrap">
-  <a class="back" href="./" aria-label="돌아가기">←</a><span id="acct" hidden></span>
+  <span id="acct" hidden></span>
   <button class="plus" id="plus" type="button" aria-label="좋은 글 추가" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" fill="currentColor"/></svg></button>
 
   <form class="pick" id="pick" hidden autocomplete="off">
@@ -117,10 +126,11 @@ canvas.ash{display:block;width:var(--w);height:120px;margin:-6px 0 40px;image-re
 
   <p class="hint" id="state">불러오는 중…</p>
   <div class="fig" id="list" aria-label="글"></div>
-  <canvas class="ash" id="ash" aria-hidden="true"></canvas>
+  <div class="fig wave" id="wave" aria-hidden="true"></div>
+  <div class="code" id="code"><canvas class="ash" id="ash" aria-hidden="true"></canvas></div>
+  <div class="drop" id="drop" hidden></div>
 </div>
 
-<div class="reader" id="reader" role="dialog" aria-modal="true" hidden></div>
 <div class="pop" id="needLogin" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="nlTitle">
     <div class="row2"><span>WRITING</span><button class="x" id="nlClose" aria-label="닫기">×</button></div>
@@ -152,7 +162,6 @@ let shown = [];
 // the shape: someone lying back, sinking, arms and legs hanging down (drawn as soft blobs on a 1000 × 520 board)
 const BODY = [
   [[80, 206, 22], [52, 206, 14], [30, 210, 8]],                                       // hair hanging back
-  [[110, 218, 48]],                                                                   // head, chin up
   [[152, 200, 12], [186, 190, 14]],                                                   // neck
   [[196, 190, 30], [270, 172, 40], [360, 160, 44], [450, 158, 44], [530, 166, 40], [600, 182, 38], [650, 196, 36]],   // arched back
   [[650, 190, 30], [740, 176, 25], [810, 182, 22]],                                   // thigh
@@ -162,61 +171,106 @@ const BODY = [
   [[230, 200, 16], [245, 270, 13]], [[245, 270, 12], [248, 340, 10], [246, 395, 8]], [[246, 400, 10]],   // arm, hand
   [[280, 195, 14], [305, 265, 12]], [[305, 265, 11], [320, 325, 9], [326, 370, 7]], [[327, 374, 8]]       // other arm
 ];
+const HEAD = [110, 218, 46], TILT = -.06, OFFY = 100;
 function bodyMask(W, H){
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), k = W / 1000;
-  c.fillStyle = '#fff'; c.translate(W / 2, H / 2); c.rotate(-.06); c.translate(-W / 2, -H / 2);
-  BODY.forEach(path => { if (path.length === 1){ const [x, y, r] = path[0]; c.beginPath(); c.arc(x * k, (y - 100) * k, r * k, 0, 7); c.fill(); return; }
+  c.fillStyle = '#fff'; c.translate(W / 2, H / 2); c.rotate(TILT); c.translate(-W / 2, -H / 2);
+  BODY.forEach(path => { if (path.length === 1){ const [x, y, r] = path[0]; c.beginPath(); c.arc(x * k, (y - OFFY) * k, r * k, 0, 7); c.fill(); return; }
     for (let i = 0; i < path.length - 1; i++){ const [x0, y0, r0] = path[i], [x1, y1, r1] = path[i + 1];
-      for (let t = 0; t <= 1; t += .04){ c.beginPath(); c.arc((x0 + (x1 - x0) * t) * k, (y0 + (y1 - y0) * t - 100) * k, (r0 + (r1 - r0) * t) * k, 0, 7); c.fill(); } } });
+      for (let t = 0; t <= 1; t += .04){ c.beginPath(); c.arc((x0 + (x1 - x0) * t) * k, (y0 + (y1 - y0) * t - OFFY) * k, (r0 + (r1 - r0) * t) * k, 0, 7); c.fill(); } } });
+  return c.getImageData(0, 0, W, H).data;
+}
+// the wave below: a long arch with teeth along its top and loose threads hanging off it
+function waveMask(W, H){
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), k = W / 1000, r = rnd('wave');
+  const top = x => { const t = (x - 110) / 790, arch = 70 - Math.sin(Math.PI * t) * 46, tooth = Math.abs(((x / 30) % 1) * 2 - 1) * 26; return arch - tooth + 18; };
+  c.fillStyle = '#fff'; c.beginPath();
+  for (let x = 110; x <= 900; x += 3) c.lineTo(x * k, top(x) * k);
+  for (let x = 900; x >= 110; x -= 6){ const t = (x - 110) / 790; c.lineTo(x * k, (112 - Math.sin(Math.PI * t) * 46 + (r() - .5) * 10) * k); }
+  c.closePath(); c.fill();
+  [[300, 100, 170], [360, 96, 150], [820, 84, 190], [870, 82, 160]].forEach(([x, y0, y1]) => {   // threads
+    let cx = x, cy = y0; c.beginPath(); c.moveTo(cx * k, cy * k);
+    while (cy < y1){ cx += (r() - .5) * 22; cy += 6; c.lineTo(cx * k, cy * k); } c.lineWidth = 7 * k; c.strokeStyle = '#fff'; c.stroke(); });
   return c.getImageData(0, 0, W, H).data;
 }
 const snip = p => String((p.source === 'pick' ? (p.say || p.note) : (p.summary || p.body)) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 const meas = document.createElement('canvas').getContext('2d');
+// walk the rows of a mask and hand each filled span to fill(x, y, w)
+function spans(mask, W, H, R, min, fill){
+  for (let y = 0; y + R <= H; y += R){ const row = Math.min(H - 1, y + (R >> 1)); let x = 0;
+    while (x < W){ while (x < W && !mask[(row * W + x) * 4 + 3]) x++; const x0 = x; while (x < W && mask[(row * W + x) * 4 + 3]) x++;
+      if (x - x0 >= min) fill(x0, y, x - x0); } }
+}
 function render(){
   shown = only ? posts.filter(p => p.source.startsWith(only)) : posts;
   $('#plus').hidden = !admin();
   $('#state').textContent = shown.length ? '' : (feedDone && picksDone ? '아직 글이 없어요.' : '');
-  const fig = $('#list'), W = Math.min(innerWidth - 24, 1500), H = Math.round(W * .32);
-  fig.style.setProperty('--w', W + 'px'); fig.style.setProperty('--h', H + 'px'); $('#ash').style.setProperty('--w', W + 'px');
-  if (!shown.length){ fig.innerHTML = ''; $('#ash').hidden = true; return; }
-  const fs = Math.max(8, Math.min(12, W / 128)), ss = fs * .56, R = Math.round(fs * 1.32), mask = bodyMask(W, H);
+  const fig = $('#list'), wave = $('#wave'), W = Math.min(innerWidth - 24, 1500), H = Math.round(W * .32), H2 = Math.round(W * .2);
+  [fig, wave, $('#code'), $('#drop')].forEach(e => e.style.setProperty('--w', W + 'px'));
+  fig.style.setProperty('--h', H + 'px'); wave.style.setProperty('--h', H2 + 'px');
+  if (!shown.length){ fig.innerHTML = wave.innerHTML = ''; $('#code').hidden = true; return; }
+  const fs = Math.max(8, Math.min(12, W / 128)), ss = fs * .56, R = Math.round(fs * 1.32), r = rnd('fig' + shown.length);
   meas.font = `italic ${fs}px "Gowun Batang", serif`;
   const itemW = p => meas.measureText(p.secret && !p.title ? '████████' : p.title).width + fs * .35 + (snip(p) ? ss * 9.5 + fs * .3 : 0) + fs * .35;
-  const r = rnd('fig' + shown.length); let cur = Math.floor(r() * shown.length), html = '';
-  for (let y = 0; y + R <= H; y += R){
-    const row = Math.min(H - 1, y + (R >> 1)); let x = 0;
-    while (x < W){
-      while (x < W && !mask[(row * W + x) * 4 + 3]) x++;
-      const x0 = x; while (x < W && mask[(row * W + x) * 4 + 3]) x++;
-      const w = x - x0; if (w < fs * 1.2) continue;
-      // fill the span with whole entries, starting a little before its edge so the shape cuts the words
-      const off = -Math.round(r() * fs * 3); let used = off, items = '';
-      while (used < w){ const i = cur % shown.length, p = shown[i]; cur++;
-        const sn = snip(p);
-        items += p.secret && !p.title
-          ? `<button class="it lk" data-locked><b>${'█'.repeat(5 + (i % 5))}</b></button>`
-          : `<button class="it" data-i="${i}"><b>${esc(p.title)}</b>${sn ? `<i>${esc(sn)}</i>` : ''}</button>`;
-        used += itemW(p); }
-      html += `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${R}px;--fs:${fs.toFixed(1)}px;--ss:${ss.toFixed(1)}px"><div style="--o:${off}px">${items}</div></div>`;
-    }
-  }
+  // the figure: titles, each with two small lines beside it
+  let cur = Math.floor(r() * shown.length), html = '';
+  spans(bodyMask(W, H), W, H, R, fs * 1.2, (x0, y, w) => {
+    const off = -Math.round(r() * fs * 3); let used = off, items = '';
+    while (used < w){ const i = cur % shown.length, p = shown[i]; cur++; const sn = snip(p);
+      items += p.secret && !p.title ? `<button class="it lk" data-locked><b>${'█'.repeat(5 + (i % 5))}</b></button>`
+        : `<button class="it" data-i="${i}"><b>${esc(p.title)}</b>${sn ? `<i>${esc(sn)}</i>` : ''}</button>`;
+      used += itemW(p); }
+    html += `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${R}px;--fs:${fs.toFixed(1)}px;--ss:${ss.toFixed(1)}px"><div style="--o:${off}px">${items}</div></div>`; });
+  // the head: just a round, pale moon
+  const k = W / 1000, hx = HEAD[0] * k - W / 2, hy = (HEAD[1] - OFFY) * k - H / 2, hr = HEAD[2] * k;
+  const cx = W / 2 + hx * Math.cos(TILT) - hy * Math.sin(TILT), cy = H / 2 + hx * Math.sin(TILT) + hy * Math.cos(TILT);
+  html += `<span class="head" style="left:${(cx - hr).toFixed(1)}px;top:${(cy - hr).toFixed(1)}px;width:${(hr * 2).toFixed(1)}px;height:${(hr * 2).toFixed(1)}px"></span>`;
   fig.innerHTML = html;
-  $('#ash').hidden = false; crumble();
+  // the wave: the small lines alone, packed tight
+  const R2 = Math.max(6, Math.round(ss * 1.25)); meas.font = `${ss}px sans-serif`; let wv = '', c2 = cur;
+  spans(waveMask(W, H2), W, H2, R2, ss * 2, (x0, y, w) => {
+    const off = -Math.round(r() * ss * 6); let used = off, items = '';
+    while (used < w){ const i = c2 % shown.length, p = shown[i]; c2++; const sn = snip(p) || p.title || '';
+      items += p.secret && !p.title ? `<span class="sn">${'█'.repeat(6)}</span>` : `<button class="sn" data-i="${i}" tabindex="-1">${esc(sn)}</button>`;
+      used += meas.measureText(sn).width + ss * .6; }
+    wv += `<div class="run" style="left:${x0}px;top:${y}px;width:${w}px;height:${R2}px;--ss:${ss.toFixed(1)}px"><div style="--o:${off}px">${items}</div></div>`; });
+  wave.innerHTML = wv;
+  crumble(wave);
+  barcode(W);
   $$('#list [data-locked]').forEach(b => b.onclick = () => { lastOpener = b; $('#needLogin').hidden = false; $('#nlClose').focus(); });
-  $$('#list [data-i]').forEach(b => b.onclick = e => {
-    const k = b.getBoundingClientRect(), x = e.clientX || k.left + k.width / 2, y = e.clientY || k.top + k.height / 2;
-    openReader(shown[+b.dataset.i], x, y, b); });
+  $$('#list [data-i], #wave [data-i], #code [data-i]').forEach(b => {
+    b.onclick = () => openDrop(+b.dataset.i);
+    b.onmouseenter = () => { const bar = $(`#code .b[data-i="${b.dataset.i}"]`); if (bar) bar.classList.add('lit'); };
+    b.onmouseleave = () => $$('#code .b.lit').forEach(x => x.classList.remove('lit'));
+  });
+  if (dropAt != null && shown[dropAt]) openDrop(dropAt, true);
 }
-/* the bottom of the column crumbles: a blocky, dithered mask eats the lines away, and the dust falls below */
+/* the code: every post is one bar, oldest on the left; the longer the writing, the longer the bar */
+function barcode(W){
+  const code = $('#code'); code.hidden = false;
+  const order = shown.map((p, i) => ({ p, i })).filter(o => o.p.title).sort((a, b) => new Date(a.p.date || 0) - new Date(b.p.date || 0));
+  const len = o => String((o.p.source === 'pick' ? o.p.note : (o.p.body || o.p.summary)) || '').length + String(o.p.title).length * 4;
+  const max = Math.max(1, ...order.map(len)), x0 = W * .14, span = W * .72, step = span / Math.max(1, order.length), r = rnd('code');
+  code.querySelectorAll('.b').forEach(b => b.remove());
+  order.forEach((o, j) => { const b = document.createElement('button'); b.className = 'b' + (dropAt === o.i ? ' open' : ''); b.dataset.i = o.i;
+    const h = 10 + Math.round(110 * Math.sqrt(len(o) / max)), w = Math.max(2, Math.round(step * (.35 + r() * .4)));
+    b.style.cssText = `left:${(x0 + j * step).toFixed(1)}px;width:${w}px;height:${h}px;clip-path:polygon(0 0,100% 0,100% ${70 + r() * 30}%,50% 100%,0 ${70 + r() * 30}%)`;
+    b.setAttribute('aria-label', o.p.title); b.title = o.p.title; code.appendChild(b); });
+  // loose squares around the bars
+  const a = $('#ash'), B = 3, aw = Math.ceil(W / B), ah = 50; a.width = aw; a.height = ah; const ac = a.getContext('2d'); ac.fillStyle = '#e9e6de';
+  for (let k = 0; k < order.length * 5; k++){ const x = Math.floor((x0 + r() * span) / B + (r() - .5) * 20), y = Math.floor(Math.pow(r(), 1.6) * ah);
+    ac.globalAlpha = .3 + r() * .6; ac.fillRect(x, y, 1 + Math.floor(r() * 3), 1 + Math.floor(r() * 2)); }
+}
+/* the lower part of the wave falls apart: a blocky, dithered mask */
 const BAY = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function crumble(){
-  const st = $('#list'), W = Math.max(1, st.clientWidth), H = st.offsetHeight, hd = Math.round(H * .3), B = 3;
+function crumble(st){
+  const W = Math.max(1, st.clientWidth), H = st.offsetHeight, hd = Math.round(H * .45), B = 3;
   const cv = document.createElement('canvas'), cw = Math.ceil(W / B), ch = Math.ceil(hd / B); cv.width = cw; cv.height = ch;
   const c = cv.getContext('2d'), im = c.createImageData(cw, ch), r = rnd('crumble' + H);
   const rowNoise = Array.from({ length: ch }, () => r());
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++){
-    const t = y / ch, keep = 1 - Math.pow(t, 2.2) * .95 - (rowNoise[y] < .25 ? .25 * t : 0) - (r() - .5) * .3 * t;
-    const on = keep > (BAY[(y % 4) * 4 + x % 4] + .5) / 16; im.data[(y * cw + x) * 4 + 3] = on ? 255 : 0; }
+    const t = y / ch, keep = 1 - Math.pow(t, 1.6) * .95 - (rowNoise[y] < .25 ? .25 * t : 0) - (r() - .5) * .3 * t;
+    im.data[(y * cw + x) * 4 + 3] = keep > (BAY[(y % 4) * 4 + x % 4] + .5) / 16 ? 255 : 0; }
   c.putImageData(im, 0, 0);
   const big = document.createElement('canvas'); big.width = cw * B; big.height = ch * B; const bc = big.getContext('2d');
   bc.imageSmoothingEnabled = false; bc.drawImage(cv, 0, 0, big.width, big.height);
@@ -225,60 +279,58 @@ function crumble(){
   st.style.webkitMaskSize = st.style.maskSize = `100% ${Math.max(0, H - hd)}px, 100% ${hd}px`;
   st.style.webkitMaskPosition = st.style.maskPosition = 'top, bottom';
   st.style.webkitMaskRepeat = st.style.maskRepeat = 'no-repeat';
-  // the dust: spiky bars and loose squares, like a signal falling apart
-  const a = $('#ash'), aw = Math.ceil(W / B), ah = 40; a.width = aw; a.height = ah; const ac = a.getContext('2d'); ac.fillStyle = '#e9e6de';
-  for (let x = Math.floor(aw * .22); x < aw * .9; x++){
-    const env = Math.sin(Math.PI * (x - aw * .22) / (aw * .68)), hgt = Math.floor(env * (r() < .3 ? r() * 30 : r() * 9));
-    if (r() < .55) ac.fillRect(x, 0, 1, hgt);
-    if (r() < .12 * env) ac.fillRect(x, Math.floor(r() * ah), 1 + Math.floor(r() * 3), 1 + Math.floor(r() * 2));
-  }
 }
+/* opening a post: the words run down out of its bar */
+let dropAt = null;
+function openDrop(i, quiet){
+  const p = shown[i]; if (!p) return;
+  if (dropAt === i && !quiet){ dropAt = null; $('#drop').hidden = true; $$('#code .b.open').forEach(b => b.classList.remove('open')); return; }
+  dropAt = i; $$('#code .b').forEach(b => b.classList.toggle('open', +b.dataset.i === i));
+  const bar = $(`#code .b[data-i="${i}"]`), W = $('#code').clientWidth, bx = bar ? bar.offsetLeft : W / 2;
+  const isPick = p.source === 'pick', text = isPick ? (p.note || '') : (p.body || p.summary ? preview(p.body || p.summary) : '');
+  const lines = []; let line = '';
+  for (const w of text.split(/(\s+)/)){ if ((line + w).length > 30 && line.trim()){ lines.push(line.trim()); line = w.trimStart(); } else line += w; }
+  if (line.trim()) lines.push(line.trim());
+  const d = $('#drop'); d.hidden = false;
+  d.innerHTML = `<div class="col" style="--dx:${Math.max(0, Math.min(W - 420, bx)).toFixed(0)}px">
+    <h2>${esc(p.title)}</h2>${p.say ? `<p class="say ln2" style="--k:0;margin:0">${esc(p.say)}</p>` : ''}
+    <p style="margin:0">${lines.map((l, k) => `<span class="ln2" style="--k:${k + 1}">${esc(l)}</span>`).join('')}</p>
+    ${p.link ? `<a class="out ln2" style="--k:${lines.length + 2}" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
+    ${admin() ? (isPick
+      ? `<div class="acts"><button type="button" data-ed="${p.id}">수정</button><button type="button" data-sec-pick="${p.id}">${p.secret ? '공개로' : '비밀로'}</button><button type="button" class="x" data-del="${p.id}">삭제</button></div>`
+      : `<div class="acts"><button type="button" data-sec-feed="${esc(p.link)}">${p.secret ? '공개로' : '비밀로'}</button></div>`) : ''}</div>`;
+  d.style.minHeight = d.firstElementChild.offsetHeight + 40 + 'px';
+  bindActs();
+  if (!quiet) d.firstElementChild.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+}
+const closeReader = () => { dropAt = null; $('#drop').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape' && dropAt != null && $('#needLogin').hidden) closeReader(); });
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (posts.length) render(); grain(); }, 200); });
 function grain(){
   const g = $('#grain'), W = innerWidth, H = innerHeight; g.width = W; g.height = H;
   const c = g.getContext('2d'), im = c.createImageData(W, H), d = im.data;
-  for (let i = 0; i < d.length; i += 4){ const v = Math.random(); if (v < .035){ d[i] = d[i + 1] = d[i + 2] = 235; d[i + 3] = v < .002 ? 230 : v < .008 ? 120 : 45; } }
+  const cx = W * .5, cy = H * .36, R = Math.max(W, H) * .55;
+  for (let i = 0; i < d.length; i += 4){ const v = Math.random(); if (v < .03){ d[i] = d[i + 1] = d[i + 2] = 235; d[i + 3] = v < .002 ? 230 : v < .008 ? 120 : 40; } }
+  // the burst: grains crowd toward the middle, thinning out as they fly
+  const n = Math.round(W * H / 9);
+  for (let k = 0; k < n; k++){ const a = Math.random() * Math.PI * 2, rr = R * Math.pow(Math.random(), 2.4), x = Math.round(cx + Math.cos(a) * rr * 1.25), y = Math.round(cy + Math.sin(a) * rr * .85);
+    if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = (y * W + x) * 4, al = Math.min(255, d[i + 3] + 255 * Math.pow(1 - rr / R, 3) * .5 + 10);
+    d[i] = d[i + 1] = d[i + 2] = 240; d[i + 3] = al; }
   c.putImageData(im, 0, 0);
-  c.fillStyle = '#fff'; for (let i = 0; i < W * H / 40000; i++){ const x = Math.random() * W, y = Math.random() * H; c.fillRect(x, y, 2, 2); }
+  // streaks flying out, and a long cross flare through the core
+  c.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 70; k++){ const a = Math.random() * Math.PI * 2, r0 = R * .05 + Math.random() * R * .2, r1 = r0 + R * (.2 + Math.random() * .8);
+    const gr = c.createLinearGradient(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    gr.addColorStop(0, `rgba(255,255,255,${.1 + Math.random() * .25})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = gr; c.lineWidth = Math.random() < .2 ? 1.4 : .6; c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.stroke(); }
+  [[W, 0], [0, H]].forEach(([dx, dy]) => { const gr = c.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = gr; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - dx, cy - dy); c.lineTo(cx + dx, cy + dy); c.stroke(); });
+  const core = c.createRadialGradient(cx, cy, 0, cx, cy, R * .3); core.addColorStop(0, 'rgba(255,255,255,.12)'); core.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = core; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
 }
 grain();
 
-/* ---- reader: opens from where you pressed, like ink spreading in water ---- */
-let readerFrom = null;
-function openReader(p, x, y, from){
-  readerFrom = from; const rd = $('#reader');
-  rd.style.setProperty('--cx', x + 'px'); rd.style.setProperty('--cy', y + 'px');
-  const isPick = p.source === 'pick', text = isPick ? p.note : (p.body || p.summary ? preview(p.body || p.summary) : '');
-  rd.setAttribute('aria-label', p.title);
-  rd.innerHTML = `<article>
-    <div class="bar"><button type="button" id="rClose">CLOSE ×</button></div>
-    <h2>${esc(p.title)}</h2>
-    ${p.say ? `<p class="say">${esc(p.say)}</p>` : ''}
-    ${text ? `<p class="body">${esc(text)}</p>` : ''}
-    ${p.link ? `<a class="out" href="${esc(safe(p.link))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ''}
-    ${admin() ? (isPick
-      ? `<div class="acts"><button type="button" data-ed="${p.id}">수정</button><button type="button" data-sec-pick="${p.id}">${p.secret ? '공개로' : '비밀로'}</button><button type="button" class="x" data-del="${p.id}">삭제</button></div>`
-      : `<div class="acts"><button type="button" data-sec-feed="${esc(p.link)}">${p.secret ? '공개로' : '비밀로'}</button></div>`) : ''}
-  </article>`;
-  rd.hidden = false; document.body.style.overflow = 'hidden'; rd.scrollTop = 0;
-  if (still){ rd.classList.add('on'); rd.style.clipPath = 'none'; }
-  else {
-    rd.classList.remove('on');
-    [0, 140, 300].forEach(t => setTimeout(() => { const o = document.createElement('i'); o.className = 'ripple'; o.style.setProperty('--cx', x + 'px'); o.style.setProperty('--cy', y + 'px'); document.body.appendChild(o); setTimeout(() => o.remove(), 1200); }, t));
-    rd.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }], { duration: 900, easing: 'cubic-bezier(.3,.1,.2,1)' }).onfinish = () => rd.classList.add('on');
-  }
-  $('#rClose').onclick = closeReader; $('#rClose').focus({ preventScroll: true });
-  bindActs();
-}
-function closeReader(){
-  const rd = $('#reader'); if (rd.hidden) return;
-  const done = () => { rd.hidden = true; rd.classList.remove('on'); rd.innerHTML = ''; document.body.style.overflow = ''; if (readerFrom && readerFrom.isConnected) readerFrom.focus({ preventScroll: true }); };
-  if (still) return done();
-  const x = rd.style.getPropertyValue('--cx'), y = rd.style.getPropertyValue('--cy');
-  rd.classList.remove('on');
-  rd.animate([{ clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x} ${y})` }, { clipPath: `circle(0px at ${x} ${y})` }], { duration: 550, easing: 'cubic-bezier(.6,0,.8,.3)' }).onfinish = done;
-}
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#reader').hidden && $('#needLogin').hidden) closeReader(); });
 function bindActs(){
   $$('[data-ed]').forEach(b => b.onclick = () => { closeReader(); openPick(picks.find(k => k.id === +b.dataset.ed)); });
   $$('[data-sec-pick]').forEach(b => b.onclick = async () => { const k = picks.find(x => x.id === +b.dataset.secPick); if (!k) return;
@@ -346,7 +398,7 @@ if (!sb) picksDone = true;
 
 /* going out to a post (title, 더보기, 원문) needs a log-in; the list itself stays open to everyone */
 let lastOpener = null;
-$('#reader').addEventListener('click', e => {
+$('#drop').addEventListener('click', e => {
   const a = e.target.closest('a[target="_blank"]:not([href="#"])'); if (!a || U.me) return;
   e.preventDefault(); e.stopPropagation(); lastOpener = a;
   $('#needLogin').hidden = false; $('#nlClose').focus();
