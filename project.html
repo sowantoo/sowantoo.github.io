@@ -73,6 +73,29 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .sat.proj{font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2}
 .sat:hover,.sat:focus-visible{color:#fff}
 .sat.back2{opacity:.35}
+/* one step, up close: a note pinned to the chart */
+.scard{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));top:56px;width:min(360px,calc(100% - 32px));max-height:calc(100vh - 90px);overflow:auto;
+  background:rgba(4,6,24,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #2a2f66;border-radius:4px;padding:18px 18px 20px;display:grid;gap:12px;animation:sin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sin{from{opacity:0;transform:translateY(8px)}}
+.scard .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-pixel);font-size:10px;letter-spacing:.1em;color:#4b5190}
+.scard .top button{font-size:16px;color:#8e97f2}.scard .top button:hover{color:#fff}
+.scard h3{margin:0;font-family:"Gowun Batang",serif;font-weight:400;font-size:22px;line-height:1.35;overflow-wrap:anywhere}
+.scard .st{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:#8e97f2}
+.scard .st.on{color:var(--paper)}
+.scard p{margin:0;font-family:var(--font-text);font-size:14px;line-height:1.8;color:#cfd2ee;white-space:pre-wrap;overflow-wrap:anywhere}
+.scard img{width:100%;display:block;border:1px solid #1c2050}
+.scard a.out{justify-self:start;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em;color:#8e97f2;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.scard a.out:hover{color:#fff}
+.scard label{display:grid;gap:4px;font-size:11px;color:#6a70b0}
+.scard input[type=text],.scard input[type=url],.scard textarea{width:100%;font-size:14px}
+.scard textarea{min-height:110px}
+.scard .sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scard .sw button{width:20px;height:20px;border-radius:50%;border:1px solid #2a2f66}
+.scard .sw button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px}
+.scard .sw input[type=color]{width:26px;height:22px;padding:0;border:0;background:none}
+.scard .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
+.scard .row button{color:#8e97f2}.scard .row button:hover{color:#fff}.scard .row button.x:hover{color:#ff6b7a}
+.scard .ck{display:flex;gap:8px;align-items:center;font-size:12px;color:#cfd2ee}
 .gtools{position:fixed;z-index:21;right:max(14px,env(safe-area-inset-right,0px));top:12px;display:flex;gap:14px;align-items:center;font-family:var(--font-pixel);font-size:11px;letter-spacing:.06em}
 .gtools button{color:#4b5190}.gtools button:hover{color:var(--paper)}
 .gform{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:40px;z-index:22;background:#000;border:1px solid #2a2f66;padding:14px;display:grid;gap:10px;width:min(320px,calc(100% - 28px))}
@@ -485,9 +508,10 @@ function glide(){ world.classList.add('anim'); clearTimeout(glide.t); glide.t = 
 function zoomTo(id, quiet){
   const g = goals.find(x => x.id === id); if (!g){ zoomOut(); return; }
   if (!focus) back = { ...CAM };
-  focus = id; const [x, y] = wpos(g), z = Z() * Math.min(innerWidth / BW, innerHeight / BH) * 1.4;
+  const VW = view.clientWidth, VH = view.clientHeight;
+  focus = id; const [x, y] = wpos(g), z = Z() * Math.min(VW / BW, VH / BH) * 1.4;
   if (!quiet) glide();
-  CAM.z = Math.max(z, .9); CAM.x = innerWidth / 2 - x * CAM.z; CAM.y = innerHeight / 2 - y * CAM.z; paintCam();
+  CAM.z = Math.max(z, .9); CAM.x = VW / 2 - x * CAM.z; CAM.y = VH / 2 - y * CAM.z; paintCam();
   view.classList.add('zoomed'); $$('.goal').forEach(b => b.classList.toggle('on', +b.dataset.id === id));
   buildOrbit(g); panel(g);
   if (!quiet){ cancelAnimationFrame(raf); raf = requestAnimationFrame(spin); }
@@ -498,18 +522,19 @@ function zoomOut(stay){
   view.classList.remove('zoomed'); $$('.goal').forEach(b => b.classList.remove('on'));
   cancelAnimationFrame(raf); setTimeout(() => { if (!focus) orbitEl.innerHTML = ''; }, 600);
   const p = $('#gpanel'); if (p) p.remove();
+  const sc = $('#scard'); if (sc) sc.remove();
 }
+let OC = { x: 0, y: 0 };                               // the orbit's centre: the goal itself, on screen
 function buildOrbit(g){
   const admin = !!(U.me && U.me.is_admin), st = stepsOf(g.id), pj = projOf(g.id);
-  const W = view.clientWidth, H = view.clientHeight, rx1 = Math.min(W * .3, 230), rx2 = Math.min(W * .44, 360);
+  const W = view.clientWidth, H = view.clientHeight, rx1 = Math.min(W * .3, 230), rx2 = Math.min(W * .44, 360), [gx, gy] = wpos(g);
+  OC = { x: gx * CAM.z + CAM.x, y: gy * CAM.z + CAM.y };
   orbitEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g fill="none" stroke="#2a2f66" stroke-dasharray="2 5">
-    <ellipse cx="${W / 2}" cy="${H / 2}" rx="${rx1}" ry="${rx1 * .36}"/><ellipse cx="${W / 2}" cy="${H / 2}" rx="${rx2}" ry="${rx2 * .38}"/></g></svg>`;
+    <ellipse cx="${OC.x}" cy="${OC.y}" rx="${rx1}" ry="${rx1 * .36}"/><ellipse cx="${OC.x}" cy="${OC.y}" rx="${rx2}" ry="${rx2 * .38}"/></g></svg>`;
   sats = [...st.map(x => ({ step: x })), ...pj.map(x => ({ proj: x }))].map((o, i, all) => {
     const b = document.createElement('button');
-    if (o.step){ b.className = 'sat' + (o.step.done ? ' done' : ''); b.textContent = o.step.title;
-      b.onclick = async e => { e.stopPropagation(); if (!admin) return;
-        const { error } = await sb.from('goal_steps').update({ done: !o.step.done }).eq('id', o.step.id);
-        if (error){ toast('바꾸지 못했어요.'); return; } o.step.done = !o.step.done; b.classList.toggle('done', o.step.done); drawDone(); panel(g); }; }
+    if (o.step){ b.className = 'sat' + (o.step.done ? ' done' : ''); b.textContent = o.step.title; if (o.step.color) b.style.color = o.step.color;
+      b.onclick = e => { e.stopPropagation(); stepCard(o.step, g); }; }
     else { b.className = 'sat proj'; b.textContent = o.proj.title;
       b.onclick = e => { e.stopPropagation(); if (admin){ openEditor(o.proj); return; } const go = safeUrl(o.proj.url) || safeUrl(o.proj.repo_url); if (go) open(go, '_blank', 'noopener'); }; }
     b.addEventListener('pointerenter', () => paused = true); b.addEventListener('pointerleave', () => paused = false);
@@ -519,10 +544,9 @@ function buildOrbit(g){
   place();
 }
 function place(){
-  const W = view.clientWidth, H = view.clientHeight;
   sats.forEach(o => { const rx = o.rx[o.ring], ry = rx * (o.ring ? .38 : .36), a = o.off + ang * (o.ring ? .7 : 1);
-    const x = W / 2 + Math.cos(a) * rx, y = H / 2 + Math.sin(a) * ry, back = Math.sin(a) < -.2, w = o.w || (o.w = o.el.offsetWidth);
-    o.el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - 9)}px)`; o.el.classList.toggle('back2', back); });
+    const x = OC.x + Math.cos(a) * rx, y = OC.y + Math.sin(a) * ry, back = Math.sin(a) < -.2, w = o.w || (o.w = o.el.offsetWidth), h = o.h || (o.h = o.el.offsetHeight);
+    o.el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h / 2)}px)`; o.el.classList.toggle('back2', back); });
 }
 function spin(){ if (!focus) return; if (!paused && !still) ang += .003; place(); raf = requestAnimationFrame(spin); }
 function panel(g){
@@ -564,6 +588,62 @@ addEventListener('pointermove', e => {
 });
 const up = e => { tp.delete(e.pointerId); if (tp.size < 2) pinch = null; if (!drag) return; drag = null; view.classList.remove('grabbing'); setTimeout(() => dragged = false, 0); };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
+const SW = ['#6a70b0', '#8e97f2', '#f2ebd3', '#ffffff', '#ffd36b', '#ff8fa3', '#7fe0c8', '#9fd3ff'];
+const stepImg = st => st.image_path ? imgUrl(st.image_path) : safeUrl(st.image_url);
+function stepCard(st, g){
+  let c = $('#scard'); if (c) c.remove();
+  c = document.createElement('div'); c.className = 'scard'; c.id = 'scard'; c.onclick = e => e.stopPropagation();
+  ['pointerdown', 'wheel'].forEach(t => c.addEventListener(t, e => e.stopPropagation()));
+  const admin = !!(U.me && U.me.is_admin), img = stepImg(st);
+  if (!admin){
+    c.innerHTML = `<div class="top"><span>${esc(g.title)}</span><button type="button" aria-label="닫기">×</button></div>
+      <h3 style="color:${esc(st.color || '#f2ebd3')}">${esc(st.title)}</h3><span class="st${st.done ? ' on' : ''}">${st.done ? '■ DONE' : '□ ON THE WAY'}</span>
+      ${st.note ? `<p>${esc(st.note)}</p>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
+      ${safeUrl(st.link) ? `<a class="out" href="${esc(st.link)}" target="_blank" rel="noopener noreferrer">LINK ↗</a>` : ''}`;
+  } else {
+    let color = st.color || '', file = null, dropImg = false;
+    c.innerHTML = `<div class="top"><span>${esc(g.title)}</span><button type="button" aria-label="닫기">×</button></div>
+      <label>이름<input type="text" class="t" maxlength="80" value="${esc(st.title)}"></label>
+      <label class="ck"><input type="checkbox" class="d"${st.done ? ' checked' : ''}> 다 했어요</label>
+      <label>글자 색<div class="sw">${SW.map(k => `<button type="button" data-c="${k}" style="background:${k}" aria-label="${k}" aria-pressed="${k === color}"></button>`).join('')}<input type="color" class="cc" value="${color || '#6a70b0'}" aria-label="다른 색"></div></label>
+      <label>내용<textarea class="n" maxlength="4000">${esc(st.note || '')}</textarea></label>
+      <label>링크<input type="url" class="l" placeholder="https://" value="${esc(st.link || '')}"></label>
+      <label>사진<div class="row"><button type="button" class="pf">+ 파일</button><button type="button" class="pr"${img ? '' : ' hidden'}>사진 빼기</button></div><input type="url" class="iu" placeholder="또는 이미지 주소" value="${esc(st.image_path ? '' : (st.image_url || ''))}"><input type="file" class="fi" accept="image/*" hidden></label>
+      <div class="pv">${img ? `<img src="${esc(img)}" alt="">` : ''}</div>
+      <div class="row"><button type="button" class="btn sv">SAVE ✦</button><button type="button" class="x rm">지우기</button></div>`;
+    const q = sel => c.querySelector(sel), pv = src => q('.pv').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '';
+    c.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { color = b.dataset.c; c.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); q('.cc').value = color; });
+    q('.cc').oninput = e => { color = e.target.value; c.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', 'false')); };
+    q('.pf').onclick = () => q('.fi').click();
+    q('.fi').onchange = e => { file = e.target.files[0] || null; if (file){ dropImg = false; q('.iu').value = ''; pv(URL.createObjectURL(file)); q('.pr').hidden = false; } };
+    q('.iu').oninput = () => { const u = safeUrl(q('.iu').value.trim()); if (u){ file = null; pv(u); } };
+    q('.pr').onclick = () => { file = null; dropImg = true; q('.iu').value = ''; pv(''); q('.pr').hidden = true; };
+    q('.sv').onclick = async () => {
+      const link = q('.l').value.trim(), iu = q('.iu').value.trim(), title = q('.t').value.trim();
+      if (!title){ q('.t').focus(); return; }
+      if ((link && !safeUrl(link)) || (iu && !safeUrl(iu))){ toast('주소는 http:// 또는 https:// 로 시작해야 해요.'); return; }
+      q('.sv').disabled = true;
+      const row = { title, done: q('.d').checked, note: q('.n').value.trim() || null, link: link || null, color: color || null };
+      const old = st.image_path;
+      if (file){ const path = `steps/${st.id}-${Date.now()}.${(file.type.split('/')[1] || 'png').replace(/[^a-z0-9]/g, '')}`;
+        const up = await sb.storage.from('projects').upload(path, file, { contentType: file.type });
+        if (up.error){ toast('사진을 올리지 못했어요.'); q('.sv').disabled = false; return; }
+        row.image_path = path; row.image_url = null; }
+      else if (dropImg){ row.image_path = null; row.image_url = null; }
+      else if (iu){ row.image_path = null; row.image_url = iu; }
+      const { data, error } = await sb.from('goal_steps').update(row).eq('id', st.id).select().single();
+      q('.sv').disabled = false;
+      if (error){ toast('저장하지 못했어요.'); return; }
+      if (old && old !== data.image_path) sb.storage.from('projects').remove([old]);
+      Object.assign(st, data); toast('저장했어요.'); drawDone(); zoomTo(g.id, true); stepCard(st, g); };
+    q('.rm').onclick = async () => { if (!confirm(`"${st.title}"을(를) 지울까요?`)) return;
+      const { error } = await sb.from('goal_steps').delete().eq('id', st.id); if (error){ toast('지우지 못했어요.'); return; }
+      if (st.image_path) sb.storage.from('projects').remove([st.image_path]);
+      steps = steps.filter(x => x.id !== st.id); c.remove(); drawDone(); zoomTo(g.id, true); };
+  }
+  c.querySelector('.top button').onclick = () => c.remove();
+  document.body.appendChild(c);
+}
 view.addEventListener('click', e => {
   if (dragged || e.target.closest('.goal,.sat')) return;
   if (focus){ zoomOut(); return; }
