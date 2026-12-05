@@ -8,6 +8,11 @@
   const cv = document.createElement('canvas'); cv.className = 'sea'; cv.setAttribute('aria-hidden', 'true');
   abyss.prepend(cv);
   const g = cv.getContext('2d');
+  // while they chase (or swim off) the sharks are drawn here, over the whole screen, so they can follow you up out of the sea and into space
+  const sky = document.createElement('canvas'); sky.setAttribute('aria-hidden', 'true');
+  sky.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4';
+  document.body.appendChild(sky); const sg = sky.getContext('2d');
+  const chasing = () => mode === 'follow' || mode === 'leave';
   const CY = '#46f0dc', CY2 = '#7ff7ff', GOLD = '#f2d36b';
   let W = 0, H = 0, TOP = 0, dpr = 1, seeded = 0, CH = 0, off = 0;
   const vis = (y, m) => y > off - m && y < off + CH + m;
@@ -25,7 +30,7 @@
   function moveSharks(t){
     const b = DEEP(), k = W < 600 ? .7 : 1;
     let tgt = null;
-    if (mode === 'follow' && ptr){ const p = seaPt(ptr.x, ptr.y); tgt = { x: Math.max(b.x0, Math.min(b.x1, p.x)), y: Math.max(b.y0, Math.min(b.y1, p.y)) }; }
+    if (mode === 'follow' && ptr){ const p = seaPt(ptr.x, ptr.y); tgt = { x: Math.max(0, Math.min(W, p.x)), y: p.y }; }
     let allOut = true;
     for (const s of sharks){
       const L = (W < 600 ? 80 : 135) * s.sz;
@@ -36,8 +41,8 @@
         if (s.x < b.x0 || s.x > b.x1 || s.y < b.y0 || s.y > b.y1) turn(s, Math.atan2(cy - s.y + (s.oy * 60), cx - s.x + s.ox * W * .3), .035);
       } else if (mode === 'follow' && tgt){
         const tx = tgt.x + s.ox * 110, ty = tgt.y + s.oy * 70, d = Math.hypot(tx - s.x, ty - s.y);
-        turn(s, Math.atan2(ty - s.y, tx - s.x), .07);
-        v = Math.max(.5, Math.min(4.2, d * .025)) * k;
+        turn(s, Math.atan2(ty - s.y, tx - s.x), .13);
+        v = Math.max(1.2, Math.min(12, d * .06)) * k;
       } else if (mode === 'leave'){
         turn(s, s.x < W / 2 ? Math.PI + s.oy * .3 : s.oy * .3, .06);
         s.lv = Math.min(6, (s.lv || 1.5) + .06); v = s.lv * k;
@@ -59,8 +64,9 @@
     mode = 'leave'; ptr = null; travel = [];
   }
   // just words that surface and fade, no box around them
-  function monologue(t){
-    if (!line) return;
+  function monologue(t, c, dy){
+    if (!line || !c) return;
+    const g = c;
     const k = (t - line.t0) / 1000, a = k < .5 ? k / .5 : k < 2.6 ? 1 : Math.max(0, 1 - (k - 2.6) / 1.1);
     if (k > 3.8){ line = null; return; }
     g.save(); g.globalAlpha = a * .9; g.fillStyle = '#dbeef2'; g.font = '15px "Gowun Batang", serif'; g.textAlign = 'center';
@@ -210,30 +216,30 @@
     g.restore();
   }
   // pale sharks seen from below, roaming the black
-  function shark(s, t){
+  function shark(s, t, c = g){
     const L = (W < 600 ? 80 : 135) * s.sz, sw = Math.sin(t / (mode === 'follow' || mode === 'leave' ? 260 : 500) + s.ph) * .12;
-    g.save(); g.translate(s.x, s.y); g.rotate(s.h);
+    c.save(); c.translate(s.x, s.y); c.rotate(s.h);
     const al = .07 + s.sz * .22;
-    const grd = g.createLinearGradient(-L / 2, 0, L / 2, 0);
+    const grd = c.createLinearGradient(-L / 2, 0, L / 2, 0);
     grd.addColorStop(0, `rgba(150,180,195,${al * .4})`); grd.addColorStop(.6, `rgba(190,215,225,${al})`); grd.addColorStop(1, `rgba(170,200,212,${al * .8})`);
-    g.fillStyle = grd; g.beginPath();
+    c.fillStyle = grd; c.beginPath();
     // seen from below: long slender body, swept-back pectoral fins, a forked tail
-    g.moveTo(L * .5, 0);
-    g.quadraticCurveTo(L * .44, -L * .07, L * .25, -L * .075);
-    g.quadraticCurveTo(L * .12, -L * .08, L * .08, -L * .07);
-    g.quadraticCurveTo(-L * .02, -L * .2, -L * .12, -L * .27);          // left fin, swept back
-    g.quadraticCurveTo(-L * .06, -L * .12, -L * .04, -L * .06);
-    g.quadraticCurveTo(-L * .25, -L * .045, -L * .42, -L * .02 + sw * L * .08);
-    g.lineTo(-L * .58, -L * .13 + sw * L * .25);                         // upper tail lobe
-    g.lineTo(-L * .5, sw * L * .1);
-    g.lineTo(-L * .55, L * .08 + sw * L * .25);                          // lower tail lobe
-    g.lineTo(-L * .42, L * .02 + sw * L * .08);
-    g.quadraticCurveTo(-L * .25, L * .045, -L * .04, L * .06);
-    g.quadraticCurveTo(-L * .06, L * .12, -L * .12, L * .27);            // right fin
-    g.quadraticCurveTo(-L * .02, L * .2, L * .08, L * .07);
-    g.quadraticCurveTo(L * .12, L * .08, L * .25, L * .075);
-    g.quadraticCurveTo(L * .44, L * .07, L * .5, 0);
-    g.fill(); g.restore();
+    c.moveTo(L * .5, 0);
+    c.quadraticCurveTo(L * .44, -L * .07, L * .25, -L * .075);
+    c.quadraticCurveTo(L * .12, -L * .08, L * .08, -L * .07);
+    c.quadraticCurveTo(-L * .02, -L * .2, -L * .12, -L * .27);          // left fin, swept back
+    c.quadraticCurveTo(-L * .06, -L * .12, -L * .04, -L * .06);
+    c.quadraticCurveTo(-L * .25, -L * .045, -L * .42, -L * .02 + sw * L * .08);
+    c.lineTo(-L * .58, -L * .13 + sw * L * .25);                         // upper tail lobe
+    c.lineTo(-L * .5, sw * L * .1);
+    c.lineTo(-L * .55, L * .08 + sw * L * .25);                          // lower tail lobe
+    c.lineTo(-L * .42, L * .02 + sw * L * .08);
+    c.quadraticCurveTo(-L * .25, L * .045, -L * .04, L * .06);
+    c.quadraticCurveTo(-L * .06, L * .12, -L * .12, L * .27);            // right fin
+    c.quadraticCurveTo(-L * .02, L * .2, L * .08, L * .07);
+    c.quadraticCurveTo(L * .12, L * .08, L * .25, L * .075);
+    c.quadraticCurveTo(L * .44, L * .07, L * .5, 0);
+    c.fill(); c.restore();
   }
   function sparkle(s, t){
     const k = .55 + .45 * Math.sin(t / 1100 + s.t), r = s.r * k;
@@ -243,12 +249,26 @@
     g.quadraticCurveTo(s.x, s.y, s.x - r, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y - r * 1.6); g.fill(); g.restore();
   }
 
+  let skyOn = false;
+  function drawChase(t){
+    const want = chasing();
+    if (!want && !skyOn) return;
+    const vw = innerWidth, vh = innerHeight, d = Math.min(1.5, devicePixelRatio || 1);
+    if (sky.width !== Math.round(vw * d) || sky.height !== Math.round(vh * d)){ sky.width = Math.round(vw * d); sky.height = Math.round(vh * d); }
+    sg.setTransform(d, 0, 0, d, 0, 0); sg.clearRect(0, 0, vw, vh); skyOn = want;
+    if (!want) return;
+    const r = abyss.getBoundingClientRect(); sg.translate(r.left, r.top - TOP);       // sea coords -> screen
+    const y0 = TOP - r.top - 150, y1 = y0 + vh + 300;
+    sharks.forEach(s => { if (!s.out && s.y > y0 && s.y < y1) shark(s, t, sg); });
+    monologue(t, sg, r.top - TOP);
+  }
   function frame(t){
     if (!W) return;
     follow(); g.clearRect(0, off, W, CH);
     backdrop();
     if (!still) moveSharks(t);
-    sharks.forEach(s => { if (!s.out && vis(s.y, 100)) shark(s, t); });
+    if (!chasing()) sharks.forEach(s => { if (!s.out && vis(s.y, 100)) shark(s, t); });
+    drawChase(t);
     // fine specks drifting down
     for (const m of specks){
       m.y += still ? 0 : m.v; if (m.y > H) m.y = Y(.03);
@@ -366,7 +386,7 @@
     const f = hitFish(p, t);
     if (f){ e.stopPropagation(); e.preventDefault(); popFish(f, t); return; }
     const s = hitShark(p);
-    if (s){ e.stopPropagation(); e.preventDefault(); mode = 'follow'; followSince = t; travel = []; ptr = { x: e.clientX, y: e.clientY }; }
+    if (s){ e.stopPropagation(); e.preventDefault(); mode = 'follow'; followSince = t; travel = []; ptr = { x: e.clientX, y: e.clientY }; kick(); }
   }, true);
   let hov = false;
   addEventListener('pointermove', e => {
@@ -388,9 +408,11 @@
   const st = document.createElement('style'); st.textContent = 'html.sea-hover body{cursor:pointer}'; document.head.appendChild(st);
 
   let on = false, raf = 0;
-  const run = t => { if (!document.documentElement.classList.contains('paged')) frame(t); if (on && !still) raf = requestAnimationFrame(run); };
-  new IntersectionObserver(es => { const v = es.some(e => e.isIntersecting);
-    if (v && !on){ on = true; raf = requestAnimationFrame(run); } else if (!v){ on = false; cancelAnimationFrame(raf); } }, { rootMargin: '300px' }).observe(abyss);
+  let seen = false, loop = false;
+  const run = t => { if (!document.documentElement.classList.contains('paged')) frame(t);
+    on = seen || chasing() || skyOn; if (on && !still) raf = requestAnimationFrame(run); else loop = false; };
+  const kick = () => { if (!loop && !still){ loop = true; on = true; raf = requestAnimationFrame(run); } };
+  new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); if (seen) kick(); }, { rootMargin: '300px' }).observe(abyss);
   addEventListener('resize', () => { size(); frame(performance.now()); });
   addEventListener('scroll', () => { if (still || !on) frame(performance.now()); }, { passive: true });
   addEventListener('load', () => { size(); frame(performance.now()); });

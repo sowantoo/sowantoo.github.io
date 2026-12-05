@@ -35,6 +35,12 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .thing canvas{transition:transform .15s steps(2)}
 .thing:hover canvas,.thing:focus-visible canvas{animation:jig .4s steps(2) infinite}
 @keyframes jig{0%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}100%{transform:translate(0,0)}}
+.thing .bye{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font-family:Silkscreen,monospace;font-size:13px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;pointer-events:none;animation:byein .25s steps(2) both}
+.dark .thing .bye{color:var(--paper)}
+@keyframes byein{from{opacity:0;transform:translate(-50%,6px)}}
+.thing.leaving{pointer-events:none}
+.thing.leaving canvas{animation:none;transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .9s ease-in;transform:translate(60px,-220px) scale(.15);opacity:0}
+.thing.leaving .bye{transition:opacity .4s .3s;opacity:0}
 .thing.found::after{content:"✦";position:absolute;right:-12px;top:-12px;font-size:14px;color:var(--ink)}
 .dark .thing.found::after{color:var(--paper)}
 
@@ -473,7 +479,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <button class="thing" data-sprite="asteroid" data-decoy="그냥 돌이에요. 아주 오래된 돌." style="--x:88%;--y:28%" aria-label="떠다니는 물체"></button>
   <button class="thing" data-sprite="heart" data-decoy="누군가 두고 간 하트. 주인을 찾고 있어요." style="--x:52%;--y:50%" aria-label="떠다니는 물체"></button>
   <button class="thing" data-sprite="note" data-open="memo" style="--x:18%;--y:66%" aria-label="떠다니는 물체"></button>
-  <button class="thing" data-sprite="ufo" data-decoy="UFO가 손을 흔들고 사라졌어요." style="--x:68%;--y:74%" aria-label="떠다니는 물체"></button>
+  <button class="thing" data-sprite="ufo" data-bye style="--x:68%;--y:74%" aria-label="떠다니는 물체"></button>
   <button class="thing" data-sprite="sparkle" data-decoy="반짝이는 건 다 별은 아니에요." style="--x:36%;--y:84%" aria-label="떠다니는 물체"></button>
 </section>
 
@@ -803,6 +809,13 @@ function renderFound(){
   $('#hud').textContent = `✦ ${found.length}/${HIDDEN.length}`;
   $$('.thing').forEach(t => { const k = t.dataset.open || (t.dataset.fountain && 'fountain'); t.classList.toggle('found', !!k && found.includes(k)); });
 }
+// the ufo says bye, and is really gone (until next time)
+$$('.thing[data-bye]').forEach(b => b.addEventListener('click', () => {
+  if (document.body.classList.contains('editing') || b.querySelector('.bye')) return;
+  b.insertAdjacentHTML('beforeend', '<span class="bye">bye</span>');
+  setTimeout(() => b.classList.add('leaving'), 900);
+  setTimeout(() => { b.style.visibility = 'hidden'; }, 1900);
+}));
 $$('.thing[data-decoy]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('editing')) toast(b.dataset.decoy); }));
 const PAGES = { diary: 'diary.html', memo: 'memo.html', bucket: 'bucket.html' };
 $$('.thing[data-open]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.open; mark(k);
@@ -1928,5 +1941,6 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=16"></script>
+<script src="sea.js?v=17"></script>
+<script src="glow.js"></script>
 </body></html>

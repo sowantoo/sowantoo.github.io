@@ -45,5 +45,7 @@ window.U = (() => {
     sb.auth.getSession().then(({ data }) => loadMe(data.session));
     sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => loadMe(s), 0); });
   }
+  // the pointer lights up over things that can be pressed
+  { const gs = document.createElement('script'); gs.src = 'glow.js'; document.head.appendChild(gs); }
   return { sb, SB_URL, $, $$, esc, day, toast, get me(){ return me; }, onMe: f => listeners.push(f) };
 })();
