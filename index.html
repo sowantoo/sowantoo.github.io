@@ -234,6 +234,29 @@ html.paged .music{z-index:120}
 .toast{position:fixed;z-index:96;left:50%;top:max(60px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:4px 4px 0 var(--ink-soft)}
 
 /* ---------- PANELS: black, thin lines, one typeface per role ---------- */
+/* the little red pixel button beside MEMO: press it and something opens (a video, a page or a picture the admin chose) */
+.cats .peekbtn{position:relative;width:30px;height:24px;padding:0;align-self:center;flex:none}
+.peekbtn i{position:absolute;display:block}
+.peekbtn .base{left:2px;right:2px;bottom:4px;height:6px;background:var(--ink);box-shadow:0 2px 0 var(--ink-deep),0 4px 0 #0a0e4a;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%)}
+.peekbtn .cap{left:8px;right:8px;bottom:9px;height:9px;background:#ff5f73;box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -3px 0 #c43a50;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% 100%,0 100%);transition:transform .07s steps(2),box-shadow .07s steps(2)}
+.peekbtn:hover .cap,.peekbtn:focus-visible .cap{transform:translateY(-1px)}
+.peekbtn:active .cap,.peekbtn.down .cap{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffb3bc,inset 0 -1px 0 #c43a50}
+.peek{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.peek-card{background:#000;border:1px solid #2a2f66;width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column;min-width:0}
+.peek-card h2{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:.12em;color:var(--ink-soft)}
+.peek-body{padding:16px 22px 0;min-height:0;overflow:auto;display:grid;place-items:center}
+.peek-body .yt{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.peek-body .page{width:100%;height:min(72vh,760px);border:0;display:block;background:#fff}
+.peek-body img{max-width:100%;max-height:74vh;display:block;image-rendering:auto}
+.peek-body .empty{font-family:var(--font-text);font-size:15px;color:var(--ink-soft);padding:40px 0}
+.peek-foot{padding:12px 22px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
+.peek-foot a{color:var(--ink-soft)}.peek-foot a:hover{color:var(--paper)}
+.peek-foot form{display:flex;gap:10px;align-items:center;flex:1 1 320px}
+.peek-foot input{flex:1;min-width:0;font:inherit;font-size:12px;color:var(--paper);background:transparent;border:0;border-bottom:1px solid #2a2f66;padding:6px 2px}
+.peek-foot input:focus{outline:none;border-bottom-color:var(--ink-soft)}
+.peek-foot button{color:var(--ink-soft);font-family:var(--font-pixel);font-size:11px;letter-spacing:.08em}.peek-foot button:hover{color:var(--paper)}
 .veil{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .win{background:#000;border:1px solid #2a2f66;width:min(560px,100%);max-height:min(86vh,820px);display:flex;flex-direction:column;min-width:0;color:var(--paper)}
 .win-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 0 22px}
@@ -441,6 +464,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <nav class="cats" id="cats" aria-label="카테고리" aria-hidden="true">
   <button data-cat="guestbook">GUESTBOOK</button>
   <a href="memo.html">MEMO</a>
+  <button class="peekbtn" id="peekBtn" type="button" aria-label="눌러 보기" title="눌러 보기"><i class="base"></i><i class="cap"></i></button>
   <a href="diary.html">DIARY</a>
   <a href="bucket.html">BUCKET LIST</a>
   <a href="writing.html">WRITING</a>
@@ -453,6 +477,13 @@ input::placeholder,textarea::placeholder{color:#4b5190}
   <section class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="win-bar"><h2 id="winTitle"></h2><button class="win-x" id="winX" aria-label="닫기">X</button></div>
     <div class="win-body" id="winBody"></div>
+  </section>
+</div>
+<div class="peek" id="peek" hidden>
+  <section class="peek-card" role="dialog" aria-modal="true" aria-label="열어 본 것">
+    <div class="win-bar"><h2>✦ PEEK</h2><button class="win-x" id="peekX" aria-label="닫기">X</button></div>
+    <div class="peek-body" id="peekBody"></div>
+    <div class="peek-foot" id="peekFoot"></div>
   </section>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -982,12 +1013,54 @@ function stopMusic(){ wantPlay = false; setMusicUI(false); if (ytReady) yt.pause
 mBtn.addEventListener('click', () => playing ? stopMusic() : startMusic());
 /* 처음 아무 곳이나 누르면 음악 시작 (한 번만, 음악 버튼 자체는 제외) */
 function firstTouch(e){
-  if (e.target.closest && e.target.closest('#music')) return;
+  if (e.target.closest && e.target.closest('#music,#peekBtn,#peek')) return;
   removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
   if (!startMusic.auto && !playing){ startMusic.auto = true; startMusic(); }
 }
 addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
 mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); });
+
+
+/* ---------- PEEK: the red pixel button beside MEMO opens what the admin put there ---------- */
+(function(){
+  const box = $('#peek'), body = $('#peekBody'), foot = $('#peekFoot'), btn = $('#peekBtn');
+  let url = '', paused = false;
+  if (sb) sb.from('site_config').select('value').eq('key', 'peek').maybeSingle().then(({ data }) => { if (data && data.value && data.value.url) url = data.value.url; });
+  const ytOf = v => { const m = (v || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; };
+  const isImg = v => /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(v || '') || /^data:image\//.test(v || '');
+  const okUrl = v => /^https?:\/\//i.test(v || '');
+  function show(){
+    const id = ytOf(url);
+    if (!url) body.innerHTML = '<p class="empty">아직 아무것도 없어요.</p>';
+    else if (id) body.innerHTML = `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    else if (isImg(url)) body.innerHTML = `<img src="${esc(url)}" alt="">`;
+    else body.innerHTML = `<iframe class="page" src="${esc(url)}" title="웹 화면" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>`;
+    const admin = !!(me && me.is_admin);
+    foot.innerHTML = `${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>` : '<span></span>'}
+      ${admin ? `<form id="peekForm"><input id="peekUrl" type="url" value="${esc(url)}" placeholder="유튜브 · 웹 주소 · 이미지 주소" aria-label="링크"><button>SAVE</button></form>` : ''}`;
+    const f = $('#peekForm');
+    if (f) f.onsubmit = async e => { e.preventDefault();
+      const v = $('#peekUrl').value.trim();
+      if (v && !okUrl(v)){ toast('http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.'); return; }
+      const { error } = sb ? await sb.from('site_config').upsert({ key: 'peek', value: { url: v }, updated_at: new Date().toISOString() }) : { error: 1 };
+      if (error){ toast('저장하지 못했어요.'); return; }
+      url = v; toast('바꿨어요.'); show(); };
+  }
+  function openPeek(){
+    // a video in the window: let the background song rest meanwhile
+    if (ytOf(url) && playing && yt && yt.pauseVideo){ yt.pauseVideo(); paused = true; }
+    show(); box.hidden = false; $('#peekX').focus();
+  }
+  function closePeek(){
+    box.hidden = true; body.innerHTML = ''; foot.innerHTML = '';
+    if (paused && yt && yt.playVideo){ yt.playVideo(); } paused = false;
+    btn.focus({ preventScroll: true });
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); btn.classList.add('down'); setTimeout(() => btn.classList.remove('down'), 140); setTimeout(openPeek, 120); });
+  $('#peekX').onclick = closePeek;
+  box.addEventListener('click', e => { if (e.target === box) closePeek(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden){ e.stopPropagation(); closePeek(); } }, true);
+})();
 
 /* ---------- guestbook: write from NEBULA SCAN 01 ---------- */
 $('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#scanGb'); open('guestbook'); loadGB(); });
@@ -1015,7 +1088,7 @@ function stamp(x, y, ang){
   ink.appendChild(sp);
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast,[contenteditable="true"]');
+const blocked = t => t.closest('button,a,input,textarea,label,.veil,.peek,.waterbar,nav,.toast,[contenteditable="true"]');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
@@ -1494,5 +1567,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=10"></script>
+<script src="sea.js?v=11"></script>
 </body></html>
