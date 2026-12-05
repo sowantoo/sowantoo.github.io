@@ -296,10 +296,29 @@
   }
   function allPopped(){ const p = document.getElementById('poem'); if (p) p.classList.add('show'); }
   const busy = () => document.body.classList.contains('editing');
+  // easter egg: double-click the coordinates in the shallows and rewrite them; the fish all go, and the poem is written
+  const coord = document.getElementById('seaCoord');
+  if (coord) coord.addEventListener('dblclick', e => {
+    if (busy() || coord.isContentEditable) return;
+    e.preventDefault(); e.stopPropagation();
+    const before = coord.dataset.t || '';
+    coord.textContent = before; coord.contentEditable = 'true'; coord.focus();
+    const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(coord); sel.removeAllRanges(); sel.addRange(rg);
+    const done = keep => {
+      coord.removeEventListener('blur', onBlur); coord.removeEventListener('keydown', onKey);
+      const now = keep ? coord.textContent.replace(/\s+/g, ' ').trim() : '';
+      coord.contentEditable = 'false'; coord.textContent = '';
+      if (now) coord.dataset.t = now;
+      if (now && now !== before){ const t = performance.now(); if (fish.length) fish.forEach(f => f.pop == null && popFish(f, t)); else allPopped(); }
+    };
+    const onBlur = () => done(true);
+    const onKey = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); coord.blur(); } if (ev.key === 'Escape'){ ev.preventDefault(); coord.textContent = before; coord.blur(); } };
+    coord.addEventListener('blur', onBlur); coord.addEventListener('keydown', onKey);
+  });
   // clicks on a fish or a shark belong to the sea (they don't start the ink on the background)
   document.addEventListener('pointerdown', e => {
     if (busy() || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,nav')) return;
+    if (e.target.closest && e.target.closest('button,a,input,textarea,label,.veil,nav,#seaCoord')) return;
     const r = abyss.getBoundingClientRect(); if (e.clientY < r.top - TOP || e.clientY > r.bottom) return;
     const p = seaPt(e.clientX, e.clientY), t = performance.now();
     const f = hitFish(p, t);

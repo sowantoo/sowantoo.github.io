@@ -48,6 +48,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .dark .frag{color:var(--paper)}
 /* the poem in the shallows: only shows once every glowing fish has been popped (always visible while editing) */
 .frag.poem{width:min(520px,76vw);max-width:none;font-size:15px;line-height:2;white-space:pre-line;color:#cfeff2;opacity:0;visibility:hidden;transition:opacity 3s ease,visibility 0s 3s}
+/* the coordinates in the shallows: double-click to rewrite them (an easter egg) */
+#seaCoord{pointer-events:auto;cursor:text}
+#seaCoord[contenteditable="true"]{outline:none;border-bottom:1px solid var(--ink-soft);caret-color:var(--paper)}
+#seaCoord[contenteditable="true"]::before{content:none}
 .frag.poem.show{opacity:1;visibility:visible;transition:opacity 3s ease}
 body.editing .frag.poem{opacity:.9;visibility:visible;transition:none}
 .dark .frag.box{background:var(--ink-deep);border-color:var(--paper);box-shadow:3px 3px 0 var(--paper)}
@@ -275,6 +279,17 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 .gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
 .gb-entry footer{display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.gb-entry .sealed{color:var(--ink-soft);font-size:13px;font-family:var(--font-ui)}
+.gb-entry .lock{font-family:var(--font-pixel);font-size:10px;letter-spacing:.08em;color:var(--ink-soft);margin-left:8px}
+.gb-entry .reply{margin:4px 0 0 14px;padding-left:12px;border-left:1px solid #2a2f66;display:grid;gap:2px}
+.gb-entry .reply b{font-family:var(--font-pixel);font-weight:400;font-size:10px;letter-spacing:.08em;color:var(--ink-soft)}
+.gb-entry .reply p{font-size:14px}
+.gb-entry .rform{display:grid;gap:8px;margin:4px 0 0 14px}
+.gb-entry .rform textarea{min-height:64px}
+.gb-entry .rform div{display:flex;gap:14px;justify-content:flex-end}
+.gb-form .secret{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-soft);cursor:pointer;margin:2px 0 4px}
+.gb-form .secret input{appearance:none;width:14px;height:14px;border:1px solid var(--ink-soft);margin:0;display:grid;place-content:center;flex:none}
+.gb-form .secret input:checked{background:var(--ink-soft)}
 .gb-form,.form{display:grid;gap:14px}
 .form label,.gb-form label{display:grid;gap:2px;font-size:12px;color:var(--ink-soft)}
 .note{margin:-10px 0 0;font-size:11px;color:#4b5190;min-height:0}
@@ -390,7 +405,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 <section class="layer dark" id="abyss" data-depth="DEPTH -4,000 M" aria-label="심해">
   <canvas class="stars" data-tone="dark" data-seed="61"></canvas>
   <div class="frag pix" style="left:10%;top:93%" data-t="YOU HAVE REACHED THE BOTTOM (ALMOST)" aria-hidden="true"></div>
-  <div class="frag mono v wide" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
+  <div class="frag mono v wide" id="seaCoord" style="right:4%;top:50%" data-t="-20.182263553217, 150.45770983612" aria-hidden="true"></div>
   <div class="frag serif poem" id="poem" style="left:14%;top:7%" data-t="공룡은 운석 충돌로 사랑했다고 추정된다
 현재 사랑이 임박한 생물은 5백 종이 넘는다
 우리 모두 사랑 위기종을 보호합시다
@@ -720,7 +735,7 @@ const GB_SAMPLE = [{n:'지나가던 위성',d:'2026.12.03',m:'알 아직 안 깨
 const SB_URL = 'https://pauevgilcdmjiksygqlp.supabase.co';
 const SB_KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-let GB = [], DIARY_ROWS = [], me = null, current = null;
+let GB = [], DIARY_ROWS = [], me = null, current = null, gbReplying = null;
 let gbState = 'loading', diaryState = 'loading';
 const cid = store.get('cid', null) || (() => { const v = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); store.set('cid', v); return v; })();
 let liked = new Set(store.get('liked', []));
@@ -728,7 +743,7 @@ const fmt = ts => { const t = new Date(ts); return `${t.getFullYear()}.${String(
 const rerender = k => { if (current === k && !veil.hidden) open(k, true); };
 async function loadGB(){
   if (!sb){ gbState = 'error'; return; }
-  const { data, error } = await sb.from('guestbook').select('id,name,message,like_count,created_at').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = await sb.rpc('guestbook_list', { p_client: cid });
   if (error){ gbState = 'error'; } else { GB = data; gbState = 'ok'; }
   rerender('guestbook');
 }
@@ -746,6 +761,7 @@ async function loadMe(session){
   }
   $('#acct').textContent = me ? me.nickname : 'LOG IN';
   ['guestbook','diary','account'].forEach(rerender);
+  loadGB();                                          // who I am decides which secret entries I can read
   window.__syncEdit && __syncEdit();
 }
 if (sb){
@@ -822,18 +838,41 @@ const views = {
       <form class="gb-form" id="gbForm">
         <label for="gbName" class="hint">이름 또는 별명</label><input id="gbName" maxlength="24" placeholder="지나가던 행성" value="${me ? esc(me.nickname) : ''}" required>
         <label for="gbMsg" class="hint">남길 말</label><textarea id="gbMsg" maxlength="300" placeholder="이 우주에 흔적 남기기" required></textarea>
+        <label class="secret"><input type="checkbox" id="gbSecret"> 비밀로 남기기 <span class="hint">(나와 주인만 볼 수 있어요)</span></label>
         <div><button class="btn">SIGN ✦ 남기기</button></div><p class="err" id="gbErr" hidden></p>
       </form>
       ${gbState === 'loading' ? '<p class="hint">불러오는 중…</p>' : gbState === 'error' ? '<p class="err">방명록을 불러오지 못했어요.</p>' : ''}
-      <div class="gb">${GB.map(e=>`<article class="gb-entry"><header><span>✦ ${esc(e.name)}</span><span>${fmt(e.created_at)}</span></header><p>${esc(e.message)}</p>
-        <footer>${me && me.is_admin ? `<button class="del" data-del-gb="${e.id}">삭제</button>` : ''}<button class="like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></footer></article>`).join('')}</div>`,
+      <div class="gb">${GB.map(e=>{ const admin = !!(me && me.is_admin), open = e.message != null;
+        return `<article class="gb-entry"><header><span>✦ ${esc(e.name)}${e.secret ? '<span class="lock">🔒 SECRET</span>' : ''}</span><span>${fmt(e.created_at)}</span></header>
+        ${open ? `<p>${esc(e.message)}</p>` : '<p class="sealed">비밀 방명록이에요.</p>'}
+        ${e.reply && open && gbReplying !== e.id ? `<div class="reply"><b>↳ REPLY · ${fmt(e.replied_at)}</b><p>${esc(e.reply)}</p></div>` : ''}
+        ${admin && gbReplying === e.id ? `<form class="rform" data-rform="${e.id}"><textarea maxlength="500" placeholder="답글" aria-label="답글">${esc(e.reply || '')}</textarea>
+          <div><button type="button" class="del" data-rcancel>취소</button>${e.reply ? '<button type="button" class="del" data-rclear>답글 지우기</button>' : ''}<button class="del">저장</button></div></form>` : ''}
+        <footer>${admin && gbReplying !== e.id ? `<button class="del" data-reply="${e.id}">${e.reply ? '답글 고치기' : '답글'}</button>` : ''}${e.mine || admin ? `<button class="del" data-secret="${e.id}">${e.secret ? '공개로 바꾸기' : '비밀로 바꾸기'}</button>` : ''}${admin ? `<button class="del" data-del-gb="${e.id}">삭제</button>` : ''}<button class="like" data-like="${e.id}" aria-pressed="${liked.has(e.id)}" aria-label="좋아요">♥ ${e.like_count}</button></footer></article>`; }).join('')}</div>`,
       bind(){
         $('#gbForm').onsubmit = async ev => { ev.preventDefault(); const name=$('#gbName').value.trim(), message=$('#gbMsg').value.trim(); if(!name||!message) return;
           if (!sb) return; const btn = ev.target.querySelector('button'); btn.disabled = true;
-          const { data, error } = await sb.from('guestbook').insert({ name, message }).select('id,name,message,like_count,created_at').single();
+          const secret = $('#gbSecret').checked;
+          const { data, error } = await sb.rpc('sign_guestbook', { p_name: name, p_message: message, p_secret: secret, p_client: cid });
           btn.disabled = false;
-          if (error){ const e = $('#gbErr'); e.textContent = '남기지 못했어요: ' + error.message; e.hidden = false; return; }
-          GB.unshift(data); window.__stampNext && window.__stampNext({ n: name, m: message }); close(); toast('배경을 드래그해 보세요.'); };
+          if (error || !data || !data[0]){ const e = $('#gbErr'); e.textContent = '남기지 못했어요: ' + (error ? error.message : ''); e.hidden = false; return; }
+          GB.unshift(data[0]); close();
+          // a secret entry is never written on the background
+          if (secret) toast('비밀로 남겼어요.'); else { window.__stampNext && window.__stampNext({ n: name, m: message }); toast('배경을 드래그해 보세요.'); } };
+        $$('[data-secret]').forEach(b => b.onclick = async () => { const id = +b.dataset.secret, row = GB.find(x => x.id === id); if (!row) return;
+          b.disabled = true;
+          const { data, error } = await sb.rpc('set_guestbook_secret', { p_id: id, p_secret: !row.secret, p_client: cid });
+          if (error || !data){ b.disabled = false; toast('바꾸지 못했어요.'); return; }
+          toast(row.secret ? '공개로 바꿨어요.' : '비밀로 바꿨어요.'); loadGB(); });
+        $$('[data-reply]').forEach(b => b.onclick = () => { gbReplying = +b.dataset.reply; rerender('guestbook'); const t = $(`[data-rform="${gbReplying}"] textarea`); t && t.focus(); });
+        $$('[data-rform]').forEach(f => {
+          const id = +f.dataset.rform, send = async text => {
+            const { data, error } = await sb.rpc('reply_guestbook', { p_id: id, p_reply: text });
+            if (error || !data){ toast('답글을 저장하지 못했어요.'); return; }
+            gbReplying = null; toast(text ? '답글을 달았어요.' : '답글을 지웠어요.'); loadGB(); };
+          f.onsubmit = ev => { ev.preventDefault(); send(f.querySelector('textarea').value.trim()); };
+          f.querySelector('[data-rcancel]').onclick = () => { gbReplying = null; rerender('guestbook'); };
+          const c = f.querySelector('[data-rclear]'); if (c) c.onclick = () => send(''); });
         $$('[data-like]').forEach(b => b.onclick = async () => { const id = +b.dataset.like; b.disabled = true;
           const { data, error } = await sb.rpc('toggle_like', { p_entry: id, p_client: cid }); b.disabled = false;
           if (error || !data || !data[0]) { toast('좋아요를 누르지 못했어요.'); return; }
@@ -956,7 +995,8 @@ $('#scanGb').addEventListener('click', e => { e.stopPropagation(); opener = $('#
 /* ---------- guestbook ink: drag on background to stamp entries letter by letter ---------- */
 const ink = $('#inkLayer');
 /* only the newest guestbook message is written on the background, over and over as you drag */
-const newestMsg = () => ((GB[0] && GB[0].message) || (!GB.length && GB_SAMPLE[0].m) || '').replace(/\s+/g, ' ').trim();
+const newestPublic = () => GB.find(e => !e.secret && e.message);
+const newestMsg = () => (((newestPublic() || {}).message) || (!GB.length && GB_SAMPLE[0].m) || '').replace(/\s+/g, ' ').trim();
 let sentence = '', idx = 0;
 function nextSentence(){ const m = newestMsg(); sentence = m ? `${m}   ` : ''; idx = 0; }
 // a message just written becomes the newest, so start it from its first letter
@@ -975,7 +1015,7 @@ function stamp(x, y, ang){
   ink.appendChild(sp);
   return Math.max(ctxM.measureText(ch).width, 6) + 1;
 }
-const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast');
+const blocked = t => t.closest('button,a,input,textarea,label,.veil,.waterbar,nav,.toast,[contenteditable="true"]');
 /* an instant click does nothing (or picks a star as the cursor); a press of 0.5s or more, or a drag, stamps */
 let pending = null;
 function beginStamp(x, y, ang){
@@ -1454,5 +1494,5 @@ renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=9"></script>
+<script src="sea.js?v=10"></script>
 </body></html>
