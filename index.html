@@ -1700,8 +1700,9 @@ core.addEventListener('animationend', () => core.classList.remove('wiggle'));
 core.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); coreSeen(); setCats(!cats.classList.contains('on')); } });
 addEventListener('pointerdown', e => { if (cats.classList.contains('on') && !e.target.closest('#cats, #coreStar')) setCats(false); });
 $$('[data-cat]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.cat; setCats(false);
+  const k = b.dataset.cat;
   if (k === 'guestbook'){ openPage('guestbook.html'); return; }
+  setCats(false);
   opener = core; open(k);
 }));
 
@@ -1715,9 +1716,10 @@ function pageOf(u){
     const f = x.pathname.split('/').pop(); return PAGE_RE.test(f) ? f + x.search + x.hash : null; } catch { return null; }
 }
 const baseTitle = document.title;
-let pageFrame = null;
+let pageFrame = null, catsBack = false;
 function openPage(p, fromHistory){
   p = pageOf(p); if (!p) return;
+  if (!pageFrame) catsBack = cats.classList.contains('on');
   setCats(false); close();
   if (pageFrame && !pageFrame.hidden && pageFrame.dataset.p === p) return;
   if (pageFrame) pageFrame.remove();
@@ -1729,6 +1731,7 @@ function openPage(p, fromHistory){
   const kind = p.split('.')[0];
   if (kind === 'memo' && !reduce) pill(pageFrame, () => document.documentElement.classList.add('paged'));
   else if (kind === 'diary' && !reduce) web(pageFrame, () => document.documentElement.classList.add('paged'));
+  else if (kind === 'project' && !reduce) swirl(pageFrame, () => document.documentElement.classList.add('paged'));
   else if (kind === 'bucket' && !reduce){ const fr = pageFrame; fr.style.visibility = 'hidden';
     clouds(() => { fr.style.visibility = ''; document.documentElement.classList.add('paged'); }); }
   else pour(pageFrame, kind, () => document.documentElement.classList.add('paged'));
@@ -1894,10 +1897,33 @@ function pour(fr, kind, done){
   };
   requestAnimationFrame(step);
 }
+/* the project door: thin white lines whirl out from the middle, and the page opens in a widening circle behind them */
+function swirl(fr, done){
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.className = 'pour'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2 + 30, T = 1300, t0 = performance.now(), ARMS = 3;
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, out = x => 1 - Math.pow(1 - x, 3);
+  if (POUR.project) fr.style.background = POUR.project.bg;
+  fr.style.clipPath = 'circle(0px at 50% 50%)';
+  const step = now => {
+    const t = Math.min(1, (now - t0) / T), reach = R * 1.2 * ease(Math.min(1, t / .8)), turn = t * Math.PI * 2.4;
+    fr.style.clipPath = t < 1 ? `circle(${(R * out(Math.max(0, (t - .3) / .7))).toFixed(1)}px at 50% 50%)` : '';
+    g.clearRect(0, 0, W, H);
+    g.globalAlpha = t < .7 ? 1 : Math.max(0, (1 - t) / .3);
+    g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.lineCap = 'round';
+    for (let a = 0; a < ARMS; a++){ g.beginPath();
+      for (let i = 0; i <= 140; i++){ const s = i / 140, r = s * reach, ang = turn + a * Math.PI * 2 / ARMS + s * Math.PI * 3.2;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke(); }
+    if (t < 1) requestAnimationFrame(step); else { cv.remove(); done(); }
+  };
+  requestAnimationFrame(step);
+}
 function closePage(fromHistory){
   if (!pageFrame || pageFrame.hidden) return;
   const fr = pageFrame; pageFrame = null; document.title = baseTitle;
-  const gone = () => { fr.remove(); document.documentElement.classList.remove('paged'); };
+  const gone = () => { fr.remove(); document.documentElement.classList.remove('paged'); if (catsBack){ catsBack = false; setCats(true); } };
   if (/^bucket\.html/.test(fr.dataset.p || '') && !reduce) clouds(gone, true); else gone();
   if (!fromHistory) history.pushState({}, '', location.pathname);
 }
