@@ -288,6 +288,7 @@ canvas.pour{position:fixed;inset:0;width:100%;height:100%;z-index:111;pointer-ev
 .www .cur.press svg{transform:scale(.88)}
 #pageFrame.fadein{animation:frin .4s ease both}@keyframes frin{from{opacity:0}}
 html.paged{overflow:hidden}
+html.paged .veil{z-index:130}
 html.veiled .thing canvas,html.veiled .thing,html.veiled .core,html.veiled .ring{animation-play-state:paused!important}
 html.paged .music{z-index:120}
 .music{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-family:var(--font-pixel);font-size:12px;color:var(--ink-soft);padding:6px 4px}
@@ -1173,7 +1174,10 @@ const views = {
             if (error) throw new Error('아이디나 비밀번호가 맞지 않아요.');
             toast(mode === 'signup' ? '가입했어요.' : '로그인했어요.'); close();
             const back = loginBack || new URLSearchParams(location.search).get('back'); loginBack = null;
-            if (['diary.html', 'memo.html', 'project.html', 'bucket.html', 'writing.html'].includes(back)) openPage(back);
+            if (pageFrame && !pageFrame.hidden){ const fw = pageFrame.contentWindow;
+              try { fw.U && fw.U.sb && fw.U.sb.auth.getSession(); } catch (e) {}
+              setTimeout(() => { try { if (fw.U && !fw.U.me) fw.location.reload(); } catch (e) {} }, 900); }
+            else if (['diary.html', 'memo.html', 'project.html', 'bucket.html', 'writing.html'].includes(back)) openPage(back);
           } catch (x) { err.textContent = x.message; err.hidden = false; }
           btn.disabled = false; };
       } }; }
@@ -2025,9 +2029,9 @@ function hookFrame(){
     const url = new URL(a.getAttribute('href'), w.location.href); if (url.origin !== location.origin) return;
     const f = url.pathname.split('/').pop();
     if (f === '' || f === 'index.html'){
-      e.preventDefault(); closePage();
-      if (url.searchParams.has('login')){ loginBack = url.searchParams.get('back'); opener = $('#acct'); open('account'); }
-      return;
+      e.preventDefault();
+      if (url.searchParams.has('login')){ loginBack = null; opener = null; views.account.mode = 'login'; open('account'); return; }
+      closePage(); return;
     }
     if (pageOf(url.href)){ e.preventDefault(); w.location.replace(url.href); }
   });
