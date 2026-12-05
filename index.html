@@ -61,7 +61,7 @@ body.editing .frag.poem{opacity:.9;visibility:visible;transition:none}
 #scanGb{z-index:6;cursor:pointer}
 #dustTile{z-index:6;cursor:pointer;pointer-events:auto;padding:0}
 /* DUST: a flood of old-internet pop-up ads */
-.ads{position:fixed;inset:0;z-index:88;pointer-events:none}
+.ads{position:absolute;left:0;top:0;width:100%;z-index:88;pointer-events:none;overflow:hidden}
 .ad{position:absolute;pointer-events:auto;background:#000;border:2px solid var(--c);box-shadow:4px 4px 0 var(--c2);min-width:150px;max-width:min(260px,70vw);font-family:var(--font-pixel);color:var(--paper);user-select:none}
 .ad .ab{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c);color:#000;font-size:10px;letter-spacing:.06em;padding:3px 4px 3px 7px;white-space:nowrap;overflow:hidden}
 .ad .ab button{width:16px;height:16px;line-height:14px;border:2px solid #000;background:var(--paper);color:#000;font-family:var(--font-pixel);font-size:10px;padding:0;flex:none}
@@ -1016,7 +1016,7 @@ mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstT
   let layer = null, closer = null, timers = [], blinkers = [];
   function ensure(){
     if (layer) return;
-    layer = document.createElement('div'); layer.className = 'ads'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
+    layer = document.createElement('div'); layer.className = 'ads'; layer.style.height = document.documentElement.scrollHeight + 'px'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
     closer = document.createElement('button'); closer.className = 'adsclose'; closer.textContent = 'CLOSE ALL ✕'; closer.onclick = clearAll; document.body.appendChild(closer);
   }
   function clearAll(){
@@ -1035,14 +1035,15 @@ mBtn.addEventListener('click', () => { removeEventListener('pointerdown', firstT
     // flicker like a cheap gif
     if (!reduce){ let on = false; blinkers.push(setInterval(() => { on = !on; paint(cv, SPR[k], !on); }, 220 + Math.random() * 260)); }
     ad.querySelector('.ab button').onclick = e => { e.stopPropagation(); ad.remove(); if (layer && !layer.children.length) clearAll(); };
-    ac.onclick = () => burst(3);                                   // clicking an ad only brings more ads
+    ac.onclick = () => burst(8);                                   // clicking an ad only brings more ads
     layer.appendChild(ad);
     const r = ad.getBoundingClientRect();
-    ad.style.left = Math.round(Math.random() * Math.max(0, innerWidth - r.width - 8) + 4) + 'px';
-    ad.style.top = Math.round(Math.random() * Math.max(0, innerHeight - r.height - 60) + 8) + 'px';
+    const W = document.documentElement.clientWidth, H = innerHeight * 1.6;          // a little past the screen, above and below
+    ad.style.left = Math.round(Math.random() * Math.max(0, W - r.width - 8) + 4) + 'px';
+    ad.style.top = Math.round(scrollY - innerHeight * .3 + Math.random() * Math.max(0, H - r.height)) + 'px';
   }
-  function burst(n){ for (let i = 0; i < n; i++) timers.push(setTimeout(one, i * (reduce ? 0 : 70))); }
-  tile.addEventListener('click', e => { e.stopPropagation(); burst(narrow ? 12 : 22); });
+  function burst(n){ for (let i = 0; i < n; i++) timers.push(setTimeout(one, i * (reduce ? 0 : 28))); }
+  tile.addEventListener('click', e => { e.stopPropagation(); burst(narrow ? 30 : 60); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && layer) clearAll(); });
 })();
 
