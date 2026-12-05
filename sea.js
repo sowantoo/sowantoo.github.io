@@ -194,15 +194,17 @@
     const body = g.createRadialGradient(x, y, rx * .1, x, y, rx);
     body.addColorStop(0, 'rgba(40,170,230,.04)'); body.addColorStop(.75, 'rgba(50,190,250,.1)'); body.addColorStop(1, 'rgba(90,220,255,.32)');
     g.fillStyle = body; g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI, 0); g.quadraticCurveTo(x, y + ry * .35, x - rx, y); g.fill();
-    g.strokeStyle = 'rgba(110,225,255,.55)'; g.lineWidth = 1.2; g.shadowColor = '#4fd8ff'; g.shadowBlur = 10; g.stroke();
+    g.strokeStyle = 'rgba(79,216,255,.12)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = 'rgba(110,225,255,.55)'; g.lineWidth = 1.2; g.stroke();
     // fine frills along the rim
-    g.shadowBlur = 0; g.strokeStyle = 'rgba(110,225,255,.22)'; g.lineWidth = 1;
-    for (let a = Math.PI; a <= Math.PI * 2; a += .12){ const cx = x + Math.cos(a) * rx, cy = y + Math.sin(a) * ry; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 4, cy + Math.sin(a) * 4); g.stroke(); }
+    g.strokeStyle = 'rgba(110,225,255,.22)'; g.lineWidth = 1; g.beginPath();
+    for (let a = Math.PI; a <= Math.PI * 2; a += .12){ const cx = x + Math.cos(a) * rx, cy = y + Math.sin(a) * ry; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 4, cy + Math.sin(a) * 4); } g.stroke();
     // the four loops
-    g.strokeStyle = 'rgba(120,235,255,.5)'; g.lineWidth = 1.4; g.shadowColor = '#4fd8ff'; g.shadowBlur = 6;
-    for (let q = 0; q < 4; q++){ const a = q * Math.PI / 2 + .6 + p * .05; g.beginPath(); g.ellipse(x + Math.cos(a) * rx * .22, y - ry * .38 + Math.sin(a) * ry * .18, rx * .13, ry * .1, a, 0, Math.PI * 2); g.stroke(); }
+    g.beginPath();
+    for (let q = 0; q < 4; q++){ const a = q * Math.PI / 2 + .6 + p * .05, ex = x + Math.cos(a) * rx * .22, ey = y - ry * .38 + Math.sin(a) * ry * .18;
+      g.moveTo(ex + Math.cos(a) * rx * .13, ey + Math.sin(a) * rx * .13); g.ellipse(ex, ey, rx * .13, ry * .1, a, 0, Math.PI * 2); }
+    g.strokeStyle = 'rgba(79,216,255,.14)'; g.lineWidth = 5; g.stroke(); g.strokeStyle = 'rgba(120,235,255,.5)'; g.lineWidth = 1.4; g.stroke();
     // threads
-    g.shadowBlur = 0; g.strokeStyle = 'rgba(110,225,255,.16)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(110,225,255,.16)'; g.lineWidth = 1;
     for (let k = -3; k <= 3; k++){ g.beginPath(); let px = x + k * rx * .22, py = y + ry * .05; g.moveTo(px, py);
       for (let s = 1; s <= 10; s++){ py += j.r * .22; px += Math.sin(t / 700 + s * .7 + k + j.ph) * 2.2; g.lineTo(px, py); } g.stroke(); }
     g.restore();
@@ -235,8 +237,9 @@
   }
   function sparkle(s, t){
     const k = .55 + .45 * Math.sin(t / 1100 + s.t), r = s.r * k;
-    g.save(); g.globalAlpha = .35 + .5 * k; g.fillStyle = s.c; g.shadowColor = s.c; g.shadowBlur = 8;
-    g.beginPath(); g.moveTo(s.x, s.y - r * 1.6); g.quadraticCurveTo(s.x, s.y, s.x + r, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y + r * 1.6);
+    g.save(); g.fillStyle = s.c;
+    g.globalAlpha = (.35 + .5 * k) * .18; g.beginPath(); g.arc(s.x, s.y, r * 1.5, 0, 7); g.fill();     // soft halo
+    g.globalAlpha = .35 + .5 * k; g.beginPath(); g.moveTo(s.x, s.y - r * 1.6); g.quadraticCurveTo(s.x, s.y, s.x + r, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y + r * 1.6);
     g.quadraticCurveTo(s.x, s.y, s.x - r, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y - r * 1.6); g.fill(); g.restore();
   }
 
