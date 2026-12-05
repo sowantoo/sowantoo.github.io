@@ -265,14 +265,14 @@ const SIZE = { eye: 1, capsule: 1.45, mushroom: 1.1, pill: .85, rod: 1.15 };
 function drawThing(c, kind, s, rot, seed){ c.save(); c.rotate(rot); DRAW[kind](c, s, rand(seed)); c.restore(); }
 // the same things, crushed into pixel art: drawn small, hard edges, a few colour steps, ordered dither
 const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16 - .5), PX = 3;
-function pix(kind, s, rot, seed){
+function pix(kind, s, rot, seed, bright = 1){
   const n = Math.ceil(s * 1.5 / PX), cv = document.createElement('canvas'); cv.width = cv.height = n;
   const c = cv.getContext('2d', { willReadFrequently: true }); c.translate(n / 2, n / 2); c.scale(1 / PX, 1 / PX); drawThing(c, kind, s, rot, seed);
   const im = c.getImageData(0, 0, n, n), d = im.data;
   for (let i = 0; i < d.length; i += 4){
     const x = (i / 4) % n, y = Math.floor(i / 4 / n), b = BAYER[(y % 4) * 4 + x % 4];
     if (d[i + 3] + b * 120 < 120){ d[i + 3] = 0; continue; }
-    d[i + 3] = 255; for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round((d[i + k] + b * 64) / 64) * 64));
+    d[i + 3] = 255; for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round((d[i + k] + b * 64) / 64) * 64)) * bright;
   }
   c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(im, 0, 0); return cv;
 }
@@ -418,10 +418,10 @@ function pile(){
     const y = floor - top - s * .28, rot = t.kind === 'mushroom' ? (r() - .5) * .9 : (r() - .5) * Math.PI * 1.2;
     for (let k = a; k <= b; k++) bins[k] = Math.max(bins[k], top + s * .3 * (1 - Math.abs(k * 6 - x) / (s * .9)));
     if (!t.memo){
-      const pc = pix(t.kind, s, rot, t.seed), bw = pc.width * PX;
+      // darkened in the pixels themselves: a canvas filter here stalled the whole screen for over a second
+      const pc = pix(t.kind, s, rot, t.seed, i < order.length * .35 ? .5 : .8), bw = pc.width * PX;
       c.save(); c.imageSmoothingEnabled = false; c.globalAlpha = .6 + Math.min(.4, i / order.length * .5);
-      c.filter = i < order.length * .35 ? 'brightness(.5)' : 'brightness(.8)';
-      c.drawImage(pc, Math.round(x - bw / 2), Math.round(y - bw / 2), bw, bw); c.restore(); c.filter = 'none';
+      c.drawImage(pc, Math.round(x - bw / 2), Math.round(y - bw / 2), bw, bw); c.restore();
     } else {
       const m = t.memo, box = Math.ceil(s * 1.5), b2 = document.createElement('button');
       b2.className = 'obj' + (marks.has(m.id) ? ' marked' : '') + (curTag && (m.tags || []).includes(curTag) ? ' tagged' : '') + (opened.has(m.id) ? ' open' : '');
