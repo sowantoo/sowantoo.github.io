@@ -29,6 +29,9 @@ body{padding:0;min-height:100vh;background:radial-gradient(ellipse 60% 45% at 50
 input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 .toast{background:#e9e6de;color:#050505;border-color:#e9e6de}
 #state{position:fixed;left:50%;top:48%;transform:translateX(-50%);margin:0;color:#5d5b57}
+html.wide .wrap{justify-items:start;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+html.wide .wrap::-webkit-scrollbar{display:none}
+html.wide .code,html.wide .drop{margin-inline:auto}
 .fig{position:relative;width:var(--w);height:var(--h);margin:56px 0 0;overflow:hidden;transition:height 1.6s cubic-bezier(.25,.7,.2,1);animation:sink 14s ease-in-out infinite alternate}
 @keyframes sink{to{translate:0 16px}}
 .run{position:absolute;overflow:hidden;white-space:nowrap;line-height:1;display:flex;align-items:center;text-shadow:0 0 2px #050505,0 0 5px #050505}
@@ -206,15 +209,19 @@ function render(){
 }
 /* two figures, each on its own: the one lying on top, and one upside down under it with other writing in it */
 const FIGS = [{ el: '#list', flip: false, part: 0, seed: 'fig', at: null, pos: null }, { el: '#mirror', flip: true, part: 1, seed: 'under', at: null, pos: null }];
-function drawFigs(){ FIGS.forEach(drawFig); }
+// on a phone the figure is wider than the screen (so its writing stays readable) and is moved sideways with a finger
+const phone = () => innerWidth < 700;
+const figW = () => phone() ? 1300 : Math.min(innerWidth - 24, 1500);
+function drawFigs(){ document.documentElement.classList.toggle('wide', phone()); FIGS.forEach(drawFig);
+  if (phone() && !drawFigs.did && shown.length){ drawFigs.did = true; setTimeout(() => { const w = $('.wrap'); w.scrollLeft = (figW() - w.clientWidth) / 2; }, 60); } }
 function drawFig(F){
-  const fig = $(F.el), W = Math.min(innerWidth - 24, 1500), k = W / 1000, H0 = Math.round(BOARD * k);
+  const fig = $(F.el), W = figW(), k = W / 1000, H0 = Math.round(BOARD * k);
   [fig, $('#drop')].forEach(e => e.style.setProperty('--w', W + 'px'));
   // each figure holds its own half of the posts
   const mine = shown.map((p, i) => i).filter(i => shown.length < 4 || i % 2 === F.part);
   if (!mine.length){ fig.innerHTML = ''; fig.style.height = '0px'; return; }
   if (F.at != null && !shown[F.at]) { F.at = null; F.pos = null; }
-  const fs = Math.max(8, Math.min(12, W / 128)), ss = fs * .56, R = Math.round(fs * 1.32), r = rnd(F.seed + shown.length);
+  const fs = Math.max(phone() ? 10 : 8, Math.min(12, W / 128)), ss = fs * .56, R = Math.round(fs * 1.32), r = rnd(F.seed + shown.length);
   const font = `italic ${fs}px "Gowun Batang", serif`; meas.font = font;
   // opened: the body runs straight down from right under the title that was pressed, in the same type
   const text = F.at != null && F.pos ? fullText(shown[F.at]).replace(/^.*?   /, '') : '';
