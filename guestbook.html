@@ -122,7 +122,9 @@ function openSay(d){
   t.innerHTML = `<div class="its">${items(id)}</div><form><input type="text" class="nm" maxlength="24" placeholder="이름" aria-label="이름" value="${esc(U.me ? U.me.nickname : getName())}"><input type="text" class="tx" maxlength="300" placeholder="여기에 한마디" aria-label="남길 말"><label class="lk" title="비밀"><input type="checkbox">🔒</label><button aria-label="남기기">↑</button></form>`;
   home.appendChild(t); d.classList.add('open');
   // too near the top: the bubble hangs below instead
-  if (t.offsetTop - t.offsetHeight - 14 < 8){ t.classList.add('down'); t.style.top = (parseFloat(d.style.top) + parseFloat(d.style.fontSize) / 2) + 'px'; }
+  if (t.offsetTop - t.offsetHeight - 14 < 56 / k){ t.classList.add('down'); t.style.top = (parseFloat(d.style.top) + parseFloat(d.style.fontSize) / 2) + 'px'; }
+  // the bubble must lie inside the screen: slide the town along if it would be cut off at a side
+  { const r = t.getBoundingClientRect(), m = 10, dx = r.left < m ? m - r.left : r.right > innerWidth - m ? innerWidth - m - r.right : 0; if (dx) setX(x0 + dx); }
   const ul = t.querySelector('ul'); if (ul) ul.scrollTop = ul.scrollHeight;
   const f = t.querySelector('form'), nm = f.querySelector('.nm'), tx = f.querySelector('.tx');
   nm.addEventListener('input', () => setName(nm.value));
