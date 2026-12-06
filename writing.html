@@ -146,6 +146,7 @@ input,textarea{color:#e9e6de;border-bottom-color:#3a3936}
 (() => {
 const { sb, SB_URL, $, $$, esc, toast } = U;
 let feed = [], picks = [], posts = [], only = '', editing = null, feedDone = false, picksDone = false;
+let feedSeq = 0;
 const admin = () => !!(U.me && U.me.is_admin);
 /* feed posts and the ones I picked by hand, newest first */
 function merge(){
@@ -414,7 +415,6 @@ $('#needLogin').addEventListener('click', e => { if (e.target.id === 'needLogin'
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#needLogin').hidden) closeNL(); });
 
 /* the feed: logged in, my token goes along so secret posts come back whole */
-let feedSeq = 0;
 async function loadFeed(){
   const my = ++feedSeq; let headers = {};
   try { const { data } = sb ? await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r({ data: {} }), 1500))]) : { data: {} }; const t = data && data.session && data.session.access_token; if (t) headers = { Authorization: `Bearer ${t}` }; } catch (e) {}
