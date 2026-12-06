@@ -385,6 +385,19 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .ph-say button:disabled{opacity:.5}
 .ph-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:128px;height:5px;padding:0;border:0;border-radius:3px;background:rgba(255,255,255,.75);cursor:pointer}
 .ph-home::before{content:"";position:absolute;inset:-10px -10px}
+/* on a real phone there is no need for a phone drawn inside the phone: the chat fills the screen */
+@media (max-width:520px){
+  .veil:has(.phonewin){padding:0}
+  .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:#000}
+  .phone::before{display:none}
+  .ph-scr{border-radius:0}
+  .ph-top,.ph-home{display:none}
+  .ph-head{padding-top:max(16px,env(safe-area-inset-top,0px))}
+  .ph-bar{padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+  .win.phonewin{width:100%}
+  .win.phonewin .win-bar{display:block;position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:3;padding:0}
+  .win.phonewin .win-bar h2{display:none}
+}
 .gb-entry{border-top:1px solid #1c2050;padding:14px 0;display:grid;gap:6px}
 .gb-entry header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft)}
 .gb-entry p{margin:0;font-family:var(--font-text);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
