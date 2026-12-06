@@ -412,7 +412,7 @@ function render(){
   $('#tagrow').innerHTML = tagsNow.map(([t, n]) => `<button type="button" data-tag="${esc(t)}" aria-pressed="${t === curTag}">#${esc(t)}<small>${n}</small></button>`).join('');
   $$('#tagrow [data-tag]').forEach(b => b.onclick = () => { curTag = curTag === b.dataset.tag ? null : b.dataset.tag; render(); });
   $('#state').textContent = memos.length ? '' : '아직 메모가 없어요.';
-  field.style.setProperty('--h', `max(100vh, ${560 + Math.ceil(memos.length / 10) * 90}px)`);
+  field.style.setProperty('--h', `max(100vh, ${560 + Math.ceil(memos.length / Math.max(4, Math.floor(field.clientWidth / 48))) * 80}px)`);
   field.classList.toggle('only-marked', view === 'marked');
   field.classList.toggle('only-tag', view === 'tag' && !!curTag);
   $$('.obj').forEach(o => o.remove());
@@ -430,7 +430,7 @@ function render(){
 function pile(){
   const field = $('#field'), cv = $('#pileCv'), W = field.clientWidth, H = field.clientHeight;
   cv.width = W * DPR; cv.height = H * DPR; const c = cv.getContext('2d'); c.scale(DPR, DPR);
-  const u = Math.max(34, Math.min(62, W / 17)), rnd = rand(4242), floor = H - 14;
+  const u = Math.max(W < 700 ? 24 : 34, Math.min(62, W / 17)), rnd = rand(4242), floor = H - 14;
   const bins = new Array(Math.ceil(W / 6) + 1).fill(0), cap = H * .3;
   const things = [];
   const decoys = Math.max(30, Math.round(W / 22)) ;
