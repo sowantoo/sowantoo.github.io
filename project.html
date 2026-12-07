@@ -69,6 +69,7 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .view.zoomed .orbit{opacity:1;transition-delay:.7s}
 .view.near .orbit{opacity:1;transition-delay:0s}
 .orbit svg{position:absolute;inset:0;width:100%;height:100%}
+.pcard > *{min-width:0}
 .pcard{position:fixed;z-index:30;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none;display:grid;gap:10px;padding:16px 16px 18px;
   background:rgba(4,6,24,.9);border:1px solid #2a2f66;border-radius:4px;animation:sin .3s cubic-bezier(.2,.8,.2,1)}
 .pcard::-webkit-scrollbar{display:none}
@@ -107,6 +108,11 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .scard{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));top:56px;width:min(360px,calc(100% - 32px));max-height:calc(100vh - 90px);overflow:auto;
   background:rgba(4,6,24,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #2a2f66;border-radius:4px;padding:18px 18px 20px;display:grid;gap:12px;animation:sin .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes sin{from{opacity:0;transform:translateY(8px)}}
+.scard{grid-template-columns:minmax(0,1fr)}
+.scard > *{min-width:0}
+.scard .pv{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px dashed #2a2f66;background:conic-gradient(#0b0d26 25%,#05061a 0 50%,#0b0d26 0 75%,#05061a 0) 0 0/16px 16px}
+.scard .pv img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;border:0}
+.scard .pv:empty{display:none}
 .scard .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-pixel);font-size:10px;letter-spacing:.1em;color:#4b5190}
 .scard .top button{font-size:16px;color:#8e97f2}.scard .top button:hover{color:#fff}
 .scard h3{margin:0;font-family:"Gowun Batang",serif;font-weight:400;font-size:22px;line-height:1.35;overflow-wrap:anywhere}
