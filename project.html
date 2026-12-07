@@ -781,9 +781,9 @@ function panel(g){
     <div class="row"><select aria-label="그림">${ARTS.map(k => `<option${k === g.art ? ' selected' : ''}>${k}</option>`).join('')}</select><button type="button" class="gdel">목표 지우기</button></div>`;
   p.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const { error } = await sb.from('goal_steps').delete().eq('id', +b.dataset.rm);
     if (error){ toast('지우지 못했어요.'); return; } steps = steps.filter(s => s.id !== +b.dataset.rm); drawDone(); zoomTo(g.id, true); });
-  p.querySelector('form').onsubmit = async e => { e.preventDefault(); const v = p.querySelector('input').value.trim(); if (!v) return;
+  p.querySelector('form').onsubmit = async e => { e.preventDefault(); const v = p.querySelector('form input').value.trim(); if (!v) return;
     const { data, error } = await sb.from('goal_steps').insert({ goal_id: g.id, title: v }).select().single();
-    if (error){ toast('추가하지 못했어요.'); return; } steps.push(data); zoomTo(g.id, true); $('#gpanel input').focus(); };
+    if (error){ toast('추가하지 못했어요.'); return; } steps.push(data); zoomTo(g.id, true); const ni = $('#gpanel form input'); if (ni) ni.focus(); };
   const gn = p.querySelector('.gname');
   gn.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); gn.blur(); } if (e.key === 'Escape'){ gn.value = g.title; gn.blur(); } };
   gn.onchange = async () => { const t = gn.value.trim(); if (!t || t === g.title){ gn.value = g.title; return; }
