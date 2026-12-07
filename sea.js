@@ -4,7 +4,7 @@
 (() => {
   const abyss = document.getElementById('abyss'), nebula = document.getElementById('nebula');
   if (!abyss || !nebula) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = false;
   const cv = document.createElement('canvas'); cv.className = 'sea'; cv.setAttribute('aria-hidden', 'true');
   abyss.prepend(cv);
   const g = cv.getContext('2d');

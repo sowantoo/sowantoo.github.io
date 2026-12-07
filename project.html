@@ -145,7 +145,7 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 /* the bottom: only what's been done */
 #done{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;pointer-events:none;padding:30px max(24px,env(safe-area-inset-left,0px)) 18px;background:linear-gradient(transparent,#000 60%);display:flex;flex-wrap:wrap;gap:10px 28px;font-family:"Gowun Batang",serif;font-size:14px;color:var(--paper)}
 #done span small{font-family:var(--font-pixel);font-size:9px;letter-spacing:.06em;color:#4b5190;margin-right:8px}
-@media (prefers-reduced-motion:reduce){.world.anim{transition:none}}
+@media not all{.world.anim{transition:none}}
 </style>
 </head>
 <body>
@@ -186,7 +186,7 @@ body{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 <script>
 (() => {
 const { sb, SB_URL, $, $$, esc, toast } = U;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = false;
 let rows = [];
 const imgUrl = p => `${SB_URL}/storage/v1/object/public/projects/${p.split('/').map(encodeURIComponent).join('/')}`;
 const safeUrl = u => /^https?:\/\//.test(u || '') ? u : null;

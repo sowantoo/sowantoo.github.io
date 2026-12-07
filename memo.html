@@ -81,7 +81,7 @@ canvas.ghost{opacity:.42;mix-blend-mode:screen}
 .label .mark[aria-pressed="true"]{color:#000;font-weight:700}
 .label .acts .mark,.label .acts a{font-size:32px;line-height:1;padding:0 2px;text-decoration:none}
 .label .acts .del{font-size:12px;padding:0 2px}
-@media (prefers-reduced-motion:reduce){.obj canvas{transition:none}}
+@media not all{.obj canvas{transition:none}}
 .pop{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .card{background:#000;border:1px solid #2a2f66;width:min(440px,100%);padding:22px;display:grid;gap:14px}
 .card p{margin:0;font-family:var(--font-text);font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -471,7 +471,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden || !me
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (memos.length){ render(); $$('.sleeve').forEach(place); } }, 150); });
 
 /* ---------- a memo unfolds out of the thing you clicked and stays pinned on the background ---------- */
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = false;
 const POS = {};
 try { localStorage.removeItem('memo:pos'); } catch (e) {}
 function place(el){

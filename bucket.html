@@ -45,7 +45,7 @@ body{user-select:none;-webkit-user-select:none}
 .inkbar{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;gap:18px;align-items:baseline;font-family:var(--font-pixel);font-size:11px;color:#4b5190}
 .inkbar b{font-family:var(--font-text);font-weight:400;font-size:13px;color:var(--paper)}
 .inkbar button{color:var(--ink-soft)}.inkbar button:hover{color:var(--paper)}
-@media (prefers-reduced-motion:reduce){#ink i.tw{animation:none;opacity:.6}}
+@media not all{#ink i.tw{animation:none;opacity:.6}}
 
 /* the list: only for me */
 .add{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:22px}
