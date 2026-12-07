@@ -419,7 +419,128 @@ const ART = {
     c.fillStyle = '#f4f0dc'; c.fillRect(-L * .3, -L * .04, L * .6, L * .08);
     shell(-L * .08, L * .13);
     c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(-L * .16, -L * .15, L * .1, 2);
-  }
+  },
+  moon(c, L, r){                      // a crescent with a few craters and one star beside it
+    c.save(); c.rotate(-.5);
+    const g = c.createLinearGradient(-L * .3, -L * .3, L * .3, L * .3); g.addColorStop(0, '#fffbe6'); g.addColorStop(1, '#d9c98a');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, L * .36, 0, 7); c.fill();
+    c.fillStyle = 'rgba(160,140,70,.45)'; [[-.25, .02, .045], [-.18, .2, .03], [-.3, -.14, .03], [-.1, -.08, .022]].forEach(([x, y, k]) => { c.beginPath(); c.arc(L * x, L * y, L * k, 0, 7); c.fill(); });
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(L * .15, -L * .05, L * .31, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over';
+    c.restore();
+    spark(c, L * .26, -L * .22, 3, '#fff6c8'); spark(c, L * .33, L * .16, 1); spark(c, -L * .02, -L * .38, 1);
+  },
+  saturn(c, L, r){                    // a ringed planet, banded like butterscotch
+    const ring = (from, to) => { c.save(); c.rotate(-.4); c.lineWidth = L * .06; c.strokeStyle = '#ffe9b0';
+      c.beginPath(); c.ellipse(0, 0, L * .46, L * .13, 0, from, to); c.stroke();
+      c.lineWidth = L * .022; c.strokeStyle = '#c98f4a'; c.beginPath(); c.ellipse(0, 0, L * .39, L * .105, 0, from, to); c.stroke(); c.restore(); };
+    ring(Math.PI, Math.PI * 2);
+    c.save(); c.beginPath(); c.arc(0, 0, L * .25, 0, 7); c.clip();
+    const g = c.createRadialGradient(-L * .08, -L * .1, 0, 0, 0, L * .3); g.addColorStop(0, '#ffe3a8'); g.addColorStop(.6, '#e0a24e'); g.addColorStop(1, '#7a4416');
+    c.fillStyle = g; c.fillRect(-L, -L, L * 2, L * 2);
+    c.fillStyle = 'rgba(122,68,22,.35)'; [-.13, -.02, .1].forEach(y => c.fillRect(-L * .3, L * y, L * .6, L * .03));
+    c.restore();
+    ring(0, Math.PI);
+    spark(c, -L * .36, -L * .3, 1); spark(c, L * .34, L * .28, 2, '#ffe9b0');
+  },
+  earth(c, L, r){                     // a small blue marble
+    const R = L * .33;
+    c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip();
+    const o = c.createRadialGradient(-R * .4, -R * .4, 0, 0, 0, R * 1.3); o.addColorStop(0, '#6fb4ff'); o.addColorStop(.55, '#1f64d8'); o.addColorStop(1, '#071c5c');
+    c.fillStyle = o; c.fillRect(-L, -L, L * 2, L * 2);
+    c.fillStyle = '#4fb34a'; [[-.1, -.12, .15, .09, -.4], [.1, .1, .13, .07, .5], [-.16, .12, .06, .05, 0], [.16, -.16, .06, .04, 0]].forEach(([x, y, a, b, t]) => { c.beginPath(); c.ellipse(L * x, L * y, L * a, L * b, t, 0, 7); c.fill(); });
+    c.fillStyle = 'rgba(255,255,255,.85)'; [[-.05, -.24, .1, .025], [.12, .0, .09, .02], [-.12, .22, .1, .022]].forEach(([x, y, a, b]) => { c.beginPath(); c.ellipse(L * x, L * y, L * a, L * b, -.2, 0, 7); c.fill(); });
+    const s = c.createRadialGradient(-R * .45, -R * .45, 0, 0, 0, R * 1.4); s.addColorStop(0, 'rgba(255,255,255,.35)'); s.addColorStop(.5, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,10,.5)');
+    c.fillStyle = s; c.fillRect(-L, -L, L * 2, L * 2); c.restore();
+    c.strokeStyle = 'rgba(150,200,255,.55)'; c.lineWidth = L * .02; c.beginPath(); c.arc(0, 0, R + L * .015, 0, 7); c.stroke();
+    for (let i = 0; i < 4; i++) spark(c, (r() - .5) * L * .95, (r() - .5) * L * .95, 1);
+  },
+  comet(c, L, r){                     // a head of light and a long tail
+    const hx = L * .2, hy = -L * .2, ex = -L * .44, ey = L * .42;
+    const t = c.createLinearGradient(hx, hy, ex, ey); t.addColorStop(0, 'rgba(210,240,255,1)'); t.addColorStop(.55, 'rgba(140,190,255,.85)'); t.addColorStop(1, 'rgba(120,150,255,0)');
+    c.fillStyle = t; c.beginPath(); c.moveTo(hx + L * .1, hy - L * .09); c.lineTo(ex, ey); c.lineTo(hx - L * .09, hy + L * .1); c.fill();
+    const t2 = c.createLinearGradient(hx, hy, -L * .05, L * .5); t2.addColorStop(0, 'rgba(255,236,180,.95)'); t2.addColorStop(1, 'rgba(255,170,110,0)');
+    c.fillStyle = t2; c.beginPath(); c.moveTo(hx + L * .12, hy + L * .02); c.lineTo(-L * .02, L * .48); c.lineTo(hx - L * .02, hy + L * .12); c.fill();
+    const g = c.createRadialGradient(hx, hy, 0, hx, hy, L * .17); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#fff3c4'); g.addColorStop(1, 'rgba(255,220,140,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(hx, hy, L * .17, 0, 7); c.fill();
+    spark(c, hx, hy, 6, '#fff'); for (let i = 0; i < 6; i++) spark(c, -L * .05 - r() * L * .38, L * .05 + r() * L * .38, 1, '#cfe9ff');
+  },
+  rocket(c, L, r){                    // a tiny rocket heading out
+    c.save(); c.rotate(.7);
+    const f = c.createLinearGradient(0, L * .18, 0, L * .42); f.addColorStop(0, '#fff3b0'); f.addColorStop(.5, '#ff9c1c'); f.addColorStop(1, 'rgba(255,80,20,0)');
+    c.fillStyle = f; c.beginPath(); c.moveTo(-L * .07, L * .17); c.lineTo(0, L * .42); c.lineTo(L * .07, L * .17); c.fill();
+    c.fillStyle = '#e8434f'; c.beginPath(); c.moveTo(-L * .11, L * .0); c.lineTo(-L * .25, L * .22); c.lineTo(-L * .11, L * .17); c.fill();
+    c.beginPath(); c.moveTo(L * .11, L * .0); c.lineTo(L * .25, L * .22); c.lineTo(L * .11, L * .17); c.fill();
+    const b = c.createLinearGradient(-L * .12, 0, L * .12, 0); b.addColorStop(0, '#fff'); b.addColorStop(.6, '#dfe6f5'); b.addColorStop(1, '#8a97c0');
+    c.fillStyle = b; c.beginPath(); c.moveTo(0, -L * .42); c.bezierCurveTo(L * .16, -L * .24, L * .13, L * .02, L * .12, L * .18); c.lineTo(-L * .12, L * .18); c.bezierCurveTo(-L * .13, L * .02, -L * .16, -L * .24, 0, -L * .42); c.fill();
+    c.fillStyle = '#e8434f'; c.beginPath(); c.moveTo(0, -L * .42); c.bezierCurveTo(L * .08, -L * .34, L * .1, -L * .28, L * .11, -L * .24); c.lineTo(-L * .11, -L * .24); c.bezierCurveTo(-L * .1, -L * .28, -L * .08, -L * .34, 0, -L * .42); c.fill();
+    c.fillStyle = '#2a3b7a'; c.beginPath(); c.arc(0, -L * .08, L * .075, 0, 7); c.fill();
+    c.fillStyle = '#7fe6ff'; c.beginPath(); c.arc(0, -L * .08, L * .055, 0, 7); c.fill();
+    c.restore();
+    for (let i = 0; i < 4; i++) spark(c, (r() - .5) * L * .95, (r() - .5) * L * .95, 1);
+  },
+  ufo(c, L, r){                       // a saucer, lights on, beam down
+    const bm = c.createLinearGradient(0, L * .05, 0, L * .45); bm.addColorStop(0, 'rgba(255,245,170,.55)'); bm.addColorStop(1, 'rgba(255,245,170,0)');
+    c.fillStyle = bm; c.beginPath(); c.moveTo(-L * .12, L * .06); c.lineTo(-L * .27, L * .45); c.lineTo(L * .27, L * .45); c.lineTo(L * .12, L * .06); c.fill();
+    const d = c.createRadialGradient(-L * .06, -L * .2, 0, 0, -L * .12, L * .17); d.addColorStop(0, 'rgba(255,255,255,.9)'); d.addColorStop(1, 'rgba(120,210,255,.75)');
+    c.fillStyle = d; c.beginPath(); c.ellipse(0, -L * .08, L * .15, L * .17, 0, Math.PI, 0); c.fill();
+    const s = c.createLinearGradient(0, -L * .08, 0, L * .12); s.addColorStop(0, '#e6ebf5'); s.addColorStop(1, '#6f7a99');
+    c.fillStyle = s; c.beginPath(); c.ellipse(0, 0, L * .4, L * .12, 0, 0, 7); c.fill();
+    ['#ff6fd0', '#ffe066', '#6fe8ff', '#ffe066', '#ff6fd0'].forEach((k, i) => { c.fillStyle = k; c.fillRect(-L * .26 + i * L * .13, L * .005, 3, 2); });
+    for (let i = 0; i < 4; i++) spark(c, (r() - .5) * L * .95, (r() - .5) * L * .6 - L * .22, 1);
+  },
+  crystal(c, L, r){                   // a faceted gem, cold and bright
+    const P = [[0, -.42], [.2, -.14], [.15, .3], [0, .42], [-.15, .3], [-.2, -.14]], pt = (i, k = 1) => [P[i][0] * L * k, P[i][1] * L * k];
+    const tri = (a, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(a[0], a[1]); b.forEach(q => c.lineTo(q[0], q[1])); c.fill(); };
+    const m = [0, -.05 * L];
+    tri(m, [pt(5), pt(0)], '#c9b8ff'); tri(m, [pt(0), pt(1)], '#8fa6ff'); tri(m, [pt(1), pt(2)], '#5b78e6');
+    tri(m, [pt(2), pt(3)], '#3a4fc0'); tri(m, [pt(3), pt(4)], '#4a3fa8'); tri(m, [pt(4), pt(5)], '#7a63d8');
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(m[0], m[1]); [0, 1, 2, 3, 4, 5].forEach(i => { c.lineTo(pt(i)[0], pt(i)[1]); c.moveTo(m[0], m[1]); }); c.stroke();
+    spark(c, -L * .06, -L * .22, 3, '#fff'); spark(c, L * .3, -L * .3, 1); spark(c, -L * .32, L * .2, 1, '#cfd8ff');
+  },
+  book(c, L, r){                      // an open book with a star above the pages
+    const cover = c.createLinearGradient(0, 0, 0, L * .4); cover.addColorStop(0, '#2c3a8c'); cover.addColorStop(1, '#141a52');
+    c.fillStyle = cover; c.beginPath(); c.moveTo(-L * .42, -L * .02); c.lineTo(0, L * .04); c.lineTo(L * .42, -L * .02); c.lineTo(L * .42, L * .26); c.lineTo(0, L * .32); c.lineTo(-L * .42, L * .26); c.fill();
+    const page = (s) => { c.fillStyle = '#fdf6dc'; c.beginPath(); c.moveTo(0, L * .02); c.lineTo(s * L * .38, -L * .06); c.lineTo(s * L * .38, L * .2); c.lineTo(0, L * .28); c.fill();
+      c.fillStyle = 'rgba(80,70,50,.45)'; [0, 1, 2, 3].forEach(i => { c.beginPath(); c.moveTo(s * L * .05, L * (.07 + i * .045)); c.lineTo(s * L * .33, L * (-.005 + i * .045)); c.lineTo(s * L * .33, L * (.01 + i * .045)); c.lineTo(s * L * .05, L * (.085 + i * .045)); c.fill(); }); };
+    page(-1); page(1);
+    c.fillStyle = '#c9b88a'; c.fillRect(-.5, L * .02, 1, L * .26);
+    spark(c, 0, -L * .2, 5, '#ffe9a0'); spark(c, -L * .18, -L * .1, 1); spark(c, L * .2, -L * .14, 2, '#fff');
+  },
+  coffee(c, L, r){                    // a cup with a small galaxy turning in it
+    c.fillStyle = '#cfd6ea'; c.beginPath(); c.ellipse(0, L * .27, L * .4, L * .09, 0, 0, 7); c.fill();
+    c.strokeStyle = '#f4f6ff'; c.lineWidth = L * .06; c.beginPath(); c.arc(L * .3, L * .05, L * .1, -1.4, 1.5); c.stroke();
+    const b = c.createLinearGradient(-L * .3, 0, L * .3, 0); b.addColorStop(0, '#fff'); b.addColorStop(.7, '#e3e8f6'); b.addColorStop(1, '#9ca8cc');
+    c.fillStyle = b; c.beginPath(); c.moveTo(-L * .3, -L * .02); c.lineTo(L * .3, -L * .02); c.bezierCurveTo(L * .3, L * .24, L * .18, L * .3, 0, L * .3); c.bezierCurveTo(-L * .18, L * .3, -L * .3, L * .24, -L * .3, -L * .02); c.fill();
+    c.fillStyle = '#cfd6ea'; c.beginPath(); c.ellipse(0, -L * .02, L * .3, L * .08, 0, 0, 7); c.fill();
+    const g = c.createRadialGradient(0, -L * .02, 0, 0, -L * .02, L * .27); g.addColorStop(0, '#6a4a8c'); g.addColorStop(.6, '#2b2260'); g.addColorStop(1, '#120d3a');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -L * .02, L * .26, L * .065, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); for (let a = 0; a < 9; a += .25){ const k = a * L * .028; a ? c.lineTo(Math.cos(a) * k, -L * .02 + Math.sin(a) * k * .25) : c.moveTo(0, -L * .02); } c.stroke();
+    c.strokeStyle = 'rgba(210,225,255,.8)'; c.lineWidth = L * .025; [[-.1, 0], [.06, .05]].forEach(([x, dx]) => { c.beginPath(); c.moveTo(L * x, -L * .12); c.bezierCurveTo(L * (x + .06), -L * .2, L * (x - .05), -L * .28, L * (x + .02 + dx), -L * .38); c.stroke(); });
+    spark(c, -L * .3, -L * .3, 1); spark(c, L * .28, -L * .32, 2);
+  },
+  icecream(c, L, r){                  // two scoops, mint and rose, on a waffle cone
+    c.fillStyle = '#d9a257'; c.beginPath(); c.moveTo(-L * .17, L * .04); c.lineTo(L * .17, L * .04); c.lineTo(0, L * .44); c.fill();
+    c.strokeStyle = '#a86f2a'; c.lineWidth = 1; c.beginPath(); [-.1, -.04, .02, .08].forEach(x => { c.moveTo(L * x, L * .04); c.lineTo(L * (x * .1 + .0), L * .44); });
+    [.14, .24, .34].forEach((y, i) => { c.moveTo(-L * (.15 - i * .05), L * y); c.lineTo(L * (.15 - i * .05), L * y); }); c.stroke();
+    const sc = (x, y, R, a, b) => { const g = c.createRadialGradient(x - R * .3, y - R * .35, 0, x, y, R); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); };
+    sc(0, -L * .02, L * .21, '#d9fff0', '#58c9a4');
+    c.fillStyle = '#58c9a4'; c.beginPath(); c.ellipse(-L * .1, L * .08, L * .05, L * .07, 0, 0, 7); c.ellipse(L * .08, L * .09, L * .04, L * .05, 0, 0, 7); c.fill();
+    sc(0, -L * .22, L * .18, '#ffd9ea', '#ee6f9f');
+    for (let i = 0; i < 7; i++){ c.fillStyle = ['#fff', '#6fe8ff', '#ffe066'][i % 3]; c.fillRect((r() - .5) * L * .26, -L * .3 + r() * L * .2, 2, 1); }
+    spark(c, L * .3, -L * .3, 2); spark(c, -L * .32, -L * .12, 1);
+  },
+  cassette(c, L, r){                  // a cassette, for a mixtape between the stars
+    c.fillStyle = '#e8e1c8'; c.beginPath(); c.roundRect ? c.roundRect(-L * .4, -L * .26, L * .8, L * .52, L * .04) : c.rect(-L * .4, -L * .26, L * .8, L * .52); c.fill();
+    c.fillStyle = '#3b49b3'; c.fillRect(-L * .4, -L * .26, L * .8, L * .05);
+    c.fillStyle = '#fff'; c.fillRect(-L * .3, -L * .17, L * .6, L * .2);
+    c.fillStyle = '#ff6f91'; c.fillRect(-L * .3, -L * .17, L * .6, L * .045);
+    c.fillStyle = '#2a2f66'; c.fillRect(-L * .3, L * .27 - L * .27, 0, 0);
+    c.fillStyle = '#1c1f3e'; c.beginPath(); c.arc(-L * .14, -L * .03, L * .07, 0, 7); c.arc(L * .14, -L * .03, L * .07, 0, 7); c.fill();
+    c.fillStyle = '#e8e1c8'; c.beginPath(); c.arc(-L * .14, -L * .03, L * .03, 0, 7); c.arc(L * .14, -L * .03, L * .03, 0, 7); c.fill();
+    c.fillStyle = '#8a8fb8'; c.beginPath(); c.moveTo(-L * .3, L * .26); c.lineTo(-L * .22, L * .08); c.lineTo(L * .22, L * .08); c.lineTo(L * .3, L * .26); c.fill();
+    c.fillStyle = '#1c1f3e'; [-.12, -.04, .04, .12].forEach(x => c.fillRect(L * x - 1, L * .15, 2, L * .06));
+    for (let i = 0; i < 4; i++) spark(c, (r() - .5) * L * .95, (r() - .5) * L * .95, 1);
+  },
 };
 const ARTS = Object.keys(ART);
 // draw smooth, then crush it into pixels: hard alpha, few colour steps, ordered dither (same feel as the main page)
