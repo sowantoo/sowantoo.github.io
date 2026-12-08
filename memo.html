@@ -394,9 +394,22 @@ function sky(){
   const gv = $('#ghost'); gv.width = W; gv.height = H; const vc = gv.getContext('2d'); vc.filter = 'blur(7px) saturate(.6)'; vc.drawImage(gh, 0, 0);
 }
 let q = '';
-const found = m => !q || [m.body, ...(m.tags || []), code(m)].some(x => String(x || '').toLowerCase().includes(q));
+// forgiving search: spaces, punctuation, case and accents don't matter; several words must all appear (any order);
+// hangul initials work (ㅅㅂㅁ finds 사과맛); dates match as 261205, 2026-12-05, 12월 5일 ...
+const J0 = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const flat = t => String(t || '').normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}_]+/gu, '');
+const inits = t => Array.from(flat(t), c => { const n = c.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? J0[Math.floor(n / 588)] : c; }).join('');
+const dateWords = m => { const d = seoulDay(m.created_at), [y, mo, da] = d.split('-'), M = +mo, D = +da;
+  return [d, y + mo + da, y.slice(2) + mo + da, `${y}년${M}월${D}일`, `${M}월${D}일`, `${M}월`, `${D}일`, `${y}년`, `${y}.${M}.${D}`, `${M}/${D}`]; };
+const hay = new Map();
+const hayOf = m => { const k = m.id + '|' + m.created_at + '|' + m.body + '|' + (m.tags || []).join(','), h = hay.get(m.id);
+  if (h && h.k === k) return h;
+  const raw = [m.body, ...(m.tags || []).flatMap(t => [t, '#' + t]), code(m), ...dateWords(m)];
+  const o = { k, f: raw.map(flat).join('|'), i: raw.map(inits).join('|') }; hay.set(m.id, o); return o; };
+const found = m => { if (!q) return true; const h = hayOf(m);
+  return q.split(/\s+/).filter(Boolean).every(w => { const f = flat(w); if (!f) return true; return h.f.includes(f) || (/^[ㄱ-ㅎ]+$/.test(f) && h.i.includes(f)); }); };
 function applySearch(){ $('#field').classList.toggle('only-found', !!q); $$('.obj').forEach(o => { const m = memos.find(x => x.id === +o.dataset.id); o.classList.toggle('found', !!m && found(m)); }); }
-$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); applySearch(); });
+$('#q').addEventListener('input', e => { q = e.target.value.trim(); applySearch(); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.target.value = ''; q = ''; applySearch(); e.target.blur(); } });
 function render(){
   const admin = U.me && U.me.is_admin, field = $('#field');
