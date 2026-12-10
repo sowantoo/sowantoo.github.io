@@ -1730,7 +1730,8 @@ if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); ope
    the page sits in a full-screen frame; the address shows ?p=memo.html so reload / back / sharing still work */
 const PAGE_RE = /^(diary|memo|bucket|writing|project|guestbook)\.html$/;
 // what the address bar shows for a page: diary.html#d-6 -> /diary/#d-6
-const shown = p => { const m = p.match(/^(\w+)\.html(.*)$/); return m ? '/' + m[1] + '/' + m[2] : '?p=' + encodeURIComponent(p); };
+const shown = p => { const m = p.match(/^(\w+)\.html(.*)$/); if (!m) return '?p=' + encodeURIComponent(p);
+  const e = m[1] === 'diary' && m[2].match(/^#d-(\d+)$/); return e ? '/diary/' + e[1] : '/' + m[1] + '/' + m[2]; };
 function pageOf(u){
   try { const x = new URL(u, location.href); if (x.origin !== location.origin) return null;
     const f = x.pathname.split('/').pop(); return PAGE_RE.test(f) ? f + x.search + x.hash : null; } catch { return null; }

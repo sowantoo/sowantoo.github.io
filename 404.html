@@ -1,0 +1,8 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>welcome</title>
+<meta name="description" content="a small universe ✦"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="welcome"><meta property="og:description" content="a small universe ✦"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000">
+<style>html{background:#000}</style></head><body>
+<script>
+/* a diary entry written a moment ago has no preview page yet: /diary/7 still opens the entry */
+const m = location.pathname.match(/^\/diary\/(\d+)\/?$/);
+location.replace(m ? '/?p=' + encodeURIComponent('diary.html#d-' + m[1]) : '/');
+</script></body></html>

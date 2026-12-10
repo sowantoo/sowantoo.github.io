@@ -1,0 +1,35 @@
+name: diary link previews
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: diary-previews
+  cancel-in-progress: false
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/diary-previews.mjs
+      - name: commit changes
+        id: commit
+        run: |
+          git add diary
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "diary-previews"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "diary link previews: update"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: make sure Pages rebuilds
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
