@@ -1,6 +1,9 @@
 /* Site-wide colour theme: one hue / saturation / brightness filter over every page.
    The admin picks it in edit mode on the main page; it is saved in site_config ("theme").
    Photos and videos get the opposite filter so they keep their real colours. */
+/* a page opened on its own (typing /diary or /diary.html) goes through the main page, so it opens the same way as everywhere else */
+{ const m = top === self && location.pathname.match(/^\/(diary|memo|bucket|writing|project|guestbook)(\.html)?$/);
+  if (m) location.replace('/?p=' + encodeURIComponent(m[1] + '.html' + location.search + location.hash)); }
 (() => {
   const URL = 'https://pauevgilcdmjiksygqlp.supabase.co/rest/v1/site_config?key=eq.theme&select=value';
   const KEY = 'sb_publishable_MNWBtA3RsnUigNiv-ekYdw_BfXH0QHP';
