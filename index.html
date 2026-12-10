@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>welcome</title><meta name="description" content="a small universe ✦"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="welcome"><meta property="og:description" content="a small universe ✦"><meta property="og:url" content="https://sowantoo.github.io/"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000"><link rel="icon" href="favicon.svg" type="image/svg+xml"><script src="theme.js"></script><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>welcome</title><meta name="description" content="a small universe ✦"><meta property="og:type" content="website"><meta property="og:site_name" content="welcome"><meta property="og:title" content="welcome"><meta property="og:description" content="a small universe ✦"><meta property="og:url" content="https://sowantoo.github.io/"><meta property="og:image" content="https://sowantoo.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sowantoo.github.io/og.png"><meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="theme.js"></script><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#F2EBD3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbit&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Space+Mono&display=swap">
@@ -343,7 +343,7 @@ input::placeholder,textarea::placeholder{color:#4b5190}
 .curve-wrap svg{display:block;min-width:620px;width:100%;height:auto}
 .curve-note{font-size:12px;line-height:1.7;margin:14px 0 0;color:var(--ink-soft)}
 .gb{display:grid;margin-top:28px}
-@font-face{font-family:sea;src:url(fonts/sea.woff2) format("woff2");font-display:swap}
+@font-face{font-family:sea;src:url(/fonts/sea.woff2) format("woff2");font-display:swap}
 .win.phonewin{background:transparent;border:0;width:auto;max-height:none;overflow:visible}
 .win.phonewin .win-bar{display:none}
 .win.phonewin .win-body{padding:0;overflow:visible}
@@ -1729,6 +1729,8 @@ if (new URLSearchParams(location.search).has('login')){ opener = $('#acct'); ope
 /* ---------- other pages open on top of this one, so the music never stops ----------
    the page sits in a full-screen frame; the address shows ?p=memo.html so reload / back / sharing still work */
 const PAGE_RE = /^(diary|memo|bucket|writing|project|guestbook)\.html$/;
+// what the address bar shows for a page: diary.html#d-6 -> /diary/#d-6
+const shown = p => { const m = p.match(/^(\w+)\.html(.*)$/); return m ? '/' + m[1] + '/' + m[2] : '?p=' + encodeURIComponent(p); };
 function pageOf(u){
   try { const x = new URL(u, location.href); if (x.origin !== location.origin) return null;
     const f = x.pathname.split('/').pop(); return PAGE_RE.test(f) ? f + x.search + x.hash : null; } catch { return null; }
@@ -1742,9 +1744,9 @@ function openPage(p, fromHistory){
   if (pageFrame && !pageFrame.hidden && pageFrame.dataset.p === p) return;
   if (pageFrame) pageFrame.remove();
   pageFrame = document.createElement('iframe'); pageFrame.id = 'pageFrame'; pageFrame.title = 'page';
-  pageFrame.src = p; pageFrame.dataset.p = p; pageFrame.addEventListener('load', hookFrame);
+  pageFrame.src = '/' + p; pageFrame.dataset.p = p; pageFrame.addEventListener('load', hookFrame);
   document.body.appendChild(pageFrame);
-  if (!fromHistory) history.pushState({ p }, '', '?p=' + encodeURIComponent(p));
+  if (!fromHistory) history.pushState({ p }, '', shown(p));
   pageFrame.focus();
   const kind = p.split('.')[0];
   if (kind === 'memo' && !reduce) pill(pageFrame, () => document.documentElement.classList.add('paged'));
@@ -1943,7 +1945,7 @@ function closePage(fromHistory){
   const fr = pageFrame; pageFrame = null; document.title = baseTitle;
   const gone = () => { fr.remove(); document.documentElement.classList.remove('paged'); if (catsBack){ catsBack = false; setCats(true); } };
   if (/^bucket\.html/.test(fr.dataset.p || '') && !reduce) clouds(gone, true); else gone();
-  if (!fromHistory) history.pushState({}, '', location.pathname);
+  if (!fromHistory) history.pushState({}, '', '/');
 }
 addEventListener('popstate', e => { const p = e.state && e.state.p; p ? openPage(p, true) : closePage(true); });
 // links on this page to the other pages
@@ -1955,7 +1957,7 @@ document.addEventListener('click', e => {
 function hookFrame(){
   if (!pageFrame || pageFrame.hidden) return;
   let w; try { w = pageFrame.contentWindow; if (!w.document) return; } catch { return; }
-  const sync = () => { const p = pageOf(w.location.href); if (p && pageFrame){ pageFrame.dataset.p = p; history.replaceState({ p }, '', '?p=' + encodeURIComponent(p)); document.title = w.document.title || baseTitle; } };
+  const sync = () => { const p = pageOf(w.location.href); if (p && pageFrame){ pageFrame.dataset.p = p; history.replaceState({ p }, '', shown(p)); document.title = w.document.title || baseTitle; } };
   sync(); w.addEventListener('hashchange', sync);
   w.addEventListener('pointerdown', firstTouch, true); w.addEventListener('keydown', firstTouch, true);
   w.document.addEventListener('click', e => {
@@ -1970,12 +1972,12 @@ function hookFrame(){
     if (pageOf(url.href)){ e.preventDefault(); w.location.replace(url.href); }
   });
 }
-{ const p0 = pageOf(new URLSearchParams(location.search).get('p') || ''); if (p0){ history.replaceState({ p: p0 }, '', location.href); openPage(p0, true); } }
+{ const p0 = pageOf(new URLSearchParams(location.search).get('p') || ''); if (p0){ history.replaceState({ p: p0 }, '', shown(p0)); openPage(p0, true); } }
 
 renderMeter(); renderFound();
 })();
 </script>
 
-<script src="sea.js?v=23"></script>
-<script src="glow.js?v=3"></script>
+<script src="/sea.js?v=23"></script>
+<script src="/glow.js?v=3"></script>
 </body></html>
