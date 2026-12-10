@@ -21,9 +21,10 @@ mkdirSync('diary', { recursive: true });
 const keep = new Set();
 for (const row of rows) {
   const file = `${row.id}.html`; keep.add(file);
-  const title = (row.title || 'diary') + ' · diary';
-  const body = String(row.body || '').replace(/█+/g, '···').replace(/\s+/g, ' ').trim();
-  const desc = body ? (body.length > 140 ? body.slice(0, 140).trimEnd() + '…' : body) : 'diary';
+  const title = row.title || 'diary';
+  // line breaks are kept; the messenger cuts the text to its own box, so only a generous limit here
+  const body = String(row.body || '').replace(/█+/g, '···').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  const desc = body ? (body.length > 300 ? body.slice(0, 300).trimEnd() + '…' : body) : 'diary';
   // the entry's first photo if it has one; otherwise no picture at all (text only)
   const ph = (row.photos || []).find(x => x.public_path);
   const image = ph ? `${SB}/storage/v1/object/public/diary-public/${ph.public_path.split('/').map(encodeURIComponent).join('/')}` : '';
