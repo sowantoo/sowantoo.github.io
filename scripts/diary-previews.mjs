@@ -24,8 +24,7 @@ for (const row of rows) {
   const title = (row.title || 'diary') + ' · diary';
   const body = String(row.body || '').replace(/█+/g, '···').replace(/\s+/g, ' ').trim();
   const desc = body ? (body.length > 140 ? body.slice(0, 140).trimEnd() + '…' : body) : 'diary';
-  const ph = (row.photos || []).find(x => x.public_path);
-  const image = ph ? `${SB}/storage/v1/object/public/diary-public/${ph.public_path.split('/').map(encodeURIComponent).join('/')}` : `${SITE}/og.png`;
+  const image = `${SITE}/og.png`; // never the entry's own photos
   const url = `${SITE}/diary/${row.id}`, to = `/?p=${encodeURIComponent(`diary.html#d-${row.id}`)}`;
   writeFileSync(`diary/${file}`, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="welcome">
