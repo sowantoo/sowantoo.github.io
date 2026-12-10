@@ -70,6 +70,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .read .mine-hidden{background:rgba(42,98,217,.12);outline:1px dashed #2a62d9}
 .read .imgs{display:grid;gap:12px;margin-top:22px}
 .read .imgs img{max-width:100%;height:auto;display:block}
+.read .foot .acts{display:flex;gap:8px;flex:none}
 .read .foot{margin-top:34px;padding-top:12px;border-top:1px solid #e2e2e2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .reacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rc,.add,.picker button,.wbtn{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:6px;background:#fff;color:#111;font-size:13px;line-height:1;box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.12)}
@@ -496,7 +497,7 @@ function openEntry(r){
     ${r.body ? `<div class="body">${bodyHTML(r)}</div>` : ''}
     ${r.photos.length ? `<div class="imgs">${r.photos.map((p, i) => `<img alt="" loading="lazy" data-i="${i}" src="${SB_URL}/storage/v1/object/public/diary-public/${p.public_path.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>` : ''}
     <div class="foot"><div class="reacts" id="rReacts">${reactsHTML(r)}</div>
-      ${me && (r.is_mine || me.is_admin) ? `<button class="wbtn x" id="rDel">삭제</button>` : ''}</div>
+      <span class="acts"><button class="wbtn" id="rLink">링크 복사</button>${me && (r.is_mine || me.is_admin) ? `<button class="wbtn x" id="rDel">삭제</button>` : ''}</span></div>
   </article>`;
   wRead.hidden = false; if (was) place(wRead); front(wRead); reader.scrollTop = 0;
   if (r.is_mine) r.photos.forEach(async (p, i) => { if (!p.private_path) return;
@@ -504,6 +505,8 @@ function openEntry(r){
     const img = reader.querySelector(`img[data-i="${i}"]`); if (data && img) img.src = data.signedUrl; });
   bindReacts(r);
   if (sb) sb.rpc('view_diary', { p_diary: r.id, p_client: cid }).then(({ data }) => { if (typeof data === 'number'){ r.views = data; const v = $('#rViews'); if (v) v.textContent = `${data} VIEWS`; } });
+  $('#rLink').onclick = async () => { const u = `${SB_URL}/functions/v1/diary-share?id=${r.id}`;
+    try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요.'); } catch { prompt('링크를 복사하세요', u); } };
   const del = $('#rDel'); if (del) del.onclick = async () => { if (!confirm('이 일기를 삭제할까요?')) return;
     const { data, error } = await sb.rpc('delete_diary', { p_id: r.id });
     if (error || !data){ toast('삭제하지 못했어요.'); return; }
