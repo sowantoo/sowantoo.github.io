@@ -24,12 +24,14 @@ for (const row of rows) {
   const title = (row.title || 'diary') + ' · diary';
   const body = String(row.body || '').replace(/█+/g, '···').replace(/\s+/g, ' ').trim();
   const desc = body ? (body.length > 140 ? body.slice(0, 140).trimEnd() + '…' : body) : 'diary';
-  const image = `${SITE}/og.png`; // never the entry's own photos
+  // the entry's first photo if it has one; otherwise no picture at all (text only)
+  const ph = (row.photos || []).find(x => x.public_path);
+  const image = ph ? `${SB}/storage/v1/object/public/diary-public/${ph.public_path.split('/').map(encodeURIComponent).join('/')}` : '';
   const url = `${SITE}/diary/${row.id}`, to = `/?p=${encodeURIComponent(`diary.html#d-${row.id}`)}`;
   writeFileSync(`diary/${file}`, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="welcome">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(image)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(image)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
 <meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>html{background:#000}</style></head>
 <body><script>location.replace(${JSON.stringify(to)})</script><noscript><a href="${to}">${esc(title)}</a></noscript></body></html>
 `);
